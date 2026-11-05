@@ -15,4 +15,4 @@ Functionalitati:
   - Vibe
   - Review
   - etc.
-
+- Rezervare loc restaurante/cafenele (plata/nu)

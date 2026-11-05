@@ -22,10 +22,11 @@ Aplicație web interactivă pentru explorarea restaurantelor și cafenelelor din
 | **Puncte Explorer & Gamification** | ✅ Implementat | • **Autentificare obligatorie**: Doar utilizatorii autentificați pot publica recenzii și câștiga puncte.<br>• **Recenzii Standard (+15 pct)**: Limită strictă de **maxim 1 recenzie standard per local** per utilizator pentru a preveni abuzul și spam-ul.<br>• **Recenzii Verificate (Trusted) (+75 pct prima / +25 pct)**: Fără limită de număr (oricâte vizite reale). Necesită upload poză bon fiscal / chitanță cu scanare automată și ștampilă oficială `🛡️ BON FISCAL VERIFICAT`.<br>• **Bonus Pioneer Explorer (+35 pct)**: La primele 3 recenzii scrise la un local nou.<br>• **Bonus Vibe Oracle (+20 pct)**: Dacă vibe-ul ales este sau devine vibe-ul dominant al comunității! |
 | **Leaderboard Săptămânal Cluj** | ✅ Implementat | Endpoint `GET /api/leaderboard`, podium 3D pentru Top 3 exploratori, contor countdown de resetare săptămânală (în fiecare duminică la miezul nopții), ranguri de onoare (*Novice Foodie 🌱, Vibe Hunter 🎯, Master Gourmet 💎, Cluj Legend 👑*). |
 | **Rezervare VIP cu Puncte Explorer** | ✅ Implementat | Opțiune exclusivă în modulul de rezervare: utilizatorii pot debloca masa VIP garantată (la geam sau pe terasă) consumând **100 de Puncte Explorer**, fără a mai introduce date de card bancar! |
-| **Autentificare & Profil Utilizator** | ✅ Implementat | Înregistrare, login, token-uri securizate JWT (HMAC-SHA256), profil utilizator cu portofel de puncte, salvare localuri favorite cu inimioară ❤️ și vizualizare istoric rezervări active. Cont demo pre-configurat (`alex@cluj.ro` / `password123`). |
-| **Rezervare loc la masă (plată / nu)** | ✅ Implementat | Selectare dată, oră, număr persoane, zonă (Terasă, Interior, Geam). Opțiune de rezervare gratuită sau Garanție Masă VIP (50 RON) cu **validare live și server a cardului prin Algoritmul Luhn (Mod 10 Checksum - ISO/IEC 7812)**, card 3D animat flip și generare bilet digital de confirmare (`RES-CLUJ-XXXX`). |
-| **Admin Site** | ⏳ În Planificare | Panou securizat pentru moderare recenzii, validare vibe-uri propuse de utilizatori și adăugare/editare localuri noi. |
-| **RAG pentru Vibe** | ⏳ În Planificare | Modul de Retrieval-Augmented Generation (LLM) pentru recomandări inteligente în limbaj natural („Vreau un loc liniștit de citit aproape de centru cu ceai bun”). |
+| **Autentificare & Profil Utilizator** | ✅ Implementat | Înregistrare / login JWT + **BCrypt**, conturi în **PostgreSQL**, roluri (`USER`/`ADMIN`), ban check, portofel de puncte, favorite ❤️. Demo: `alex@cluj.ro` / `password123`. |
+| **Rezervare loc la masă (Stripe + Puncte)** | ✅ Implementat | Gratuită, **Garanție VIP 50 RON via Stripe Checkout (test)** sau **VIP cu 100 Puncte Explorer**. Fără carduri în app; confirmarea Stripe vine pe webhook. |
+| **Admin Site** | ✅ Implementat | Panou admin: listare utilizatori + **ban / restaurare**. Cont: `admin@cluj.ro` / `admin123`. |
+| **Docker + PostgreSQL** | ✅ Implementat | `Dockerfile` multi-stage + `docker-compose.yml` (Postgres 16 + app). |
+| **RAG pentru Vibe** | ⏳ În Planificare | Modul de Retrieval-Augmented Generation (LLM) pentru recomandări inteligente în limbaj natural. |
 
 ---
 
@@ -102,27 +103,50 @@ Deschide în browser:
 
 ---
 
-### Opțiunea 2: Dezvoltare React cu Hot Reloading (Vite)
-Dacă dorești să modifici componentele React în timp real:
+### Opțiunea 2: Docker Compose (recomandat pentru Postgres + Stripe)
 
-1. **Pornește backend-ul Spring Boot** (într-un terminal):
 ```powershell
-cd D:\map-app
-.\mvnw.cmd spring-boot:run
+cd D:\conflict\proiect_is-master
+copy .env.example .env
+# setează STRIPE_SECRET_KEY=sk_test_... și STRIPE_WEBHOOK_SECRET=whsec_...
+docker compose up --build
 ```
 
-2. **Pornește serverul de dezvoltare Vite** (în al doilea terminal):
+Deschide: **http://localhost:8080**
+
+### Opțiunea 3: Vite hot-reload
+
 ```powershell
-cd D:\map-app\frontend
+cd D:\conflict\proiect_is-master\frontend
 npm run dev
 ```
-Deschide în browser:
+
 👉 **http://localhost:5173**
 
-3. **Recompilare bundle React pentru producție**:
-Când finalizezi modificările pe frontend:
+---
+
+## Conturi seed
+
+| Rol | Email | Parolă |
+| :--- | :--- | :--- |
+| User demo | `alex@cluj.ro` | `password123` |
+| Admin | `admin@cluj.ro` | `admin123` |
+
+---
+
+## Stripe (demo / test — fără bani reali)
+
+VIP Stripe rămâne `PENDING_PAYMENT` până când webhook-ul confirmă plata.
+
+1. Instalează CLI: `winget install --id Stripe.StripeCli -e`
+2. Cu app-ul pe 8080:
+
 ```powershell
-cd D:\map-app\frontend
-npm run build
+stripe listen --forward-to localhost:8080/api/payments/webhook --events checkout.session.completed
 ```
-Fisierele se compilează automat în `src/main/resources/static/`.
+
+3. Copiază `whsec_...` în `.env` → `STRIPE_WEBHOOK_SECRET`, apoi:
+`docker compose up -d --force-recreate app`
+4. Card test: `4242 4242 4242 4242`
+
+Rezervările **gratuite** și **VIP cu puncte** confirmă imediat (fără webhook).

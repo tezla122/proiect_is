@@ -1,7 +1,7 @@
 package com.mapapp.controller;
 
 import com.mapapp.model.LeaderboardEntry;
-import com.mapapp.repository.UserRepository;
+import com.mapapp.service.UserPointsService;
 import com.mapapp.util.JwtUtil;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,10 +19,10 @@ import java.util.Map;
 @CrossOrigin(origins = "*")
 public class LeaderboardController {
 
-    private final UserRepository userRepository;
+    private final UserPointsService userPointsService;
 
-    public LeaderboardController(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public LeaderboardController(UserPointsService userPointsService) {
+        this.userPointsService = userPointsService;
     }
 
     @GetMapping
@@ -30,9 +30,8 @@ public class LeaderboardController {
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         String currentUserId = JwtUtil.extractUserId(authHeader);
 
-        List<LeaderboardEntry> entries = userRepository.getWeeklyLeaderboard(currentUserId);
+        List<LeaderboardEntry> entries = userPointsService.getWeeklyLeaderboard(currentUserId);
 
-        // Calculate time remaining until Sunday 23:59:59
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime nextSundayMidnight = now.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
                 .withHour(23).withMinute(59).withSecond(59);
@@ -58,4 +57,3 @@ public class LeaderboardController {
         return ResponseEntity.ok(response);
     }
 }
-

@@ -8,6 +8,8 @@ import AuthModal from './components/AuthModal.jsx';
 import ProfileModal from './components/ProfileModal.jsx';
 import ReservationModal from './components/ReservationModal.jsx';
 import LeaderboardModal from './components/LeaderboardModal.jsx';
+import AdminPanel from './components/AdminPanel.jsx';
+import PaymentReturnBanner from './components/PaymentReturnBanner.jsx';
 import { calculateVibeBreakdown } from './vibesConfig.js';
 
 export default function App() {
@@ -59,6 +61,7 @@ export default function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+  const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
 
   // Pin Board Modal State
   const [activePinBoardVenue, setActivePinBoardVenue] = useState(null);
@@ -79,6 +82,10 @@ export default function App() {
           if (user) {
             setCurrentUser(user);
             localStorage.setItem('cluj_auth_user', JSON.stringify(user));
+          } else {
+            localStorage.removeItem('cluj_auth_token');
+            localStorage.removeItem('cluj_auth_user');
+            setCurrentUser(null);
           }
         })
         .catch(() => {});
@@ -392,7 +399,10 @@ export default function App() {
         onOpenProfile={() => setIsProfileModalOpen(true)}
         isLeaderboardOpen={isLeaderboardOpen}
         onToggleLeaderboard={() => setIsLeaderboardOpen((prev) => !prev)}
+        onOpenAdmin={() => setIsAdminPanelOpen(true)}
       />
+
+      <PaymentReturnBanner />
 
       <Legend
         activeVibeFilter={currentVibeFilter}
@@ -446,13 +456,18 @@ export default function App() {
         }}
       />
 
-      {/* Table Reservation & Luhn Card Payment Modal */}
       <ReservationModal
         isOpen={!!reservationVenue}
         venue={reservationVenue}
         currentUser={currentUser}
         onClose={handleCloseReservation}
         onReservationSuccess={handleReservationSuccess}
+      />
+
+      <AdminPanel
+        isOpen={isAdminPanelOpen}
+        onClose={() => setIsAdminPanelOpen(false)}
+        currentUser={currentUser}
       />
     </div>
   );

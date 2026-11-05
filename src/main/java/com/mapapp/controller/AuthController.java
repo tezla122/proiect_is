@@ -60,7 +60,7 @@ public class AuthController {
             UserDTO profile = authService.getUserProfile(userId);
             return ResponseEntity.ok(profile);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap("error", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Collections.singletonMap("error", e.getMessage()));
         }
     }
 
@@ -72,11 +72,16 @@ public class AuthController {
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Collections.singletonMap("error", "Trebuie să fii autentificat pentru a salva favorite."));
         }
-        boolean isFavorite = authService.toggleFavorite(userId, venueId);
-        Map<String, Object> res = new HashMap<>();
-        res.put("venueId", venueId);
-        res.put("isFavorite", isFavorite);
-        return ResponseEntity.ok(res);
+        try {
+            boolean isFavorite = authService.toggleFavorite(userId, venueId);
+            Map<String, Object> res = new HashMap<>();
+            res.put("venueId", venueId);
+            res.put("isFavorite", isFavorite);
+            return ResponseEntity.ok(res);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
     }
 
     @GetMapping("/favorites")

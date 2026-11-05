@@ -4,10 +4,10 @@ import com.mapapp.model.Reservation;
 import com.mapapp.model.ReservationRequest;
 import com.mapapp.model.Venue;
 import com.mapapp.repository.ReservationRepository;
-import com.mapapp.repository.UserRepository;
 import com.mapapp.repository.VenueRepository;
-import com.mapapp.util.LuhnValidator;
+import com.stripe.model.checkout.Session;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -16,15 +16,29 @@ public class ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final VenueRepository venueRepository;
-    private final UserRepository userRepository;
+    private final StripeService stripeService;
+    private final AuthService authService;
+    private final UserPointsService userPointsService;
 
-    public ReservationService(ReservationRepository reservationRepository, VenueRepository venueRepository, UserRepository userRepository) {
+    public ReservationService(
+            ReservationRepository reservationRepository,
+            VenueRepository venueRepository,
+            StripeService stripeService,
+            AuthService authService,
+            UserPointsService userPointsService) {
         this.reservationRepository = reservationRepository;
         this.venueRepository = venueRepository;
-        this.userRepository = userRepository;
+        this.stripeService = stripeService;
+        this.authService = authService;
+        this.userPointsService = userPointsService;
     }
 
-    public Reservation createReservation(ReservationRequest req, String userId) {
+    @Transactional
+    public Map<String, Object> createReservation(ReservationRequest req, String userId) {
+        if (userId != null) {
+            authService.requireActiveUser(userId);
+        }
+
         if (req.getGuestName() == null || req.getGuestName().isBlank()) {
             throw new IllegalArgumentException("Numele oaspetelui este obligatoriu.");
         }
@@ -38,88 +52,135 @@ public class ReservationService {
             throw new IllegalArgumentException("Ora rezervării este obligatorie.");
         }
 
-        // Find venue name if not supplied
         String venueName = req.getVenueName();
         if (venueName == null || venueName.isBlank()) {
             Optional<Venue> v = venueRepository.findById(req.getVenueId());
             venueName = v.map(Venue::getName).orElse("Restaurant Cluj");
         }
 
-        String cardLast4 = null;
-        String cardBrand = null;
-        double deposit = 0.0;
         String paymentType = req.getPaymentType() != null ? req.getPaymentType() : "FREE_RESERVATION";
+        boolean isVipStripe = "DEPOSIT_PAID".equalsIgnoreCase(paymentType);
+        boolean isVipPoints = "VIP_POINTS".equalsIgnoreCase(paymentType) || "POINTS_100".equalsIgnoreCase(paymentType);
+        boolean isFree = "FREE_RESERVATION".equalsIgnoreCase(paymentType);
 
-        // If client chose Deposit / VIP reservation, validate card with Luhn Algorithm
-        if ("DEPOSIT_PAID".equalsIgnoreCase(paymentType)) {
-            String rawCard = req.getCardNumber();
-            if (rawCard == null || rawCard.isBlank()) {
-                throw new IllegalArgumentException("Introduceți numărul cardului pentru reținerea garanției.");
-            }
+        if (!isVipStripe && !isVipPoints && !isFree) {
+            throw new IllegalArgumentException("Tip de plată invalid.");
+        }
 
-            // Real Luhn Check
-            boolean validLuhn = LuhnValidator.isValid(rawCard);
-            if (!validLuhn) {
-                throw new IllegalArgumentException("Numărul de card este INVALID conform algoritmului Luhn (Mod 10). Verificați cifrele tastate.");
-            }
+        String id;
+        do {
+            id = "RES-CLUJ-" + String.format("%04d", new Random().nextInt(10000));
+        } while (reservationRepository.existsById(id));
 
-            // Validate Exp & CVV
-            String exp = req.getCardExp();
-            if (exp == null || !exp.matches("^(0[1-9]|1[0-2])/([0-9]{2})$")) {
-                throw new IllegalArgumentException("Data de expirare a cardului este invalidă (format cerut: MM/YY).");
-            }
+        Reservation reservation = new Reservation();
+        reservation.setId(id);
+        reservation.setVenueId(req.getVenueId());
+        reservation.setVenueName(venueName);
+        reservation.setUserId(userId);
+        reservation.setGuestName(req.getGuestName().trim());
+        reservation.setGuestEmail(req.getGuestEmail() != null ? req.getGuestEmail().trim() : "");
+        reservation.setGuestPhone(req.getGuestPhone().trim());
+        reservation.setDate(req.getDate());
+        reservation.setTime(req.getTime());
+        reservation.setPartySize(req.getPartySize() > 0 ? req.getPartySize() : 2);
+        reservation.setSeatingArea(req.getSeatingArea() != null ? req.getSeatingArea() : "Interior");
+        reservation.setSpecialRequests(req.getSpecialRequests() != null ? req.getSpecialRequests() : "");
+        reservation.setCreatedAt(java.time.LocalDate.now().toString());
 
-            String cvv = req.getCardCvv();
-            if (cvv == null || !cvv.matches("^[0-9]{3,4}$")) {
-                throw new IllegalArgumentException("Codul de securitate CVV/CVC este invalid (3-4 cifre).");
-            }
+        Map<String, Object> response = new HashMap<>();
 
-            String digitsOnly = rawCard.replaceAll("\\D", "");
-            cardLast4 = digitsOnly.substring(digitsOnly.length() - 4);
-            cardBrand = LuhnValidator.getCardBrand(rawCard);
-            deposit = req.getDepositAmount() > 0 ? req.getDepositAmount() : 50.0;
-        } else if ("VIP_POINTS".equalsIgnoreCase(paymentType) || "POINTS_100".equalsIgnoreCase(paymentType)) {
+        if (isVipPoints) {
             if (userId == null || userId.isBlank()) {
                 throw new IllegalArgumentException("Trebuie să fii autentificat pentru a folosi Punctele Explorer.");
             }
-            boolean success = userRepository.deductPoints(userId, 100);
+            boolean success = userPointsService.deductPoints(userId, 100);
             if (!success) {
-                throw new IllegalArgumentException("Puncte insuficiente! Ai nevoie de minim 100 puncte Explorer (adună puncte lăsând recenzii).");
+                throw new IllegalArgumentException("Puncte insuficiente! Ai nevoie de minim 100 puncte Explorer.");
             }
-            paymentType = "VIP_POINTS_REDEEMED";
-            deposit = 0.0;
+            reservation.setPaymentType("VIP_POINTS_REDEEMED");
+            reservation.setDepositAmount(0.0);
+            reservation.setStatus("CONFIRMED");
+            reservation.setPaymentStatus("POINTS");
+            reservationRepository.save(reservation);
+            response.put("reservation", reservation);
+            response.put("checkoutUrl", null);
+            return response;
         }
 
-        // Generate unique reservation ID
-        String randomCode = String.format("%04d", new Random().nextInt(10000));
-        String id = "RES-CLUJ-" + randomCode;
+        if (isVipStripe) {
+            reservation.setPaymentType("DEPOSIT_PAID");
+            reservation.setDepositAmount(50.0);
+            reservation.setStatus("PENDING_PAYMENT");
+            reservation.setPaymentStatus("PENDING");
+            reservationRepository.save(reservation);
 
-        Reservation reservation = new Reservation(
-                id,
-                req.getVenueId(),
-                venueName,
-                userId,
-                req.getGuestName().trim(),
-                req.getGuestEmail() != null ? req.getGuestEmail().trim() : "",
-                req.getGuestPhone().trim(),
-                req.getDate(),
-                req.getTime(),
-                req.getPartySize() > 0 ? req.getPartySize() : 2,
-                req.getSeatingArea() != null ? req.getSeatingArea() : "Interior",
-                req.getSpecialRequests() != null ? req.getSpecialRequests() : "",
-                paymentType,
-                deposit,
-                cardLast4,
-                cardBrand,
-                "CONFIRMED",
-                "Azi"
-        );
+            try {
+                Session session = stripeService.createCheckoutSession(reservation);
+                reservation.setStripeCheckoutSessionId(session.getId());
+                reservationRepository.save(reservation);
+                response.put("reservation", reservation);
+                response.put("checkoutUrl", session.getUrl());
+            } catch (IllegalStateException e) {
+                reservation.setStatus("CANCELLED");
+                reservation.setPaymentStatus("FAILED");
+                reservationRepository.save(reservation);
+                throw e;
+            } catch (Exception e) {
+                reservation.setStatus("CANCELLED");
+                reservation.setPaymentStatus("FAILED");
+                reservationRepository.save(reservation);
+                throw new IllegalArgumentException("Nu s-a putut crea sesiunea Stripe Checkout: " + e.getMessage());
+            }
+            return response;
+        }
 
-        return reservationRepository.save(reservation);
+        reservation.setPaymentType("FREE_RESERVATION");
+        reservation.setDepositAmount(0.0);
+        reservation.setStatus("CONFIRMED");
+        reservation.setPaymentStatus("NOT_REQUIRED");
+        reservationRepository.save(reservation);
+        response.put("reservation", reservation);
+        response.put("checkoutUrl", null);
+        return response;
+    }
+
+    @Transactional
+    public void confirmPaidReservation(String reservationId, String checkoutSessionId, String paymentIntentId) {
+        Reservation reservation = reservationRepository.findById(reservationId).orElse(null);
+        if (reservation == null && checkoutSessionId != null) {
+            reservation = reservationRepository.findByStripeCheckoutSessionId(checkoutSessionId).orElse(null);
+        }
+        if (reservation == null) {
+            return;
+        }
+        if ("PAID".equalsIgnoreCase(reservation.getPaymentStatus())
+                && "CONFIRMED".equalsIgnoreCase(reservation.getStatus())) {
+            return;
+        }
+        reservation.setStatus("CONFIRMED");
+        reservation.setPaymentStatus("PAID");
+        if (checkoutSessionId != null) {
+            reservation.setStripeCheckoutSessionId(checkoutSessionId);
+        }
+        if (paymentIntentId != null) {
+            reservation.setStripePaymentIntentId(paymentIntentId);
+        }
+        reservationRepository.save(reservation);
+    }
+
+    @Transactional
+    public void markPaymentCancelled(String reservationId) {
+        reservationRepository.findById(reservationId).ifPresent(reservation -> {
+            if ("PENDING".equalsIgnoreCase(reservation.getPaymentStatus())) {
+                reservation.setStatus("CANCELLED");
+                reservation.setPaymentStatus("FAILED");
+                reservationRepository.save(reservation);
+            }
+        });
     }
 
     public List<Reservation> getReservationsForUser(String userId) {
-        return reservationRepository.findByUserId(userId);
+        return reservationRepository.findByUserIdOrderByCreatedAtDesc(userId);
     }
 
     public List<Reservation> getAllReservations() {
@@ -128,15 +189,5 @@ public class ReservationService {
 
     public Optional<Reservation> getReservationById(String id) {
         return reservationRepository.findById(id);
-    }
-
-    public Map<String, Object> testLuhnCard(String cardNumber) {
-        boolean valid = LuhnValidator.isValid(cardNumber);
-        String brand = LuhnValidator.getCardBrand(cardNumber);
-        Map<String, Object> map = new HashMap<>();
-        map.put("valid", valid);
-        map.put("brand", brand);
-        map.put("algorithm", "Luhn Mod-10 Checksum (ISO/IEC 7812)");
-        return map;
     }
 }

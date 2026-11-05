@@ -11,11 +11,13 @@ export default function TopNav(props = {}) {
     onOpenAuth = () => {},
     onOpenProfile = () => {},
     isLeaderboardOpen = false,
-    onToggleLeaderboard = () => {}
+    onToggleLeaderboard = () => {},
+    onOpenAdmin = () => {}
   } = props || {};
   const favList = favoriteIds || currentUser?.favorites || [];
   const favoriteCount = favList.length;
   const userPoints = currentUser?.points || 0;
+  const isAdmin = currentUser?.role === 'ADMIN';
 
   return (
     <>
@@ -28,7 +30,6 @@ export default function TopNav(props = {}) {
       </button>
 
       <div className="top-nav-bar">
-        {/* Weekly Leaderboard Button (Toggles open/close on click!) */}
         <button
           className={`nav-pill-btn leaderboard-pill-btn ${isLeaderboardOpen ? 'active' : ''}`}
           onClick={onToggleLeaderboard}
@@ -39,16 +40,22 @@ export default function TopNav(props = {}) {
           {isLeaderboardOpen && <span className="pill-dot-active">●</span>}
         </button>
 
-        {/* User Account / Auth Button */}
         {currentUser ? (
-          <button className="nav-pill-btn user-profile-pill" onClick={onOpenProfile}>
-            <img src={currentUser.avatar} alt="avatar" className="nav-user-avatar" />
-            <span className="nav-user-name">{currentUser.name}</span>
-            <span className="nav-points-badge" title="Puncte Explorer">💎 {userPoints}</span>
-            {favoriteCount > 0 && (
-              <span className="nav-fav-badge">❤️ {favoriteCount}</span>
+          <>
+            {isAdmin && (
+              <button className="nav-pill-btn admin-pill-btn" onClick={onOpenAdmin}>
+                <span>🛡️</span> Admin
+              </button>
             )}
-          </button>
+            <button className="nav-pill-btn user-profile-pill" onClick={onOpenProfile}>
+              <img src={currentUser.avatar} alt="avatar" className="nav-user-avatar" />
+              <span className="nav-user-name">{currentUser.name}</span>
+              <span className="nav-points-badge" title="Puncte Explorer">💎 {userPoints}</span>
+              {favoriteCount > 0 && (
+                <span className="nav-fav-badge">❤️ {favoriteCount}</span>
+              )}
+            </button>
+          </>
         ) : (
           <button className="nav-pill-btn auth-pill-btn" onClick={onOpenAuth}>
             <span>👤</span> Conectare / Cont

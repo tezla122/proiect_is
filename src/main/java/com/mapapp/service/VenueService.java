@@ -15,10 +15,12 @@ public class VenueService {
 
     private final VenueRepository venueRepository;
     private final UserRepository userRepository;
+    private final UserPointsService userPointsService;
 
-    public VenueService(VenueRepository venueRepository, UserRepository userRepository) {
+    public VenueService(VenueRepository venueRepository, UserRepository userRepository, UserPointsService userPointsService) {
         this.venueRepository = venueRepository;
         this.userRepository = userRepository;
+        this.userPointsService = userPointsService;
     }
 
     public List<Venue> getAllVenues() {
@@ -60,13 +62,15 @@ public class VenueService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Utilizatorul nu a fost găsit."));
+        if (user.isBanned()) {
+            throw new IllegalArgumentException("Contul tău a fost suspendat.");
+        }
 
         Venue venue = venueRepository.findById(venueId)
                 .orElseThrow(() -> new IllegalArgumentException("Localul nu a fost găsit."));
 
         List<Review> existingReviews = venueRepository.getReviewsForVenue(venueId);
 
-        // Rule: Maxim 1 recenzie normală per local per utilizator!
         boolean isTrusted = review.isTrusted();
         if (!isTrusted) {
             boolean alreadyHasNormalReview = existingReviews.stream()
@@ -76,21 +80,18 @@ public class VenueService {
             }
         }
 
-        // Calculate points
         int basePoints;
         if (isTrusted) {
             boolean hasPriorTrusted = existingReviews.stream()
                     .anyMatch(r -> userId.equals(r.getUserId()) && r.isTrusted());
-            basePoints = hasPriorTrusted ? 25 : 75; // 75 for first trusted at this venue, 25 thereafter
+            basePoints = hasPriorTrusted ? 25 : 75;
         } else {
-            basePoints = 15; // standard normal review
+            basePoints = 15;
         }
 
-        // Pioneer Bonus: venue has <= 2 reviews
         boolean isPioneer = existingReviews.size() <= 2;
         int pioneerBonus = isPioneer ? 35 : 0;
 
-        // Vibe Oracle Bonus: matches dominant vibe
         String targetVibe = review.getVibe() != null ? review.getVibe().toLowerCase().trim() : "chill";
         String currentDominant = venue.getDominantVibe() != null ? venue.getDominantVibe().toLowerCase().trim() : "";
         boolean isOracle = !currentDominant.isBlank() && currentDominant.equalsIgnoreCase(targetVibe);
@@ -106,14 +107,9 @@ public class VenueService {
         review.setPioneerBonus(isPioneer);
         review.setOracleBonus(isOracle);
 
-        // Record vibe vote & update venue
         venueRepository.recordVibeVote(venueId, targetVibe);
-
-        // Save review to repository
         Review saved = venueRepository.addReview(venueId, review);
-
-        // Award points to user
-        userRepository.addPoints(userId, totalPoints, isPioneer, isTrusted);
+        userPointsService.addPoints(userId, totalPoints, isPioneer, isTrusted);
 
         return saved;
     }

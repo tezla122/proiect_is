@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clujexplorer}
+      POSTGRES_USER: ${POSTGRES_USER:-cluj}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cluj}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cluj} -d ${POSTGRES_DB:-clujexplorer}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-clujexplorer}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-cluj}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-cluj}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      JWT_SECRET: ${JWT_SECRET:-ClujExplorer_Jwt_Secret_Key_For_Software_Engineering_Project_2026}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

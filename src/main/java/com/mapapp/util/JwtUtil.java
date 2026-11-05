@@ -12,25 +12,35 @@ import java.util.Map;
 
 public class JwtUtil {
 
-    private static final String SECRET = "ClujExplorer_Jwt_Secret_Key_For_Software_Engineering_Project_2026";
+    private static volatile String secret =
+            System.getenv().getOrDefault(
+                    "JWT_SECRET",
+                    "ClujExplorer_Jwt_Secret_Key_For_Software_Engineering_Project_2026"
+            );
+
     private static final long EXPIRATION_TIME_MS = 1000L * 60 * 60 * 24 * 30; // 30 days
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    public static String generateToken(String userId, String email, String name) {
+    public static void setSecret(String newSecret) {
+        if (newSecret != null && !newSecret.isBlank()) {
+            secret = newSecret;
+        }
+    }
+
+    public static String generateToken(String userId, String email, String name, String role) {
         try {
             long now = System.currentTimeMillis();
             long exp = now + EXPIRATION_TIME_MS;
 
-            // Header
             Map<String, Object> header = new HashMap<>();
             header.put("alg", "HS256");
             header.put("typ", "JWT");
 
-            // Payload
             Map<String, Object> payload = new HashMap<>();
             payload.put("sub", userId);
             payload.put("email", email);
             payload.put("name", name);
+            payload.put("role", role != null ? role : "USER");
             payload.put("iat", now / 1000);
             payload.put("exp", exp / 1000);
 
@@ -41,7 +51,7 @@ public class JwtUtil {
             String payloadBase64 = base64UrlEncode(payloadJson.getBytes(StandardCharsets.UTF_8));
 
             String content = headerBase64 + "." + payloadBase64;
-            String signature = sign(content, SECRET);
+            String signature = sign(content, secret);
 
             return content + "." + signature;
         } catch (Exception e) {
@@ -64,20 +74,21 @@ public class JwtUtil {
 
         try {
             String content = parts[0] + "." + parts[1];
-            String expectedSignature = sign(content, SECRET);
+            String expectedSignature = sign(content, secret);
 
-            if (!MessageDigest.isEqual(expectedSignature.getBytes(StandardCharsets.UTF_8), parts[2].getBytes(StandardCharsets.UTF_8))) {
-                return null; // Invalid signature
+            if (!MessageDigest.isEqual(
+                    expectedSignature.getBytes(StandardCharsets.UTF_8),
+                    parts[2].getBytes(StandardCharsets.UTF_8))) {
+                return null;
             }
 
             byte[] payloadBytes = Base64.getUrlDecoder().decode(parts[1]);
             @SuppressWarnings("unchecked")
             Map<String, Object> claims = MAPPER.readValue(payloadBytes, Map.class);
 
-            // Check expiration
             Number exp = (Number) claims.get("exp");
             if (exp != null && System.currentTimeMillis() / 1000 > exp.longValue()) {
-                return null; // Token expired
+                return null;
             }
 
             return claims;
@@ -91,9 +102,22 @@ public class JwtUtil {
         return claims != null ? (String) claims.get("sub") : null;
     }
 
-    private static String sign(String data, String secret) throws Exception {
+    public static String extractRole(String token) {
+        Map<String, Object> claims = validateAndExtract(token);
+        if (claims == null) {
+            return null;
+        }
+        Object role = claims.get("role");
+        return role != null ? role.toString() : "USER";
+    }
+
+    public static boolean isAdmin(String authHeader) {
+        return "ADMIN".equalsIgnoreCase(extractRole(authHeader));
+    }
+
+    private static String sign(String data, String key) throws Exception {
         Mac mac = Mac.getInstance("HmacSHA256");
-        SecretKeySpec keySpec = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        SecretKeySpec keySpec = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         mac.init(keySpec);
         byte[] signatureBytes = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
         return base64UrlEncode(signatureBytes);

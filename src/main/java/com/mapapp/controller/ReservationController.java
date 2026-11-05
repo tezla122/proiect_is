@@ -1,6 +1,5 @@
 package com.mapapp.controller;
 
-import com.mapapp.model.Reservation;
 import com.mapapp.model.ReservationRequest;
 import com.mapapp.service.ReservationService;
 import com.mapapp.util.JwtUtil;
@@ -10,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -30,9 +28,9 @@ public class ReservationController {
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         String userId = JwtUtil.extractUserId(authHeader);
         try {
-            Reservation created = reservationService.createReservation(request, userId);
+            Map<String, Object> created = reservationService.createReservation(request, userId);
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             Map<String, String> err = new HashMap<>();
             err.put("error", e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
@@ -40,26 +38,29 @@ public class ReservationController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Reservation>> getReservations(
+    public ResponseEntity<?> getReservations(
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         String userId = JwtUtil.extractUserId(authHeader);
-        if (userId != null) {
-            return ResponseEntity.ok(reservationService.getReservationsForUser(userId));
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Collections.singletonMap("error", "Neautentificat"));
         }
-        return ResponseEntity.ok(reservationService.getAllReservations());
+        if (JwtUtil.isAdmin(authHeader)) {
+            return ResponseEntity.ok(reservationService.getAllReservations());
+        }
+        return ResponseEntity.ok(reservationService.getReservationsForUser(userId));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Reservation> getReservationById(@PathVariable String id) {
+    public ResponseEntity<?> getReservationById(@PathVariable String id) {
         return reservationService.getReservationById(id)
-                .map(ResponseEntity::ok)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/validate-card")
-    public ResponseEntity<Map<String, Object>> validateCardNumber(@RequestBody Map<String, String> body) {
-        String cardNumber = body.getOrDefault("cardNumber", "");
-        Map<String, Object> result = reservationService.testLuhnCard(cardNumber);
-        return ResponseEntity.ok(result);
+    @PostMapping("/{id}/cancel-pending")
+    public ResponseEntity<?> cancelPending(@PathVariable String id) {
+        reservationService.markPaymentCancelled(id);
+        return ResponseEntity.ok(Collections.singletonMap("ok", true));
     }
 }

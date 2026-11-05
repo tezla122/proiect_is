@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { validateLuhn, detectCardBrand, formatCardNumber, formatExpiry } from '../utils/luhn.js';
 
-export default function ReservationModal({
-  isOpen,
-  venue,
-  currentUser,
-  onClose,
-  onReservationSuccess
-}) {
+export default function ReservationModal(props = {}) {
+  const {
+    isOpen = false,
+    venue = null,
+    currentUser = null,
+    onClose = () => {},
+    onReservationSuccess = () => {}
+  } = props || {};
   const [date, setDate] = useState(() => {
     const today = new Date();
     return today.toISOString().split('T')[0];

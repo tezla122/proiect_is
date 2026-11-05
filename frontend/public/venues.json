@@ -39,7 +39,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 45,
+      "romantic": 20,
+      "luxury": 10,
+      "fastcasual": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 2,
@@ -91,7 +98,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 46,
+      "cozy": 23,
+      "chill": 17,
+      "family": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 3,
@@ -133,7 +147,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 47,
+      "romantic": 26,
+      "terrace": 24,
+      "business": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 4,
@@ -186,7 +207,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 48,
+      "family": 29,
+      "cozy": 16,
+      "terrific": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 5,
@@ -228,7 +256,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 49,
+      "romantic": 32,
+      "terrace": 23,
+      "intense": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 6,
@@ -281,7 +316,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 50,
+      "healthy": 35,
+      "cozy": 15,
+      "romantic": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 7,
@@ -323,7 +365,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 51,
+      "romantic": 38,
+      "terrace": 22
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 8,
@@ -374,7 +422,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 52,
+      "terrific": 21,
+      "romantic": 14,
+      "luxury": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 9,
@@ -416,7 +471,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 53,
+      "terrace": 24,
+      "business": 21
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 10,
@@ -469,7 +530,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 54,
+      "romantic": 27,
+      "luxury": 13,
+      "cozy": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 11,
@@ -511,7 +579,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 55,
+      "romantic": 30,
+      "terrace": 20,
+      "chill": 8
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 12,
@@ -563,7 +638,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 56,
+      "cozy": 45,
+      "fastcasual": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 13,
@@ -605,7 +686,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 57,
+      "terrace": 36,
+      "family": 19
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 14,
@@ -657,7 +744,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 58,
+      "cozy": 39,
+      "fastcasual": 11,
+      "business": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 15,
@@ -699,7 +793,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 59,
+      "terrace": 22,
+      "cozy": 18,
+      "terrific": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 16,
@@ -752,7 +853,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 60,
+      "family": 25,
+      "healthy": 10,
+      "intense": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 17,
@@ -794,7 +902,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 61,
+      "romantic": 28,
+      "terrace": 17
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 18,
@@ -847,7 +961,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 62,
+      "romantic": 31,
+      "cozy": 24,
+      "terrace": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 19,
@@ -889,7 +1010,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 63,
+      "romantic": 34,
+      "terrace": 16,
+      "luxury": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 20,
@@ -941,7 +1069,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 87,
+      "specialty": 37,
+      "petfriendly": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 21,
@@ -983,7 +1117,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 65,
+      "specialty": 20,
+      "aesthetic": 15,
+      "peaceful": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 22,
@@ -1035,7 +1176,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 66,
+      "specialty": 23,
+      "petfriendly": 22,
+      "artsy": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 23,
@@ -1077,7 +1225,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 67,
+      "specialty": 26,
+      "aesthetic": 14,
+      "terrific": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 24,
@@ -1129,7 +1284,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 68,
+      "specialty": 29,
+      "artsy": 21,
+      "dreamy": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 25,
@@ -1171,7 +1333,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 69,
+      "specialty": 32,
+      "aesthetic": 13
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 26,
@@ -1224,7 +1392,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 70,
+      "specialty": 35,
+      "cozy": 20
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 27,
@@ -1266,7 +1440,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 71,
+      "specialty": 38,
+      "aesthetic": 12
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 28,
@@ -1319,7 +1499,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 72,
+      "specialty": 21,
+      "study": 19
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 29,
@@ -1361,7 +1547,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 73,
+      "specialty": 24,
+      "aesthetic": 11,
+      "chill": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 30,
@@ -1413,7 +1606,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 92,
+      "specialty": 27,
+      "petfriendly": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 31,
@@ -1455,7 +1654,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 75,
+      "specialty": 30,
+      "aesthetic": 10,
+      "peaceful": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 32,
@@ -1507,7 +1713,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 76,
+      "specialty": 33,
+      "petfriendly": 17,
+      "artsy": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 33,
@@ -1549,7 +1762,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 77,
+      "terrace": 36,
+      "business": 24,
+      "chill": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 34,
@@ -1602,7 +1822,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 78,
+      "romantic": 39,
+      "luxury": 16,
+      "fastcasual": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 35,
@@ -1644,7 +1871,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 79,
+      "terrace": 22,
+      "cozy": 23,
+      "family": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 36,
@@ -1697,7 +1931,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 45,
+      "romantic": 25,
+      "healthy": 15,
+      "business": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 37,
@@ -1739,7 +1980,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 46,
+      "specialty": 28,
+      "aesthetic": 22
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 38,
@@ -1792,7 +2039,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 47,
+      "romantic": 31,
+      "luxury": 14,
+      "intense": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 39,
@@ -1834,7 +2088,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 48,
+      "terrace": 34,
+      "cozy": 21,
+      "romantic": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 40,
@@ -1887,7 +2148,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 49,
+      "family": 37,
+      "cozy": 13,
+      "terrace": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 41,
@@ -1929,7 +2197,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 50,
+      "terrace": 20,
+      "business": 20,
+      "luxury": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 42,
@@ -1980,7 +2255,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 51,
+      "intense": 23,
+      "terrace": 12,
+      "traditional": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 43,
@@ -2022,7 +2304,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 52,
+      "specialty": 26,
+      "aesthetic": 19,
+      "terrific": 8
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 44,
@@ -2074,7 +2363,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 64,
+      "cozy": 29,
+      "chill": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 45,
@@ -2116,7 +2411,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 54,
+      "specialty": 32,
+      "aesthetic": 18
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 46,
@@ -2169,7 +2470,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 55,
+      "specialty": 35,
+      "study": 10,
+      "cozy": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 47,
@@ -2210,7 +2518,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 56,
+      "terrace": 38,
+      "fastcasual": 17,
+      "business": 8
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 48,
@@ -2262,7 +2577,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 57,
+      "cozy": 21,
+      "family": 24,
+      "terrific": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 49,
@@ -2304,7 +2626,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 58,
+      "terrace": 24,
+      "family": 16,
+      "intense": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 50,
@@ -2356,7 +2685,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 59,
+      "cozy": 27,
+      "terrific": 23,
+      "romantic": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 51,
@@ -2398,7 +2734,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 60,
+      "terrace": 30,
+      "healthy": 15
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 52,
@@ -2451,7 +2793,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 61,
+      "family": 33,
+      "cozy": 22,
+      "luxury": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 53,
@@ -2493,7 +2842,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 62,
+      "terrace": 36,
+      "business": 14,
+      "traditional": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 54,
@@ -2545,7 +2901,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 63,
+      "specialty": 39,
+      "artsy": 21,
+      "dreamy": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 55,
@@ -2587,7 +2950,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 64,
+      "terrace": 22,
+      "family": 13
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 56,
@@ -2640,7 +3009,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 65,
+      "romantic": 25,
+      "luxury": 20,
+      "fastcasual": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 57,
@@ -2682,7 +3058,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 66,
+      "terrace": 28,
+      "business": 12,
+      "family": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 58,
@@ -2735,7 +3118,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 67,
+      "family": 31,
+      "cozy": 19,
+      "business": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 59,
@@ -2777,7 +3167,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 68,
+      "romantic": 34,
+      "luxury": 11,
+      "terrific": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 60,
@@ -2829,7 +3226,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 69,
+      "specialty": 37,
+      "study": 18,
+      "petfriendly": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 61,
@@ -2871,7 +3275,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 70,
+      "romantic": 20,
+      "luxury": 10
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 62,
@@ -2924,7 +3334,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 71,
+      "romantic": 23,
+      "luxury": 17,
+      "terrace": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 63,
@@ -2966,7 +3383,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 72,
+      "terrace": 26,
+      "cozy": 24,
+      "luxury": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 64,
@@ -3019,7 +3443,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 73,
+      "family": 29,
+      "cozy": 16,
+      "traditional": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 65,
@@ -3061,7 +3492,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 74,
+      "romantic": 32,
+      "terrace": 23,
+      "cozy": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 66,
@@ -3114,7 +3552,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 75,
+      "romantic": 35,
+      "luxury": 15,
+      "chill": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 67,
@@ -3156,7 +3601,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 76,
+      "romantic": 38,
+      "luxury": 22,
+      "fastcasual": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 68,
@@ -3208,7 +3660,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 91,
+      "cozy": 21,
+      "family": 10
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 69,
@@ -3250,7 +3708,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 78,
+      "terrace": 24,
+      "business": 21
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 70,
@@ -3303,7 +3767,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 79,
+      "family": 27,
+      "cozy": 13,
+      "terrific": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 71,
@@ -3345,7 +3816,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 45,
+      "romantic": 30,
+      "luxury": 20,
+      "intense": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 72,
@@ -3398,7 +3876,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 46,
+      "romantic": 33,
+      "luxury": 12
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 73,
@@ -3440,7 +3924,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 47,
+      "terrace": 36,
+      "family": 19
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 74,
@@ -3493,7 +3983,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 48,
+      "romantic": 39,
+      "cozy": 11,
+      "luxury": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 75,
@@ -3535,7 +4032,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 49,
+      "romantic": 22,
+      "luxury": 18,
+      "traditional": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 76,
@@ -3588,7 +4092,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 50,
+      "romantic": 25,
+      "luxury": 10,
+      "cozy": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 77,
@@ -3630,7 +4141,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 51,
+      "specialty": 28,
+      "aesthetic": 17
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 78,
@@ -3682,7 +4199,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 52,
+      "cozy": 55,
+      "fastcasual": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 79,
@@ -3724,7 +4247,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 53,
+      "romantic": 34,
+      "luxury": 16,
+      "family": 8
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 80,
@@ -3777,7 +4307,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 54,
+      "romantic": 37,
+      "cozy": 23,
+      "business": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 81,
@@ -3819,7 +4356,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 55,
+      "terrace": 20,
+      "business": 15,
+      "terrific": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 82,
@@ -3872,7 +4416,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 56,
+      "family": 23,
+      "cozy": 22,
+      "intense": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 83,
@@ -3914,7 +4465,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 57,
+      "terrace": 26,
+      "cozy": 14,
+      "romantic": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 84,
@@ -3966,7 +4524,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 58,
+      "cozy": 29,
+      "intense": 21,
+      "terrace": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 85,
@@ -4008,7 +4573,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 59,
+      "terrace": 32,
+      "family": 13,
+      "luxury": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 86,
@@ -4061,7 +4633,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 60,
+      "romantic": 35,
+      "healthy": 20,
+      "traditional": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 87,
@@ -4103,7 +4682,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 61,
+      "specialty": 38,
+      "aesthetic": 12
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 88,
@@ -4156,7 +4741,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 62,
+      "family": 21,
+      "cozy": 19,
+      "chill": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 89,
@@ -4198,7 +4790,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 63,
+      "terrace": 24,
+      "business": 11,
+      "fastcasual": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 90,
@@ -4251,7 +4850,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 64,
+      "romantic": 27,
+      "luxury": 18,
+      "family": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 91,
@@ -4293,7 +4899,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 65,
+      "specialty": 30,
+      "aesthetic": 10,
+      "peaceful": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 92,
@@ -4345,7 +4958,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 66,
+      "cozy": 33,
+      "family": 17,
+      "terrific": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 93,
@@ -4387,7 +5007,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 67,
+      "terrace": 36,
+      "business": 24,
+      "intense": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 94,
@@ -4440,7 +5067,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 68,
+      "family": 39,
+      "cozy": 16,
+      "romantic": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 95,
@@ -4482,7 +5116,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 69,
+      "romantic": 22,
+      "terrace": 23
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 96,
@@ -4535,7 +5175,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 70,
+      "romantic": 25,
+      "luxury": 15
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 97,
@@ -4577,7 +5223,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 71,
+      "specialty": 28,
+      "aesthetic": 22
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 98,
@@ -4630,7 +5282,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 72,
+      "romantic": 31,
+      "cozy": 14
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 99,
@@ -4672,7 +5330,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 73,
+      "specialty": 34,
+      "aesthetic": 21,
+      "chill": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 100,
@@ -4725,7 +5390,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 74,
+      "family": 37,
+      "cozy": 13,
+      "fastcasual": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 101,
@@ -4767,7 +5439,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 75,
+      "specialty": 20,
+      "aesthetic": 20,
+      "peaceful": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 102,
@@ -4819,7 +5498,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 76,
+      "cozy": 23,
+      "fastcasual": 12,
+      "business": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 103,
@@ -4861,7 +5547,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 77,
+      "terrace": 26,
+      "family": 19,
+      "terrific": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 104,
@@ -4913,7 +5606,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 78,
+      "cozy": 29,
+      "business": 11,
+      "intense": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 105,
@@ -4955,7 +5655,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 79,
+      "romantic": 32,
+      "luxury": 18
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 106,
@@ -5008,7 +5714,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 45,
+      "family": 35,
+      "healthy": 10,
+      "terrace": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 107,
@@ -5050,7 +5763,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 46,
+      "terrace": 38,
+      "cozy": 17,
+      "luxury": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 108,
@@ -5102,7 +5822,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 47,
+      "specialty": 21,
+      "cozy": 24,
+      "study": 10
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 109,
@@ -5144,7 +5871,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 48,
+      "terrace": 24,
+      "family": 16,
+      "cozy": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 110,
@@ -5197,7 +5931,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 49,
+      "romantic": 27,
+      "cozy": 23,
+      "chill": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 111,
@@ -5239,7 +5980,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 50,
+      "specialty": 30,
+      "aesthetic": 15,
+      "peaceful": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 112,
@@ -5292,7 +6040,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 51,
+      "family": 33,
+      "cozy": 22
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 113,
@@ -5334,7 +6088,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 52,
+      "terrace": 36,
+      "business": 14
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 114,
@@ -5386,7 +6146,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 53,
+      "specialty": 39,
+      "artsy": 21,
+      "dreamy": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 115,
@@ -5428,7 +6195,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 54,
+      "terrace": 22,
+      "family": 13,
+      "intense": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 116,
@@ -5480,7 +6254,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 55,
+      "healthy": 25,
+      "terrific": 20,
+      "romantic": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 117,
@@ -5522,7 +6303,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 56,
+      "specialty": 28,
+      "aesthetic": 12
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 118,
@@ -5575,7 +6362,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 57,
+      "specialty": 31,
+      "study": 19
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 119,
@@ -5617,7 +6410,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 58,
+      "romantic": 34,
+      "luxury": 11,
+      "traditional": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 120,
@@ -5669,7 +6469,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 59,
+      "cozy": 37,
+      "luxury": 18
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 121,
@@ -5711,7 +6517,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 60,
+      "romantic": 20,
+      "luxury": 10,
+      "chill": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 122,
@@ -5764,7 +6577,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 61,
+      "romantic": 23,
+      "cozy": 17,
+      "fastcasual": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 123,
@@ -5806,7 +6626,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 62,
+      "terrace": 26,
+      "cozy": 24,
+      "family": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 124,
@@ -5859,7 +6686,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 63,
+      "family": 29,
+      "cozy": 16,
+      "business": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 125,
@@ -5901,7 +6735,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 64,
+      "terrace": 32,
+      "business": 23,
+      "terrific": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 126,
@@ -5954,7 +6795,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 65,
+      "healthy": 35,
+      "cozy": 15,
+      "intense": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 127,
@@ -5996,7 +6844,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 66,
+      "terrace": 38,
+      "family": 22,
+      "romantic": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 128,
@@ -6047,7 +6902,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 67,
+      "business": 21,
+      "intense": 14,
+      "terrace": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 129,
@@ -6089,7 +6951,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 68,
+      "romantic": 24,
+      "terrace": 21,
+      "luxury": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 130,
@@ -6142,7 +7011,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 69,
+      "family": 27,
+      "cozy": 13,
+      "traditional": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 131,
@@ -6184,7 +7060,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 70,
+      "terrace": 30,
+      "healthy": 20,
+      "cozy": 8
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 132,
@@ -6236,7 +7119,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 83,
+      "cozy": 33,
+      "chill": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 133,
@@ -6278,7 +7167,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 72,
+      "romantic": 36,
+      "terrace": 19,
+      "fastcasual": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 134,
@@ -6330,7 +7226,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 73,
+      "cozy": 39,
+      "chill": 11,
+      "family": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 135,
@@ -6372,7 +7275,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 74,
+      "terrace": 22,
+      "cozy": 18,
+      "business": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 136,
@@ -6425,7 +7335,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 75,
+      "romantic": 25,
+      "luxury": 10,
+      "terrific": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 137,
@@ -6467,7 +7384,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 76,
+      "terrace": 28,
+      "business": 17,
+      "intense": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 138,
@@ -6519,7 +7443,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 77,
+      "cozy": 31,
+      "terrific": 24,
+      "romantic": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 139,
@@ -6561,7 +7492,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 78,
+      "romantic": 34,
+      "luxury": 16,
+      "terrace": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 140,
@@ -6613,7 +7551,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 79,
+      "specialty": 37,
+      "study": 23,
+      "petfriendly": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 141,
@@ -6655,7 +7600,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 45,
+      "terrace": 20,
+      "business": 15,
+      "traditional": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 142,
@@ -6708,7 +7660,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 46,
+      "specialty": 23,
+      "study": 22,
+      "artsy": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 143,
@@ -6750,7 +7709,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 47,
+      "terrace": 26,
+      "cozy": 14,
+      "chill": 8
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 144,
@@ -6802,7 +7768,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 48,
+      "cozy": 50,
+      "fastcasual": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 145,
@@ -6844,7 +7816,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 49,
+      "specialty": 32,
+      "aesthetic": 13
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 146,
@@ -6897,7 +7875,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 50,
+      "healthy": 35,
+      "cozy": 20,
+      "business": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 147,
@@ -6939,7 +7924,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 51,
+      "terrace": 38,
+      "cozy": 12,
+      "terrific": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 148,
@@ -6991,7 +7983,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 52,
+      "family": 21,
+      "business": 19,
+      "intense": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 149,
@@ -7033,7 +8032,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 53,
+      "specialty": 24,
+      "aesthetic": 11,
+      "chill": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 150,
@@ -7085,7 +8091,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 54,
+      "cozy": 27,
+      "intense": 18,
+      "terrace": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 151,
@@ -7127,7 +8140,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 55,
+      "terrace": 30,
+      "family": 10,
+      "luxury": 8
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 152,
@@ -7178,7 +8198,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 56,
+      "intense": 33,
+      "terrace": 17,
+      "traditional": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 153,
@@ -7220,7 +8247,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 57,
+      "terrace": 36,
+      "business": 24
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 154,
@@ -7272,7 +8305,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 58,
+      "family": 39,
+      "traditional": 16,
+      "chill": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 155,
@@ -7314,7 +8354,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 59,
+      "specialty": 22,
+      "aesthetic": 23
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 156,
@@ -7367,7 +8413,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 60,
+      "romantic": 25,
+      "healthy": 15,
+      "family": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 157,
@@ -7409,7 +8462,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 61,
+      "specialty": 28,
+      "aesthetic": 22
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 158,
@@ -7461,7 +8520,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 62,
+      "specialty": 31,
+      "cozy": 14,
+      "study": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 159,
@@ -7503,7 +8569,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 63,
+      "terrace": 34,
+      "cozy": 21,
+      "intense": 8
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 160,
@@ -7555,7 +8628,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 64,
+      "family": 37,
+      "terrific": 13,
+      "romantic": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 161,
@@ -7597,7 +8677,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 65,
+      "specialty": 20,
+      "aesthetic": 20,
+      "peaceful": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 162,
@@ -7650,7 +8737,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 66,
+      "romantic": 23,
+      "cozy": 12,
+      "luxury": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 163,
@@ -7692,7 +8786,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 67,
+      "terrace": 26,
+      "family": 19,
+      "traditional": 8
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 164,
@@ -7744,7 +8845,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 68,
+      "cozy": 29,
+      "luxury": 11
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 165,
@@ -7786,7 +8893,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 69,
+      "specialty": 32,
+      "aesthetic": 18
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 166,
@@ -7839,7 +8952,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 70,
+      "specialty": 35,
+      "study": 10,
+      "cozy": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 167,
@@ -7881,7 +9001,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 71,
+      "romantic": 38,
+      "luxury": 17,
+      "family": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 168,
@@ -7933,7 +9060,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 96,
+      "specialty": 21,
+      "study": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 169,
@@ -7975,7 +9108,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 73,
+      "terrace": 24,
+      "family": 16,
+      "terrific": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 170,
@@ -8027,7 +9167,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 74,
+      "cozy": 27,
+      "business": 23,
+      "intense": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 171,
@@ -8069,7 +9216,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 75,
+      "romantic": 30,
+      "luxury": 15
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 172,
@@ -8122,7 +9275,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 76,
+      "family": 33,
+      "cozy": 22,
+      "terrace": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 173,
@@ -8164,7 +9324,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 77,
+      "terrace": 36,
+      "business": 14,
+      "luxury": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 174,
@@ -8216,7 +9383,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 78,
+      "cozy": 39,
+      "terrace": 21,
+      "traditional": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 175,
@@ -8258,7 +9432,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 79,
+      "terrace": 22,
+      "family": 13,
+      "cozy": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 176,
@@ -8310,7 +9491,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 45,
+      "healthy": 25,
+      "traditional": 20,
+      "chill": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 177,
@@ -8352,7 +9540,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 46,
+      "terrace": 28,
+      "business": 12,
+      "fastcasual": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 178,
@@ -8405,7 +9600,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 47,
+      "specialty": 31,
+      "study": 19
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 179,
@@ -8446,7 +9647,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 48,
+      "terrace": 34,
+      "fastcasual": 11,
+      "business": 8
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 180,
@@ -8498,7 +9706,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 49,
+      "specialty": 37,
+      "study": 18,
+      "petfriendly": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 181,
@@ -8540,7 +9755,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 50,
+      "terrace": 20,
+      "family": 10,
+      "intense": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 182,
@@ -8592,7 +9814,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 51,
+      "specialty": 23,
+      "petfriendly": 17,
+      "artsy": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 183,
@@ -8634,7 +9863,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 52,
+      "specialty": 26,
+      "aesthetic": 24,
+      "terrific": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 184,
@@ -8687,7 +9923,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 53,
+      "romantic": 29,
+      "family": 16,
+      "luxury": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 185,
@@ -8729,7 +9972,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 54,
+      "specialty": 32,
+      "aesthetic": 23
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 186,
@@ -8782,7 +10031,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 55,
+      "specialty": 35,
+      "cozy": 15
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 187,
@@ -8824,7 +10079,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 56,
+      "terrace": 38,
+      "family": 22,
+      "chill": 8
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 188,
@@ -8876,7 +10138,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 57,
+      "cozy": 35,
+      "fastcasual": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 189,
@@ -8918,7 +10186,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 58,
+      "specialty": 24,
+      "aesthetic": 21,
+      "chill": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 190,
@@ -8970,7 +10245,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 59,
+      "family": 27,
+      "fastcasual": 13,
+      "business": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 191,
@@ -9012,7 +10294,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 60,
+      "specialty": 30,
+      "aesthetic": 20,
+      "peaceful": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 192,
@@ -9064,7 +10353,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 61,
+      "specialty": 33,
+      "petfriendly": 12,
+      "artsy": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 193,
@@ -9106,7 +10402,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 62,
+      "terrace": 36,
+      "family": 19,
+      "romantic": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 194,
@@ -9158,7 +10461,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 74,
+      "specialty": 39,
+      "dreamy": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 195,
@@ -9200,7 +10509,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 64,
+      "specialty": 22,
+      "aesthetic": 18
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 196,
@@ -9253,7 +10568,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 65,
+      "family": 25,
+      "healthy": 10,
+      "traditional": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 197,
@@ -9295,7 +10617,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 66,
+      "terrace": 28,
+      "business": 17,
+      "cozy": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 198,
@@ -9348,7 +10677,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 67,
+      "romantic": 31,
+      "cozy": 24,
+      "chill": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 199,
@@ -9390,7 +10726,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 68,
+      "terrace": 34,
+      "family": 16,
+      "fastcasual": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 200,
@@ -9442,7 +10785,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 69,
+      "cozy": 37,
+      "chill": 23,
+      "family": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 201,
@@ -9484,7 +10834,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 70,
+      "terrace": 20,
+      "business": 15
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 202,
@@ -9537,7 +10893,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 71,
+      "romantic": 23,
+      "luxury": 22,
+      "terrific": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 203,
@@ -9579,7 +10942,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 72,
+      "terrace": 26,
+      "cozy": 14,
+      "intense": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 204,
@@ -9632,7 +11002,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 73,
+      "romantic": 29,
+      "cozy": 21
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 205,
@@ -9674,7 +11050,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 74,
+      "terrace": 32,
+      "family": 13
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 206,
@@ -9727,7 +11109,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 75,
+      "romantic": 35,
+      "luxury": 20
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 207,
@@ -9768,7 +11156,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 76,
+      "terrace": 50,
+      "traditional": 8
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 208,
@@ -9820,7 +11214,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 77,
+      "specialty": 21,
+      "cozy": 19
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 209,
@@ -9862,7 +11262,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 78,
+      "terrace": 24,
+      "business": 11,
+      "chill": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 210,
@@ -9914,7 +11321,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 79,
+      "specialty": 27,
+      "study": 18,
+      "petfriendly": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 211,
@@ -9956,7 +11370,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 45,
+      "terrace": 30,
+      "family": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 212,
@@ -10008,7 +11428,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 46,
+      "specialty": 33,
+      "petfriendly": 17,
+      "artsy": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 213,
@@ -10050,7 +11477,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 47,
+      "terrace": 36,
+      "business": 24,
+      "terrific": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 214,
@@ -10103,7 +11537,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 48,
+      "family": 39,
+      "cozy": 16,
+      "intense": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 215,
@@ -10145,7 +11586,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 49,
+      "romantic": 22,
+      "luxury": 23
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 216,
@@ -10198,7 +11645,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 50,
+      "healthy": 25,
+      "cozy": 15,
+      "terrace": 10
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 217,
@@ -10240,7 +11694,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 51,
+      "terrace": 28,
+      "family": 22,
+      "luxury": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 218,
@@ -10293,7 +11754,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 52,
+      "romantic": 31,
+      "cozy": 14,
+      "traditional": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 219,
@@ -10335,7 +11803,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 53,
+      "specialty": 34,
+      "aesthetic": 21
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 220,
@@ -10388,7 +11862,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 54,
+      "family": 37,
+      "cozy": 13,
+      "chill": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 221,
@@ -10430,7 +11911,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 55,
+      "terrace": 20,
+      "business": 20,
+      "fastcasual": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 222,
@@ -10483,7 +11971,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 56,
+      "romantic": 23,
+      "cozy": 12,
+      "family": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 223,
@@ -10525,7 +12020,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 57,
+      "terrace": 26,
+      "family": 19,
+      "business": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 224,
@@ -10576,7 +12078,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 58,
+      "chill": 29,
+      "family": 11,
+      "terrific": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 225,
@@ -10618,7 +12127,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 59,
+      "terrace": 32,
+      "business": 18,
+      "intense": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 226,
@@ -10671,7 +12187,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 60,
+      "family": 35,
+      "healthy": 10,
+      "romantic": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 227,
@@ -10713,7 +12236,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 61,
+      "romantic": 38,
+      "terrace": 17
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 228,
@@ -10766,7 +12295,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 62,
+      "romantic": 21,
+      "luxury": 24
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 229,
@@ -10808,7 +12343,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 63,
+      "terrace": 24,
+      "family": 16
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 230,
@@ -10860,7 +12401,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 87,
+      "specialty": 27,
+      "petfriendly": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 231,
@@ -10902,7 +12449,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 65,
+      "terrace": 30,
+      "healthy": 15,
+      "chill": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 232,
@@ -10955,7 +12509,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 66,
+      "specialty": 33,
+      "study": 22,
+      "artsy": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 233,
@@ -10997,7 +12558,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 67,
+      "specialty": 36,
+      "aesthetic": 14,
+      "terrific": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 234,
@@ -11050,7 +12618,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 68,
+      "romantic": 39,
+      "luxury": 21,
+      "business": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 235,
@@ -11092,7 +12667,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 69,
+      "terrace": 22,
+      "family": 13,
+      "terrific": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 236,
@@ -11145,7 +12727,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 70,
+      "romantic": 25,
+      "healthy": 20,
+      "intense": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 237,
@@ -11187,7 +12776,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 71,
+      "terrace": 28,
+      "business": 12,
+      "romantic": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 238,
@@ -11240,7 +12836,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 72,
+      "family": 31,
+      "cozy": 19,
+      "terrace": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 239,
@@ -11282,7 +12885,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 73,
+      "terrace": 34,
+      "cozy": 11,
+      "luxury": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 240,
@@ -11334,7 +12944,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 74,
+      "cozy": 37,
+      "terrace": 18,
+      "traditional": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 241,
@@ -11376,7 +12993,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 75,
+      "terrace": 20,
+      "family": 10,
+      "cozy": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 242,
@@ -11428,7 +13052,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 76,
+      "cozy": 23,
+      "traditional": 17,
+      "chill": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 243,
@@ -11470,7 +13101,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 77,
+      "specialty": 26,
+      "aesthetic": 24,
+      "terrific": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 244,
@@ -11523,7 +13161,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 78,
+      "family": 29,
+      "cozy": 16
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 245,
@@ -11565,7 +13209,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 79,
+      "specialty": 32,
+      "aesthetic": 23
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 246,
@@ -11618,7 +13268,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 45,
+      "healthy": 35,
+      "cozy": 15,
+      "terrific": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 247,
@@ -11660,7 +13317,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 46,
+      "specialty": 38,
+      "aesthetic": 22
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 248,
@@ -11712,7 +13375,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 61,
+      "specialty": 21,
+      "study": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 249,
@@ -11754,7 +13423,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 48,
+      "terrace": 24,
+      "business": 21
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 250,
@@ -11807,7 +13482,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 49,
+      "specialty": 27,
+      "study": 13,
+      "petfriendly": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 251,
@@ -11849,7 +13531,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 50,
+      "romantic": 30,
+      "luxury": 20,
+      "traditional": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 252,
@@ -11901,7 +13590,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 51,
+      "specialty": 33,
+      "petfriendly": 12
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 253,
@@ -11943,7 +13638,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 52,
+      "specialty": 36,
+      "aesthetic": 19,
+      "terrific": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 254,
@@ -11996,7 +13698,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 53,
+      "romantic": 39,
+      "luxury": 11,
+      "fastcasual": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 255,
@@ -12038,7 +13747,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 54,
+      "specialty": 22,
+      "aesthetic": 18
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 256,
@@ -12091,7 +13806,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 55,
+      "family": 25,
+      "healthy": 10,
+      "business": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 257,
@@ -12133,7 +13855,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 56,
+      "terrace": 28,
+      "business": 17,
+      "terrific": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 258,
@@ -12185,7 +13914,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 57,
+      "cozy": 31,
+      "business": 24,
+      "intense": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 259,
@@ -12227,7 +13963,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 58,
+      "specialty": 34,
+      "aesthetic": 16,
+      "chill": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 260,
@@ -12278,7 +14021,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 59,
+      "business": 37,
+      "intense": 23,
+      "terrace": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 261,
@@ -12320,7 +14070,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 60,
+      "romantic": 20,
+      "terrace": 15,
+      "luxury": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 262,
@@ -12373,7 +14130,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 61,
+      "family": 23,
+      "cozy": 22,
+      "traditional": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 263,
@@ -12415,7 +14179,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 62,
+      "terrace": 26,
+      "cozy": 14
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 264,
@@ -12467,7 +14237,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 63,
+      "specialty": 29,
+      "artsy": 21,
+      "dreamy": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 265,
@@ -12509,7 +14286,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 64,
+      "specialty": 32,
+      "aesthetic": 13
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 266,
@@ -12562,7 +14345,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 65,
+      "romantic": 35,
+      "healthy": 20,
+      "family": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 267,
@@ -12604,7 +14394,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 66,
+      "terrace": 38,
+      "cozy": 12,
+      "business": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 268,
@@ -12656,7 +14453,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 67,
+      "specialty": 21,
+      "cozy": 19
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 269,
@@ -12698,7 +14501,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 68,
+      "specialty": 24,
+      "aesthetic": 11,
+      "chill": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 270,
@@ -12750,7 +14560,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 87,
+      "specialty": 27,
+      "petfriendly": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 271,
@@ -12792,7 +14608,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 70,
+      "terrace": 30,
+      "family": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 272,
@@ -12844,7 +14666,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 71,
+      "cozy": 33,
+      "romantic": 17,
+      "luxury": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 273,
@@ -12886,7 +14715,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 72,
+      "terrace": 36,
+      "business": 24,
+      "traditional": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 274,
@@ -12938,7 +14774,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 73,
+      "specialty": 39,
+      "artsy": 16,
+      "dreamy": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 275,
@@ -12980,7 +14823,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 74,
+      "terrace": 22,
+      "cozy": 23,
+      "chill": 8
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 276,
@@ -13032,7 +14882,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 90,
+      "healthy": 25,
+      "fastcasual": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 277,
@@ -13074,7 +14930,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 76,
+      "romantic": 28,
+      "luxury": 22,
+      "family": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 278,
@@ -13127,7 +14990,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 77,
+      "romantic": 31,
+      "luxury": 14,
+      "business": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 279,
@@ -13169,7 +15039,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 78,
+      "specialty": 34,
+      "aesthetic": 21,
+      "chill": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 280,
@@ -13222,7 +15099,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 79,
+      "romantic": 37,
+      "luxury": 13,
+      "intense": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 281,
@@ -13264,7 +15148,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 45,
+      "specialty": 20,
+      "aesthetic": 20,
+      "peaceful": 4
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 282,
@@ -13316,7 +15207,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 46,
+      "cozy": 23,
+      "intense": 12,
+      "terrace": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 283,
@@ -13358,7 +15256,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 47,
+      "specialty": 26,
+      "aesthetic": 19,
+      "terrific": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 284,
@@ -13410,7 +15315,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 48,
+      "specialty": 29,
+      "artsy": 11,
+      "dreamy": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 285,
@@ -13452,7 +15364,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 49,
+      "terrace": 32,
+      "business": 18,
+      "cozy": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 286,
@@ -13505,7 +15424,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 50,
+      "family": 35,
+      "healthy": 10,
+      "chill": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 287,
@@ -13547,7 +15473,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 51,
+      "specialty": 38,
+      "aesthetic": 17
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 288,
@@ -13599,7 +15531,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 52,
+      "specialty": 21,
+      "cozy": 24,
+      "study": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 289,
@@ -13641,7 +15580,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 53,
+      "specialty": 24,
+      "aesthetic": 16,
+      "chill": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 290,
@@ -13693,7 +15639,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 54,
+      "cozy": 27,
+      "family": 23,
+      "terrific": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 291,
@@ -13735,7 +15688,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 55,
+      "specialty": 30,
+      "aesthetic": 15,
+      "peaceful": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 292,
@@ -13788,7 +15748,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 56,
+      "family": 33,
+      "cozy": 22,
+      "romantic": 10
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 293,
@@ -13830,7 +15797,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 57,
+      "specialty": 36,
+      "aesthetic": 14,
+      "terrific": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 294,
@@ -13882,7 +15856,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 79,
+      "specialty": 39,
+      "dreamy": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 295,
@@ -13924,7 +15904,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 59,
+      "terrace": 22,
+      "family": 13,
+      "traditional": 8
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 296,
@@ -13976,7 +15963,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 60,
+      "specialty": 25,
+      "dreamy": 20
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 297,
@@ -14018,7 +16011,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 61,
+      "specialty": 28,
+      "aesthetic": 12
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 298,
@@ -14071,7 +16070,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 62,
+      "specialty": 31,
+      "study": 19
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 299,
@@ -14113,7 +16118,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 63,
+      "terrace": 34,
+      "cozy": 11,
+      "family": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 300,
@@ -14166,7 +16178,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 64,
+      "romantic": 37,
+      "cozy": 18,
+      "business": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 301,
@@ -14208,7 +16227,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 65,
+      "specialty": 20,
+      "aesthetic": 10,
+      "peaceful": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 302,
@@ -14260,7 +16286,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 66,
+      "specialty": 23,
+      "petfriendly": 17,
+      "artsy": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 303,
@@ -14302,7 +16335,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 67,
+      "specialty": 26,
+      "aesthetic": 24,
+      "terrific": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 304,
@@ -14355,7 +16395,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 68,
+      "specialty": 29,
+      "study": 16,
+      "dreamy": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 305,
@@ -14397,7 +16444,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 69,
+      "romantic": 32,
+      "luxury": 23
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 306,
@@ -14450,7 +16503,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 70,
+      "healthy": 35,
+      "cozy": 15,
+      "traditional": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 307,
@@ -14492,7 +16552,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 71,
+      "terrace": 38,
+      "family": 22,
+      "cozy": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 308,
@@ -14544,7 +16611,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 72,
+      "specialty": 21,
+      "cozy": 14
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 309,
@@ -14586,7 +16659,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 73,
+      "terrace": 24,
+      "business": 21,
+      "fastcasual": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 310,
@@ -14639,7 +16719,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 74,
+      "family": 27,
+      "cozy": 13
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 311,
@@ -14681,7 +16767,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 75,
+      "romantic": 30,
+      "luxury": 20,
+      "business": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 312,
@@ -14733,7 +16826,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 76,
+      "cozy": 33,
+      "family": 12,
+      "terrific": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 313,
@@ -14775,7 +16875,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 77,
+      "terrace": 36,
+      "family": 19,
+      "intense": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 314,
@@ -14826,7 +16933,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 78,
+      "family": 39,
+      "terrific": 11,
+      "romantic": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 315,
@@ -14868,7 +16982,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 79,
+      "romantic": 22,
+      "luxury": 18,
+      "terrace": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 316,
@@ -14921,7 +17042,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 45,
+      "romantic": 25,
+      "luxury": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 317,
@@ -14963,7 +17090,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 46,
+      "romantic": 28,
+      "luxury": 17,
+      "traditional": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 318,
@@ -15015,7 +17149,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 47,
+      "cozy": 31,
+      "luxury": 24
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 319,
@@ -15057,7 +17197,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 48,
+      "specialty": 34,
+      "aesthetic": 16
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 320,
@@ -15109,7 +17255,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 49,
+      "specialty": 37,
+      "study": 23,
+      "petfriendly": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 321,
@@ -15151,7 +17304,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 50,
+      "specialty": 20,
+      "aesthetic": 15,
+      "peaceful": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 322,
@@ -15203,7 +17363,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 51,
+      "specialty": 23,
+      "petfriendly": 22,
+      "artsy": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 323,
@@ -15245,7 +17412,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 52,
+      "romantic": 26,
+      "luxury": 14,
+      "terrific": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 324,
@@ -15298,7 +17472,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 53,
+      "romantic": 29,
+      "cozy": 21,
+      "intense": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 325,
@@ -15340,7 +17521,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 54,
+      "specialty": 32,
+      "aesthetic": 13
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 326,
@@ -15393,7 +17580,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 55,
+      "romantic": 35,
+      "healthy": 20,
+      "terrace": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 327,
@@ -15435,7 +17629,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 56,
+      "specialty": 38,
+      "aesthetic": 12
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 328,
@@ -15487,7 +17687,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 57,
+      "specialty": 21,
+      "cozy": 19
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 329,
@@ -15529,7 +17735,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 58,
+      "terrace": 24,
+      "business": 11,
+      "cozy": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 330,
@@ -15581,7 +17794,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 77,
+      "cozy": 27,
+      "chill": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 331,
@@ -15623,7 +17842,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 60,
+      "specialty": 30,
+      "aesthetic": 10,
+      "peaceful": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 332,
@@ -15675,7 +17901,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 61,
+      "specialty": 33,
+      "petfriendly": 17,
+      "artsy": 10
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 333,
@@ -15717,7 +17950,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 62,
+      "specialty": 36,
+      "aesthetic": 24,
+      "terrific": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 334,
@@ -15770,7 +18010,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 63,
+      "romantic": 39,
+      "family": 16,
+      "terrific": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 335,
@@ -15812,7 +18059,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 64,
+      "specialty": 22,
+      "aesthetic": 23
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 336,
@@ -15865,7 +18118,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 65,
+      "healthy": 25,
+      "cozy": 15,
+      "romantic": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 337,
@@ -15907,7 +18167,13 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 66,
+      "specialty": 28,
+      "aesthetic": 22
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 338,
@@ -15959,7 +18225,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 67,
+      "specialty": 31,
+      "cozy": 14
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 339,
@@ -16001,7 +18273,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 68,
+      "specialty": 34,
+      "aesthetic": 21,
+      "chill": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 340,
@@ -16054,7 +18333,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 69,
+      "specialty": 37,
+      "study": 13,
+      "petfriendly": 10
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 341,
@@ -16096,7 +18382,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 70,
+      "terrace": 20,
+      "business": 20,
+      "chill": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 342,
@@ -16148,7 +18441,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 71,
+      "cozy": 35,
+      "fastcasual": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 343,
@@ -16190,7 +18489,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 72,
+      "romantic": 26,
+      "luxury": 19,
+      "family": 8
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 344,
@@ -16242,7 +18548,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 73,
+      "cozy": 29,
+      "fastcasual": 11,
+      "business": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 345,
@@ -16284,7 +18597,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 74,
+      "specialty": 32,
+      "aesthetic": 18
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 346,
@@ -16337,7 +18656,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 75,
+      "specialty": 35,
+      "study": 10,
+      "cozy": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 347,
@@ -16379,7 +18705,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 76,
+      "terrace": 38,
+      "cozy": 17,
+      "romantic": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 348,
@@ -16431,7 +18764,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 77,
+      "specialty": 21,
+      "cozy": 24
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 349,
@@ -16473,7 +18812,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 78,
+      "romantic": 24,
+      "terrace": 16,
+      "luxury": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 350,
@@ -16526,7 +18872,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 79,
+      "romantic": 27,
+      "cozy": 23,
+      "traditional": 6
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 351,
@@ -16568,7 +18921,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 45,
+      "specialty": 30,
+      "aesthetic": 15,
+      "peaceful": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 352,
@@ -16620,7 +18980,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 46,
+      "specialty": 33,
+      "petfriendly": 22,
+      "artsy": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 353,
@@ -16662,7 +19029,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 47,
+      "specialty": 36,
+      "aesthetic": 14,
+      "terrific": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 354,
@@ -16714,7 +19088,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 48,
+      "specialty": 39,
+      "artsy": 21,
+      "dreamy": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 355,
@@ -16756,7 +19137,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 49,
+      "terrace": 22,
+      "family": 13,
+      "business": 8
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 356,
@@ -16809,7 +19197,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 50,
+      "healthy": 25,
+      "cozy": 20,
+      "terrific": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 357,
@@ -16851,7 +19246,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 51,
+      "specialty": 28,
+      "aesthetic": 12
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 358,
@@ -16904,7 +19305,13 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 52,
+      "specialty": 31,
+      "study": 19
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 359,
@@ -16946,7 +19353,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 53,
+      "terrace": 34,
+      "cozy": 11
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 360,
@@ -16998,7 +19411,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 54,
+      "specialty": 37,
+      "study": 18,
+      "petfriendly": 10
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 361,
@@ -17040,7 +19460,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 55,
+      "specialty": 20,
+      "aesthetic": 10,
+      "peaceful": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 362,
@@ -17092,7 +19519,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 56,
+      "specialty": 23,
+      "petfriendly": 17,
+      "artsy": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 363,
@@ -17134,7 +19568,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 57,
+      "specialty": 26,
+      "aesthetic": 24,
+      "terrific": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 364,
@@ -17186,7 +19627,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 58,
+      "specialty": 29,
+      "artsy": 16,
+      "dreamy": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 365,
@@ -17228,7 +19676,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 59,
+      "romantic": 32,
+      "luxury": 23,
+      "family": 4
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 366,
@@ -17281,7 +19736,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 60,
+      "healthy": 35,
+      "cozy": 15,
+      "business": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 367,
@@ -17323,7 +19785,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 61,
+      "terrace": 38,
+      "family": 22,
+      "terrific": 8
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 368,
@@ -17375,7 +19844,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 62,
+      "specialty": 21,
+      "cozy": 14,
+      "study": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 369,
@@ -17417,7 +19893,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 63,
+      "terrace": 24,
+      "business": 21,
+      "romantic": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 370,
@@ -17470,7 +19953,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 64,
+      "specialty": 27,
+      "study": 13,
+      "petfriendly": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 371,
@@ -17512,7 +20002,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 65,
+      "specialty": 30,
+      "aesthetic": 20,
+      "peaceful": 8
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 372,
@@ -17564,7 +20061,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 66,
+      "specialty": 33,
+      "petfriendly": 12,
+      "artsy": 10
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 373,
@@ -17606,7 +20110,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 67,
+      "terrace": 36,
+      "family": 19,
+      "cozy": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 374,
@@ -17658,7 +20169,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 68,
+      "cozy": 39,
+      "traditional": 11,
+      "chill": 6
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 375,
@@ -17700,7 +20218,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 69,
+      "specialty": 22,
+      "aesthetic": 18
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 376,
@@ -17753,7 +20277,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 70,
+      "romantic": 25,
+      "luxury": 10,
+      "family": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 377,
@@ -17795,7 +20326,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 71,
+      "terrace": 28,
+      "business": 17
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 378,
@@ -17847,7 +20384,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 72,
+      "cozy": 31,
+      "family": 24,
+      "terrific": 6
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 379,
@@ -17889,7 +20433,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 73,
+      "terrace": 34,
+      "family": 16,
+      "intense": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 380,
@@ -17941,7 +20492,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 74,
+      "cozy": 37,
+      "terrific": 23,
+      "romantic": 10
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 381,
@@ -17983,7 +20541,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 75,
+      "terrace": 20,
+      "business": 15
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 382,
@@ -18035,7 +20599,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 76,
+      "family": 23,
+      "romantic": 22,
+      "luxury": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 383,
@@ -18077,7 +20648,13 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 77,
+      "romantic": 26,
+      "luxury": 14
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 384,
@@ -18128,7 +20705,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 78,
+      "romantic": 29,
+      "luxury": 21
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 385,
@@ -18170,7 +20753,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 79,
+      "romantic": 32,
+      "luxury": 13,
+      "chill": 4
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 386,
@@ -18223,7 +20813,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 45,
+      "romantic": 35,
+      "luxury": 20,
+      "fastcasual": 6
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 387,
@@ -18265,7 +20862,13 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 46,
+      "specialty": 38,
+      "aesthetic": 12
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 388,
@@ -18318,7 +20921,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 47,
+      "romantic": 21,
+      "family": 19,
+      "business": 10
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 389,
@@ -18360,7 +20970,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "artsy": 48,
+      "terrace": 24,
+      "business": 11,
+      "terrific": 4
+    },
+    "dominantVibe": "artsy"
   },
   {
     "id": 390,
@@ -18412,7 +21029,14 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 49,
+      "cozy": 27,
+      "business": 18,
+      "intense": 6
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 391,
@@ -18454,7 +21078,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 50,
+      "terrace": 30,
+      "family": 10,
+      "romantic": 8
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 392,
@@ -18505,7 +21136,14 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 51,
+      "business": 33,
+      "intense": 17,
+      "terrace": 10
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 393,
@@ -18547,7 +21185,14 @@
         "noteColor": "purple",
         "rotation": 2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "traditional": 52,
+      "specialty": 36,
+      "aesthetic": 24,
+      "terrific": 4
+    },
+    "dominantVibe": "traditional"
   },
   {
     "id": 394,
@@ -18600,7 +21245,14 @@
         "noteColor": "pink",
         "rotation": -2
       }
-    ]
+    ],
+    "vibeVotes": {
+      "cozy": 53,
+      "specialty": 39,
+      "study": 16,
+      "dreamy": 6
+    },
+    "dominantVibe": "cozy"
   },
   {
     "id": 395,
@@ -18642,7 +21294,14 @@
         "noteColor": "yellow",
         "rotation": -3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 54,
+      "romantic": 22,
+      "luxury": 23,
+      "cozy": 8
+    },
+    "dominantVibe": "chill"
   },
   {
     "id": 396,
@@ -18695,7 +21354,13 @@
         "noteColor": "blue",
         "rotation": 1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "lively": 55,
+      "specialty": 25,
+      "cozy": 15
+    },
+    "dominantVibe": "lively"
   },
   {
     "id": 397,
@@ -18737,7 +21402,14 @@
         "noteColor": "green",
         "rotation": -1
       }
-    ]
+    ],
+    "vibeVotes": {
+      "study": 56,
+      "terrace": 28,
+      "family": 22,
+      "fastcasual": 4
+    },
+    "dominantVibe": "study"
   },
   {
     "id": 398,
@@ -18790,6 +21462,13 @@
         "noteColor": "orange",
         "rotation": 3
       }
-    ]
+    ],
+    "vibeVotes": {
+      "chill": 57,
+      "romantic": 31,
+      "cozy": 14,
+      "family": 6
+    },
+    "dominantVibe": "chill"
   }
 ]

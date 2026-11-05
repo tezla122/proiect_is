@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { VIBES_CONFIG } from '../vibesConfig.js';
 
-export default function ProfileModal({
-  isOpen,
-  onClose,
-  currentUser,
-  allVenues = [],
-  onSelectVenue,
-  onOpenReservation,
-  onToggleFavorite,
-  onLogout
-}) {
+export default function ProfileModal(props = {}) {
+  const {
+    isOpen = false,
+    onClose = () => {},
+    currentUser = null,
+    allVenues = [],
+    onSelectVenue = () => {},
+    onOpenReservation = () => {},
+    onToggleFavorite = () => {},
+    onLogout = () => {}
+  } = props || {};
   const [activeTab, setActiveTab] = useState('favorites'); // 'favorites' | 'reservations' | 'account'
   const [reservations, setReservations] = useState([]);
   const [loadingReservations, setLoadingReservations] = useState(false);

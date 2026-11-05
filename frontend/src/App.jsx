@@ -7,6 +7,7 @@ import ReviewPinBoard from './components/ReviewPinBoard.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import ProfileModal from './components/ProfileModal.jsx';
 import ReservationModal from './components/ReservationModal.jsx';
+import { calculateVibeBreakdown } from './vibesConfig.js';
 
 export default function App() {
   const [allVenues, setAllVenues] = useState([]);
@@ -16,6 +17,16 @@ export default function App() {
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [labelsVisible, setLabelsVisible] = useState(true);
+
+  // Custom user-created / community vibes
+  const [customVibes, setCustomVibes] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cluj_custom_vibes');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
 
   // Auth & Profile State
   const [currentUser, setCurrentUser] = useState(() => {
@@ -69,7 +80,7 @@ export default function App() {
           }
         }
       } catch (err) {
-        // Fallback to static if backend isn't up
+        // Fallback to static
       }
 
       try {
@@ -92,7 +103,16 @@ export default function App() {
     };
   }, []);
 
-  // Filter & Search logic
+  // Add custom community vibe handler
+  const handleAddCustomVibe = (id, vibeData) => {
+    setCustomVibes((prev) => {
+      const updated = { ...prev, [id]: vibeData };
+      localStorage.setItem('cluj_custom_vibes', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  // Filter & Search logic (Enhanced by Name, Street, Cuisine, and Vibes)
   const filteredVenues = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
 
@@ -103,24 +123,27 @@ export default function App() {
 
       // Vibe filter
       if (currentVibeFilter !== 'all') {
-        const matchesVibe =
-          v.vibe === currentVibeFilter ||
-          (Array.isArray(v.vibes) && v.vibes.includes(currentVibeFilter));
-        if (!matchesVibe) return false;
+        const hasVibeInVotes = v.vibeVotes && (v.vibeVotes[currentVibeFilter] || 0) > 0;
+        const matchesDominant = v.dominantVibe === currentVibeFilter || v.vibe === currentVibeFilter;
+        const matchesVibesArray = Array.isArray(v.vibes) && v.vibes.includes(currentVibeFilter);
+
+        if (!hasVibeInVotes && !matchesDominant && !matchesVibesArray) {
+          return false;
+        }
       }
 
-      // Search query
+      // Search query across all fields including vibe votes
       if (!q) return true;
 
       const nameMatch = v.name && v.name.toLowerCase().includes(q);
       const streetMatch = v.street && v.street.toLowerCase().includes(q);
       const cuisineMatch = v.cuisine && v.cuisine.toLowerCase().includes(q);
       const vibeMatch = v.vibe && v.vibe.toLowerCase().includes(q);
-      const vibesMatch =
-        Array.isArray(v.vibes) &&
-        v.vibes.some((vb) => vb.toLowerCase().includes(q));
+      const domMatch = v.dominantVibe && v.dominantVibe.toLowerCase().includes(q);
+      const vibesMatch = Array.isArray(v.vibes) && v.vibes.some((vb) => vb.toLowerCase().includes(q));
+      const votesMatch = v.vibeVotes && Object.keys(v.vibeVotes).some((vk) => vk.toLowerCase().includes(q));
 
-      return nameMatch || streetMatch || cuisineMatch || vibeMatch || vibesMatch;
+      return nameMatch || streetMatch || cuisineMatch || vibeMatch || domMatch || vibesMatch || votesMatch;
     });
   }, [allVenues, currentFilter, currentVibeFilter, searchQuery]);
 
@@ -167,12 +190,10 @@ export default function App() {
       ? currentFavs.filter((id) => id !== venueId)
       : [...currentFavs, venueId];
 
-    // Optimistic update
     const updatedUser = { ...currentUser, favorites: updatedFavs };
     setCurrentUser(updatedUser);
     localStorage.setItem('cluj_auth_user', JSON.stringify(updatedUser));
 
-    // Backend sync
     if (token) {
       fetch(`/api/auth/favorites/${venueId}`, {
         method: 'POST',
@@ -193,7 +214,7 @@ export default function App() {
     setIsProfileModalOpen(false);
   };
 
-  // Add review handler
+  // Add review handler (Dynamically updates percentage breakdown & dominant vibe!)
   const handleAddReview = async (venueId, newReview) => {
     try {
       fetch(`/api/venues/${venueId}/reviews`, {
@@ -211,11 +232,24 @@ export default function App() {
           const newSum = updatedReviews.reduce((acc, r) => acc + (r.rating || 5), 0);
           const newAvgRating = Math.round((newSum / updatedReviews.length) * 10) / 10;
 
+          // Increment vibe votes
+          const updatedVibeVotes = { ...(v.vibeVotes || {}) };
+          if (newReview.vibe) {
+            updatedVibeVotes[newReview.vibe] = (updatedVibeVotes[newReview.vibe] || 0) + 1;
+          }
+
+          // Recalculate dominant vibe based on highest vote count
+          const breakdown = calculateVibeBreakdown(updatedVibeVotes, customVibes);
+          const newDominant = breakdown.dominantVibe;
+
           const updatedVenue = {
             ...v,
             rating: newAvgRating,
             review: newReview.comment,
-            reviews: updatedReviews
+            reviews: updatedReviews,
+            vibeVotes: updatedVibeVotes,
+            dominantVibe: newDominant,
+            vibe: newDominant
           };
 
           if (activePinBoardVenue && activePinBoardVenue.id === venueId) {
@@ -240,6 +274,7 @@ export default function App() {
         onOpenReservation={handleOpenReservation}
         currentUser={currentUser}
         onToggleFavorite={handleToggleFavorite}
+        customVibes={customVibes}
       />
 
       <Sidebar
@@ -256,6 +291,7 @@ export default function App() {
         onOpenReservation={handleOpenReservation}
         currentUser={currentUser}
         onToggleFavorite={handleToggleFavorite}
+        customVibes={customVibes}
         isCollapsed={isSidebarCollapsed}
       />
 
@@ -269,7 +305,11 @@ export default function App() {
         onOpenProfile={() => setIsProfileModalOpen(true)}
       />
 
-      <Legend />
+      <Legend
+        activeVibeFilter={currentVibeFilter}
+        onSelectVibeFilter={setCurrentVibeFilter}
+        venues={allVenues}
+      />
 
       {/* Review Pin Board Modal */}
       {activePinBoardVenue && (
@@ -278,6 +318,8 @@ export default function App() {
           initialTab={pinBoardInitialTab}
           onClose={handleClosePinBoard}
           onAddReview={handleAddReview}
+          customVibes={customVibes}
+          onAddCustomVibe={handleAddCustomVibe}
         />
       )}
 

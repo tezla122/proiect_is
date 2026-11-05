@@ -1,7 +1,7 @@
 package com.mapapp.model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Venue {
     private int id;
@@ -9,8 +9,10 @@ public class Venue {
     private double lat;
     private double lng;
     private String type;         // restaurant, cafe
-    private String vibe;         // primary vibe
-    private List<String> vibes;  // multiple vibes: romantic, terrace, aesthetic, specialty, etc.
+    private String vibe;         // primary / dominant vibe
+    private String dominantVibe; // highest percentage vibe
+    private List<String> vibes;  // multiple vibes
+    private Map<String, Integer> vibeVotes = new ConcurrentHashMap<>();
     private double rating;
     private String review;       // primary recent review
     private String street;
@@ -21,6 +23,7 @@ public class Venue {
     public Venue() {
         this.vibes = new ArrayList<>();
         this.reviews = new ArrayList<>();
+        this.vibeVotes = new ConcurrentHashMap<>();
     }
 
     public Venue(int id, String name, double lat, double lng, String type, String vibe, double rating, String review, String street, String cuisine, String imageUrl) {
@@ -30,6 +33,7 @@ public class Venue {
         this.lng = lng;
         this.type = type;
         this.vibe = vibe;
+        this.dominantVibe = vibe;
         this.rating = rating;
         this.review = review;
         this.street = street;
@@ -40,6 +44,7 @@ public class Venue {
             this.vibes.add(vibe);
         }
         this.reviews = new ArrayList<>();
+        this.vibeVotes = new ConcurrentHashMap<>();
     }
 
     public int getId() {
@@ -83,17 +88,23 @@ public class Venue {
     }
 
     public String getVibe() {
-        return vibe;
+        return dominantVibe != null ? dominantVibe : vibe;
     }
 
     public void setVibe(String vibe) {
         this.vibe = vibe;
-        if (this.vibes == null) {
-            this.vibes = new ArrayList<>();
+        if (this.dominantVibe == null) {
+            this.dominantVibe = vibe;
         }
-        if (vibe != null && !this.vibes.contains(vibe)) {
-            this.vibes.add(0, vibe);
-        }
+    }
+
+    public String getDominantVibe() {
+        return dominantVibe != null ? dominantVibe : vibe;
+    }
+
+    public void setDominantVibe(String dominantVibe) {
+        this.dominantVibe = dominantVibe;
+        this.vibe = dominantVibe;
     }
 
     public List<String> getVibes() {
@@ -102,6 +113,15 @@ public class Venue {
 
     public void setVibes(List<String> vibes) {
         this.vibes = vibes;
+    }
+
+    public Map<String, Integer> getVibeVotes() {
+        return vibeVotes != null ? vibeVotes : new ConcurrentHashMap<>();
+    }
+
+    public void setVibeVotes(Map<String, Integer> vibeVotes) {
+        this.vibeVotes = vibeVotes != null ? new ConcurrentHashMap<>(vibeVotes) : new ConcurrentHashMap<>();
+        recalculateDominantVibe();
     }
 
     public double getRating() {
@@ -152,11 +172,49 @@ public class Venue {
         this.reviews = reviews;
     }
 
+    public synchronized void recordVibeVote(String vibeKey) {
+        if (vibeKey == null || vibeKey.isBlank()) return;
+        String cleanKey = vibeKey.toLowerCase().trim();
+
+        if (this.vibeVotes == null) {
+            this.vibeVotes = new ConcurrentHashMap<>();
+        }
+
+        this.vibeVotes.merge(cleanKey, 1, Integer::sum);
+        recalculateDominantVibe();
+    }
+
+    private synchronized void recalculateDominantVibe() {
+        if (this.vibeVotes == null || this.vibeVotes.isEmpty()) return;
+
+        String topKey = null;
+        int maxVotes = -1;
+
+        for (Map.Entry<String, Integer> entry : this.vibeVotes.entrySet()) {
+            if (entry.getValue() > maxVotes) {
+                maxVotes = entry.getValue();
+                topKey = entry.getKey();
+            }
+        }
+
+        if (topKey != null) {
+            this.dominantVibe = topKey;
+            this.vibe = topKey;
+            if (this.vibes == null) {
+                this.vibes = new ArrayList<>();
+            }
+            if (!this.vibes.contains(topKey)) {
+                this.vibes.add(0, topKey);
+            }
+        }
+    }
+
     public void addReview(Review newReview) {
         if (this.reviews == null) {
             this.reviews = new ArrayList<>();
         }
         this.reviews.add(0, newReview);
+
         // Recalculate average rating
         double sum = 0.0;
         for (Review r : this.reviews) {
@@ -164,5 +222,10 @@ public class Venue {
         }
         this.rating = Math.round((sum / this.reviews.size()) * 10.0) / 10.0;
         this.review = newReview.getComment();
+
+        // Increment vibe vote
+        if (newReview.getVibe() != null && !newReview.getVibe().isBlank()) {
+            recordVibeVote(newReview.getVibe());
+        }
     }
 }

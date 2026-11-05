@@ -45,6 +45,10 @@ public class VenueService {
         return venueRepository.getReviewsForVenue(venueId);
     }
 
+    public Venue recordVibeVote(int venueId, String vibe) {
+        return venueRepository.recordVibeVote(venueId, vibe);
+    }
+
     public Review addReview(int venueId, Review review) {
         return venueRepository.addReview(venueId, review);
     }

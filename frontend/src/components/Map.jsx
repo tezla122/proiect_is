@@ -1,21 +1,23 @@
 import React, { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { VIBES_CONFIG } from '../vibesConfig.js';
+import { calculateVibeBreakdown, getVibeConfig } from '../vibesConfig.js';
 
 const CLUJ_CENTER = [23.5898, 46.7690];
 const INITIAL_ZOOM = 15.5;
 
-export default function ClujMap({
-  allVenues = [],
-  visibleVenues = [],
-  selectedVenue = null,
-  labelsVisible = true,
-  onOpenPinBoard = () => {},
-  onOpenReservation = () => {},
-  currentUser = null,
-  onToggleFavorite = () => {}
-}) {
+export default function ClujMap(props = {}) {
+  const {
+    allVenues = [],
+    visibleVenues = [],
+    selectedVenue = null,
+    labelsVisible = true,
+    onOpenPinBoard = () => {},
+    onOpenReservation = () => {},
+    currentUser = null,
+    onToggleFavorite = () => {},
+    customVibes = {}
+  } = props || {};
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef(new window.Map());
@@ -97,13 +99,10 @@ export default function ClujMap({
     });
     map.addControl(geolocate, 'top-right');
 
-    // Auto-locate user on startup if supported
     map.on('load', () => {
       try {
         geolocate.trigger();
-      } catch (e) {
-        // Ignored if user has not yet interacted with page or denied permission
-      }
+      } catch (e) {}
     });
 
     mapRef.current = map;
@@ -140,7 +139,7 @@ export default function ClujMap({
     }
   }, [labelsVisible]);
 
-  // 3. Create all markers once allVenues is loaded
+  // 3. Create all markers with Dominant Vibe Color & Emoji!
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !allVenues || allVenues.length === 0) return;
@@ -152,30 +151,33 @@ export default function ClujMap({
     allVenues.forEach((venue) => {
       if (!venue || typeof venue.lat !== 'number' || typeof venue.lng !== 'number') return;
 
-      const el = document.createElement('div');
-      el.className = `venue-marker marker-${venue.type || 'cafe'}`;
+      const breakdown = calculateVibeBreakdown(venue.vibeVotes, customVibes);
+      const dominant = breakdown.topVibes[0] || {
+        emoji: venue.type === 'restaurant' ? '🍽️' : '☕',
+        color: venue.type === 'restaurant' ? '#ef4444' : '#3b82f6',
+        label: 'General'
+      };
 
-      const isRest = venue.type === 'restaurant';
-      const pinColor = isRest ? '#ef4444' : '#3b82f6';
-      const emoji = isRest ? '🍽️' : '☕';
+      const el = document.createElement('div');
+      el.className = `venue-marker marker-${venue.id}`;
 
       el.innerHTML = `
-        <div class="marker-inner">
-          <svg viewBox="0 0 28 38" width="28" height="38">
+        <div class="marker-inner" style="--dominant-glow: ${dominant.color};">
+          <svg viewBox="0 0 30 40" width="30" height="40">
             <defs>
-              <filter id="shadow-${venue.id}" x="-20%" y="-10%" width="140%" height="130%">
-                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.6"/>
+              <filter id="shadow-${venue.id}" x="-30%" y="-20%" width="160%" height="150%">
+                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="${dominant.color}" flood-opacity="0.6"/>
               </filter>
             </defs>
-            <path d="M14 37 C13 30, 2 21, 2 13 A12 12 0 1 1 26 13 C26 21, 15 30, 14 37 Z"
-                  fill="${pinColor}"
+            <path d="M15 39 C14 31, 2 22, 2 14 A13 13 0 1 1 28 14 C28 22, 16 31, 15 39 Z"
+                  fill="${dominant.color}"
                   stroke="#ffffff"
-                  stroke-width="1.8"
+                  stroke-width="2"
                   stroke-linejoin="round"
                   filter="url(#shadow-${venue.id})" />
-            <circle cx="14" cy="13" r="7.5" fill="#ffffff" />
-            <text x="14" y="16.5" font-size="9.5" text-anchor="middle" dominant-baseline="central">
-              ${emoji}
+            <circle cx="15" cy="14" r="8.5" fill="#ffffff" />
+            <text x="15" y="17.8" font-size="10" text-anchor="middle" dominant-baseline="central">
+              ${dominant.emoji}
             </text>
           </svg>
         </div>
@@ -195,7 +197,7 @@ export default function ClujMap({
 
       markersRef.current.set(venue.id, { marker, element: el, venue });
     });
-  }, [allVenues]);
+  }, [allVenues, customVibes]);
 
   // 4. Update Marker Visibility based on search & filter
   useEffect(() => {
@@ -242,19 +244,35 @@ export default function ClujMap({
       author: 'Oaspete'
     };
 
-    const vibesList = venue.vibes && venue.vibes.length > 0 ? venue.vibes : [venue.vibe || 'chill'];
-    const vibesHTML = vibesList.map((v) => {
-      const cfg = VIBES_CONFIG[v] || { emoji: '✨', label: v, color: '#38bdf8' };
-      return `<span class="popup-vibe-tag" style="border-color:${cfg.color}; color:${cfg.color};">${cfg.emoji} ${cfg.label}</span>`;
-    }).join('');
+    const breakdown = calculateVibeBreakdown(venue.vibeVotes, customVibes);
+    const dominant = breakdown.topVibes[0] || {
+      emoji: '✨',
+      color: '#38bdf8',
+      label: 'Chill',
+      percent: 100
+    };
 
     const isFav = currentUser?.favorites?.includes(venue.id) || false;
+
+    // Build Vibe Stacked Bar HTML
+    const barSegmentsHTML = breakdown.topVibes.map((v) =>
+      `<div class="popup-vibe-bar-seg" style="width: ${v.percent}%; background-color: ${v.color};" title="${v.label}: ${v.percent}%"></div>`
+    ).join('') + (breakdown.otherPercent > 0 ? `<div class="popup-vibe-bar-seg" style="width: ${breakdown.otherPercent}%; background-color: #64748b;" title="Altele: ${breakdown.otherPercent}%"></div>` : '');
+
+    const pillsHTML = breakdown.topVibes.map((v) =>
+      `<span class="popup-vibe-pill" style="border-color:${v.color}; color:${v.color};">
+        ${v.emoji} ${v.label} <strong>${v.percent}%</strong>
+      </span>`
+    ).join('') + (breakdown.otherPercent > 0 ? `<span class="popup-vibe-pill other">Altele <strong>${breakdown.otherPercent}%</strong></span>` : '');
 
     const popupNode = document.createElement('div');
     popupNode.className = 'rich-popup-card';
     popupNode.innerHTML = `
       <div class="popup-image" style="background-image: url('${venue.imageUrl}');">
-        <span class="popup-badge">${venue.type === 'restaurant' ? '🍽️ Restaurant' : '☕ Cafenea'}</span>
+        <span class="popup-badge" style="background-color: ${dominant.color}dd;">
+          ${dominant.emoji} ${dominant.label} (${dominant.percent}%)
+        </span>
+
         <div style="position: absolute; bottom: 10px; right: 10px; display: flex; gap: 6px; align-items: center;">
           <button id="btn-fav-${venue.id}" class="popup-fav-btn ${isFav ? 'active' : ''}" title="Favorite">
             ${isFav ? '❤️' : '🤍'}
@@ -262,13 +280,18 @@ export default function ClujMap({
           <span class="popup-rating-badge">★ ${venue.rating}</span>
         </div>
       </div>
+
       <div class="popup-body">
         <h3>${venue.name}</h3>
-        <div class="popup-street">📍 ${venue.street || 'Cluj-Napoca'}</div>
-        ${venue.cuisine ? `<div class="popup-cuisine">Specific: <strong>${venue.cuisine}</strong></div>` : ''}
-        
-        <div class="popup-vibes-row">
-          ${vibesHTML}
+        <div class="popup-street">📍 ${venue.street || 'Cluj-Napoca'} ${venue.cuisine ? `• <em>${venue.cuisine}</em>` : ''}</div>
+
+        <div class="popup-vibe-breakdown">
+          <div class="popup-vibe-bar-track">
+            ${barSegmentsHTML}
+          </div>
+          <div class="popup-vibe-pills-wrap">
+            ${pillsHTML}
+          </div>
         </div>
 
         <div class="popup-recent-review">
@@ -322,7 +345,7 @@ export default function ClujMap({
       });
     }
 
-    const popup = new maplibregl.Popup({ offset: [0, -36], maxWidth: '320px', className: 'custom-maplibre-popup' })
+    const popup = new maplibregl.Popup({ offset: [0, -36], maxWidth: '330px', className: 'custom-maplibre-popup' })
       .setLngLat([venue.lng, venue.lat])
       .setDOMContent(popupNode)
       .addTo(map);

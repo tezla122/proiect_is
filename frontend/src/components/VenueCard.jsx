@@ -1,16 +1,27 @@
 import React from 'react';
-import { VIBES_CONFIG } from '../vibesConfig.js';
+import VibeBar from './VibeBar.jsx';
+import { calculateVibeBreakdown, getVibeConfig } from '../vibesConfig.js';
 
-export default function VenueCard({
-  venue,
-  onSelect,
-  onOpenPinBoard,
-  onOpenReservation,
-  isFavorite = false,
-  onToggleFavorite = () => {}
-}) {
+export default function VenueCard(props = {}) {
+  const {
+    venue,
+    onSelect = () => {},
+    onOpenPinBoard = () => {},
+    onOpenReservation = () => {},
+    isFavorite = false,
+    onToggleFavorite = () => {},
+    customVibes = {}
+  } = props || {};
+
+  if (!venue) return null;
   const reviews = venue.reviews || [];
-  const vibesList = venue.vibes && venue.vibes.length > 0 ? venue.vibes : [venue.vibe || 'chill'];
+  const breakdown = calculateVibeBreakdown(venue.vibeVotes, customVibes);
+  const dominant = breakdown.topVibes[0] || {
+    label: venue.vibe || 'Special',
+    emoji: '✨',
+    color: '#38bdf8',
+    percent: 100
+  };
 
   const stars = '★'.repeat(Math.floor(venue.rating || 4)) +
                 ((venue.rating || 4) % 1 >= 0.5 ? '½' : '');
@@ -35,7 +46,13 @@ export default function VenueCard({
   };
 
   return (
-    <div className="venue-card" onClick={handleCardClick}>
+    <div
+      className="venue-card"
+      onClick={handleCardClick}
+      style={{
+        borderLeft: `4px solid ${dominant.color}`
+      }}
+    >
       {/* Thumbnail + Header */}
       <div className="venue-card-img-wrap">
         <img
@@ -45,9 +62,21 @@ export default function VenueCard({
           loading="lazy"
         />
         <div className="card-img-overlay">
-          <span className={`type-tag-small type-${venue.type}`}>
-            {venue.type === 'restaurant' ? '🍽️ Rest.' : '☕ Cafe'}
-          </span>
+          <div className="overlay-left-tags">
+            <span className={`type-tag-small type-${venue.type}`}>
+              {venue.type === 'restaurant' ? '🍽️ Rest.' : '☕ Cafe'}
+            </span>
+            <span
+              className="dominant-vibe-badge"
+              style={{
+                backgroundColor: `${dominant.color}25`,
+                borderColor: dominant.color,
+                color: '#ffffff'
+              }}
+            >
+              {dominant.emoji} {dominant.label} ({dominant.percent}%)
+            </span>
+          </div>
 
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
             <span className="card-rating-badge">{stars} {venue.rating}</span>
@@ -68,19 +97,11 @@ export default function VenueCard({
         </div>
 
         {venue.street && (
-          <div className="street-text">📍 {venue.street}</div>
+          <div className="street-text">📍 {venue.street} {venue.cuisine ? `• ${venue.cuisine}` : ''}</div>
         )}
 
-        <div className="card-vibes-row">
-          {vibesList.map((v) => {
-            const cfg = VIBES_CONFIG[v] || { emoji: '✨', label: v, color: '#94a3b8' };
-            return (
-              <span key={v} className="vibe-tag-badge" style={{ borderColor: cfg.color, color: cfg.color }}>
-                {cfg.emoji} {cfg.label}
-              </span>
-            );
-          })}
-        </div>
+        {/* Dynamic Percentage-based Vibe Bar */}
+        <VibeBar vibeVotes={venue.vibeVotes} customVibes={customVibes} compact={true} />
 
         {venue.review && (
           <div className="review-snippet">&ldquo;{venue.review}&rdquo;</div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
-export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
+export default function AuthModal(props = {}) {
+  const { isOpen = false, onClose = () => {}, onAuthSuccess = () => {} } = props || {};
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

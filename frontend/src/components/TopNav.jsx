@@ -1,14 +1,15 @@
 import React from 'react';
 
-export default function TopNav({
-  labelsVisible,
-  onToggleLabels,
-  isSidebarCollapsed,
-  onToggleSidebar,
-  currentUser,
-  onOpenAuth,
-  onOpenProfile
-}) {
+export default function TopNav(props = {}) {
+  const {
+    labelsVisible = true,
+    onToggleLabels = () => {},
+    isSidebarCollapsed = false,
+    onToggleSidebar = () => {},
+    currentUser = null,
+    onOpenAuth = () => {},
+    onOpenProfile = () => {}
+  } = props || {};
   const favoriteCount = currentUser?.favorites?.length || 0;
 
   return (

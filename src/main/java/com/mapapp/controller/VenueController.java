@@ -62,6 +62,22 @@ public class VenueController {
         return ResponseEntity.ok(reviews);
     }
 
+    @PostMapping("/{id}/vibe-vote")
+    public ResponseEntity<Venue> voteVibe(
+            @PathVariable int id,
+            @RequestBody Map<String, String> body) {
+        String vibe = body.get("vibe");
+        if (vibe == null || vibe.isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+        try {
+            Venue updated = venueService.recordVibeVote(id, vibe);
+            return ResponseEntity.ok(updated);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     @PostMapping("/{id}/reviews")
     public ResponseEntity<Review> addReview(
             @PathVariable int id,

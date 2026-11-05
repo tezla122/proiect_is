@@ -174,6 +174,16 @@ public class VenueRepository {
         return venueReviews.getOrDefault(venueId, Collections.emptyList());
     }
 
+    public Venue recordVibeVote(int venueId, String vibe) {
+        Optional<Venue> opt = findById(venueId);
+        if (opt.isPresent()) {
+            Venue v = opt.get();
+            v.recordVibeVote(vibe);
+            return v;
+        }
+        throw new IllegalArgumentException("Venue not found: " + venueId);
+    }
+
     public Review addReview(int venueId, Review newReview) {
         Optional<Venue> opt = findById(venueId);
         if (opt.isEmpty()) {

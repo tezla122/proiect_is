@@ -1,14 +1,24 @@
 import React, { useState } from 'react';
-import { VIBES_CONFIG, NOTE_COLORS } from '../vibesConfig.js';
+import VibeBar from './VibeBar.jsx';
+import VibeSelector from './VibeSelector.jsx';
+import { VIBES_CONFIG, NOTE_COLORS, getVibeConfig, calculateVibeBreakdown } from '../vibesConfig.js';
 
-export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab = 'board' }) {
+export default function ReviewPinBoard(props = {}) {
+  const {
+    venue,
+    onClose = () => {},
+    onAddReview = () => {},
+    initialTab = 'board',
+    customVibes = {},
+    onAddCustomVibe = () => {}
+  } = props || {};
   const [activeTab, setActiveTab] = useState(initialTab);
   const [selectedVibeFilter, setSelectedVibeFilter] = useState('all');
 
   // Form State
   const [author, setAuthor] = useState('');
   const [rating, setRating] = useState(5);
-  const [vibe, setVibe] = useState(venue?.vibes?.[0] || 'chill');
+  const [vibe, setVibe] = useState(venue?.dominantVibe || venue?.vibe || 'chill');
   const [comment, setComment] = useState('');
   const [noteColor, setNoteColor] = useState('yellow');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -16,6 +26,7 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
   if (!venue) return null;
 
   const reviews = venue.reviews || [];
+  const breakdown = calculateVibeBreakdown(venue.vibeVotes, customVibes);
 
   const filteredReviews = selectedVibeFilter === 'all'
     ? reviews
@@ -35,7 +46,7 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
       comment: comment.trim(),
       date: 'Chiar acum',
       noteColor: noteColor,
-      rotation: Math.floor(Math.random() * 7) - 3 // -3 to +3 deg
+      rotation: Math.floor(Math.random() * 7) - 3
     };
 
     try {
@@ -51,6 +62,7 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
   };
 
   const currentColorConfig = NOTE_COLORS[noteColor] || NOTE_COLORS.yellow;
+  const currentSelectedVibeConfig = getVibeConfig(vibe, customVibes);
 
   return (
     <div className="pinboard-overlay" onClick={onClose}>
@@ -73,19 +85,17 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
                 <div className="pinboard-rating-row">
                   <span className="stars-glow">★ {venue.rating}</span>
                   <span className="reviews-count">({reviews.length} notițe prinse pe board)</span>
-                  <div className="venue-vibes-row">
-                    {venue.vibes && venue.vibes.map((v) => {
-                      const cfg = VIBES_CONFIG[v] || { emoji: '✨', label: v };
-                      return (
-                        <span key={v} className="vibe-tag-pill" style={{ borderColor: cfg.color }}>
-                          {cfg.emoji} {cfg.label}
-                        </span>
-                      );
-                    })}
-                  </div>
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Dynamic Vibe Percentages Breakdown Bar in Pinboard Header */}
+          <div className="pinboard-vibe-bar-section">
+            <div className="vibe-bar-heading">
+              <span>Distribuția Vibe-urilor date de clienți (Total: 100%):</span>
+            </div>
+            <VibeBar vibeVotes={venue.vibeVotes} customVibes={customVibes} compact={false} />
           </div>
 
           {/* Navigation Tabs */}
@@ -100,7 +110,7 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
               className={`pinboard-tab-btn ${activeTab === 'add' ? 'active' : ''}`}
               onClick={() => setActiveTab('add')}
             >
-              ✍️ Prinde o Notiță Nouă
+              ✍️ Prinde o Notiță Nouă (Votează Vibe)
             </button>
           </div>
         </div>
@@ -117,10 +127,10 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
               >
                 Toate ({reviews.length})
               </button>
-              {Object.keys(VIBES_CONFIG).map((vk) => {
+              {Object.keys(venue.vibeVotes || {}).map((vk) => {
                 const count = reviews.filter((r) => r.vibe === vk).length;
                 if (count === 0) return null;
-                const cfg = VIBES_CONFIG[vk];
+                const cfg = getVibeConfig(vk, customVibes);
                 return (
                   <button
                     key={vk}
@@ -146,7 +156,7 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
               ) : (
                 filteredReviews.map((rev) => {
                   const color = NOTE_COLORS[rev.noteColor] || NOTE_COLORS.yellow;
-                  const vConfig = VIBES_CONFIG[rev.vibe] || { emoji: '✨', label: rev.vibe || 'Special' };
+                  const vConfig = getVibeConfig(rev.vibe, customVibes);
                   const rot = rev.rotation || 0;
 
                   return (
@@ -175,6 +185,7 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
 
                       <div className="note-vibe-tag">
                         {vConfig.emoji} {vConfig.label}
+                        {vConfig.isPending && <span title="Vibe nou propus"> ⏳</span>}
                       </div>
 
                       <div className="note-comment">
@@ -195,7 +206,7 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
               {/* Form Side */}
               <form className="add-note-form" onSubmit={handleSubmit}>
                 <h3>✍️ Prinde o recenzie pe pin board</h3>
-                <p className="form-sub">Împărtășește experiența ta cu alți exploratori din Cluj</p>
+                <p className="form-sub">Vibe-ul pe care îl alegi va influența direct procentajele restaurantului!</p>
 
                 <div className="form-group">
                   <label>Numele tău sau porecla:</label>
@@ -224,20 +235,15 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
                   </div>
                 </div>
 
+                {/* Searchable Combobox with 40+ Vibes & Create Custom Option */}
                 <div className="form-group">
-                  <label>Ce vibe descrie cel mai bine locul?</label>
-                  <div className="vibe-picker-chips">
-                    {Object.entries(VIBES_CONFIG).map(([key, cfg]) => (
-                      <button
-                        type="button"
-                        key={key}
-                        className={`vibe-picker-btn ${vibe === key ? 'selected' : ''}`}
-                        onClick={() => setVibe(key)}
-                      >
-                        {cfg.emoji} {cfg.label}
-                      </button>
-                    ))}
-                  </div>
+                  <label>Ce vibe / sentiment descrie experiența ta? (Caută sau creează unul nou):</label>
+                  <VibeSelector
+                    selectedVibe={vibe}
+                    onSelectVibe={setVibe}
+                    customVibes={customVibes}
+                    onAddCustomVibe={onAddCustomVibe}
+                  />
                 </div>
 
                 <div className="form-group">
@@ -257,10 +263,10 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
                 </div>
 
                 <div className="form-group">
-                  <label>Recenzia ta (ce ai mâncat/băut, ambianță, recomandări):</label>
+                  <label>Recenzia ta:</label>
                   <textarea
                     rows="4"
-                    placeholder="Cafeaua a fost delicioasă, muzica discretă, personalul foarte atent..."
+                    placeholder="Mâncarea a fost incredibilă, muzica la fix, personalul foarte prietenos..."
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     required
@@ -268,7 +274,7 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
                 </div>
 
                 <button type="submit" className="submit-pin-btn" disabled={isSubmitting}>
-                  {isSubmitting ? 'Se prinde notița...' : '📌 Prinde Recenzia pe Board'}
+                  {isSubmitting ? 'Se prinde notița & actualizează procentajele...' : '📌 Prinde Recenzia & Votează Vibe'}
                 </button>
               </form>
 
@@ -294,10 +300,11 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
                     <span className="note-rating-num"> {rating}/5</span>
                   </div>
                   <div className="note-vibe-tag">
-                    {VIBES_CONFIG[vibe]?.emoji || '✨'} {VIBES_CONFIG[vibe]?.label || vibe}
+                    {currentSelectedVibeConfig.emoji} {currentSelectedVibeConfig.label}
+                    {currentSelectedVibeConfig.isPending && <span> ⏳</span>}
                   </div>
                   <div className="note-comment">
-                    &ldquo;{comment.trim() || 'Scrie câteva cuvinte în stânga pentru a vedea cum va arăta biletul prins pe board...'}&rdquo;
+                    &ldquo;{comment.trim() || 'Scrie câteva cuvinte în stânga pentru a vedea biletul live...'}&rdquo;
                   </div>
                 </div>
               </div>
@@ -308,4 +315,3 @@ export default function ReviewPinBoard({ venue, onClose, onAddReview, initialTab
     </div>
   );
 }
-

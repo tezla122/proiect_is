@@ -9,7 +9,8 @@ export default function TopNav(props = {}) {
     currentUser = null,
     onOpenAuth = () => {},
     onOpenProfile = () => {},
-    onOpenLeaderboard = () => {}
+    isLeaderboardOpen = false,
+    onToggleLeaderboard = () => {}
   } = props || {};
   const favoriteCount = currentUser?.favorites?.length || 0;
   const userPoints = currentUser?.points || 0;
@@ -25,9 +26,15 @@ export default function TopNav(props = {}) {
       </button>
 
       <div className="top-nav-bar">
-        {/* Weekly Leaderboard Button */}
-        <button className="nav-pill-btn leaderboard-pill-btn" onClick={onOpenLeaderboard} title="Vezi Top Exploratori Cluj">
-          <span className="trophy-bounce">🏆</span> Leaderboard
+        {/* Weekly Leaderboard Button (Toggles open/close on click!) */}
+        <button
+          className={`nav-pill-btn leaderboard-pill-btn ${isLeaderboardOpen ? 'active' : ''}`}
+          onClick={onToggleLeaderboard}
+          title="Comută clasament Top Exploratori Cluj"
+        >
+          <span className="trophy-bounce">🏆</span>
+          <span>Leaderboard</span>
+          {isLeaderboardOpen && <span className="pill-dot-active">●</span>}
         </button>
 
         {/* User Account / Auth Button */}

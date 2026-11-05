@@ -58,3 +58,4 @@ public class LeaderboardController {
         return ResponseEntity.ok(response);
     }
 }
+

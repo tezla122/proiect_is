@@ -342,7 +342,8 @@ export default function App() {
         currentUser={currentUser}
         onOpenAuth={() => setIsAuthModalOpen(true)}
         onOpenProfile={() => setIsProfileModalOpen(true)}
-        onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+        isLeaderboardOpen={isLeaderboardOpen}
+        onToggleLeaderboard={() => setIsLeaderboardOpen((prev) => !prev)}
       />
 
       <Legend

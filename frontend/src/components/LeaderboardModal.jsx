@@ -12,6 +12,7 @@ export default function LeaderboardModal(props = {}) {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('weekly'); // 'weekly' | 'rules'
 
+  // Fetch Leaderboard on Open
   useEffect(() => {
     if (!isOpen) return;
 
@@ -22,10 +23,9 @@ export default function LeaderboardModal(props = {}) {
     fetch('/api/leaderboard', { headers })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data) {
+        if (data && Array.isArray(data.entries)) {
           setLeaderboardData(data);
         } else {
-          // Fallback mock leaderboard if backend offline
           setLeaderboardData(getDefaultLeaderboard(currentUser));
         }
       })
@@ -34,6 +34,16 @@ export default function LeaderboardModal(props = {}) {
       })
       .finally(() => setLoading(false));
   }, [isOpen, currentUser]);
+
+  // Close on Escape Key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -45,26 +55,38 @@ export default function LeaderboardModal(props = {}) {
   const userEntry = entries.find((e) => e.isCurrentUser || e.userId === currentUser?.id);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="leaderboard-overlay" onClick={onClose}>
       <div className="leaderboard-modal-card" onClick={(e) => e.stopPropagation()}>
+        {/* Floating Close Button */}
+        <button
+          className="leaderboard-close-btn"
+          onClick={onClose}
+          title="Închide clasamentul (Esc)"
+        >
+          ✕
+        </button>
+
         {/* Header */}
         <div className="leaderboard-header">
           <div className="leaderboard-header-info">
-            <span className="leaderboard-kicker">🏆 Comunitatea Cluj Explorer</span>
-            <h2>Top Exploratori Săptămânal</h2>
+            <div className="leaderboard-tag-row">
+              <span className="live-pulse-dot" />
+              <span className="leaderboard-kicker">SEZON SĂPTĂMÂNAL LIVE • CLUJ EXPLORER</span>
+            </div>
+            <h2>🏆 Top Exploratori Cluj</h2>
             <p className="leaderboard-subtitle">
-              Recenziile verificate, descoperirile pioneer și acuratețea vibe-urilor îți aduc puncte în clasament!
+              Recenziile verificate cu bon fiscal, descoperirile pioneer și acuratețea vibe-urilor îți aduc puncte în clasament!
             </p>
           </div>
-          <button className="modal-close-btn" onClick={onClose}>✕</button>
         </div>
 
-        {/* Countdown Banner */}
+        {/* Countdown & Navigation Bar */}
         <div className="leaderboard-reset-banner">
           <div className="reset-timer-block">
             <span className="reset-icon">⏳</span>
-            <span>Resetare clasament în: <strong>{leaderboardData?.resetsIn || '3 zile și 12 ore'}</strong></span>
+            <span>Resetare clasament în: <strong>{leaderboardData?.resetsIn || '3 zile, 14 ore și 20 min'}</strong></span>
           </div>
+
           <div className="leaderboard-tabs">
             <button
               className={`lb-tab-btn ${activeTab === 'weekly' ? 'active' : ''}`}
@@ -76,7 +98,7 @@ export default function LeaderboardModal(props = {}) {
               className={`lb-tab-btn ${activeTab === 'rules' ? 'active' : ''}`}
               onClick={() => setActiveTab('rules')}
             >
-              Cum Câștigi Puncte 💡
+              Cum Funcționează 💡
             </button>
           </div>
         </div>
@@ -87,52 +109,55 @@ export default function LeaderboardModal(props = {}) {
             {loading ? (
               <div className="leaderboard-loading">
                 <div className="spinner"></div>
-                <p>Se încarcă clasamentul exploratorilor...</p>
+                <p>Se calculează clasamentul exploratorilor...</p>
               </div>
             ) : (
               <>
-                {/* Podium Top 3 */}
+                {/* 3D Glassmorphism Podium for Top 3 */}
                 {top3.length >= 3 && (
                   <div className="leaderboard-podium">
-                    {/* Rank 2 */}
+                    {/* Rank 2 (Left) */}
                     <div className="podium-col rank-2">
                       <div className="podium-avatar-wrap">
                         <span className="podium-crown silver">🥈</span>
-                        <img src={top3[1].avatar} alt={top3[1].name} className="podium-avatar" />
+                        <img src={top3[1].avatar} alt={top3[1].name} className="podium-avatar silver-border" />
+                        <span className="podium-rank-tag">#2</span>
                       </div>
-                      <div className="podium-name">{top3[1].name}</div>
+                      <div className="podium-name" title={top3[1].name}>{top3[1].name}</div>
                       <div className="podium-badge">{top3[1].rankBadge}</div>
-                      <div className="podium-points">{top3[1].weeklyPoints} pct</div>
+                      <div className="podium-points">{top3[1].weeklyPoints} <small>pct</small></div>
                       <div className="podium-pedestal p-2">2</div>
                     </div>
 
-                    {/* Rank 1 */}
+                    {/* Rank 1 (Center Champion) */}
                     <div className="podium-col rank-1">
                       <div className="podium-avatar-wrap">
                         <span className="podium-crown gold">👑</span>
                         <img src={top3[0].avatar} alt={top3[0].name} className="podium-avatar gold-border" />
+                        <span className="podium-rank-tag gold-tag">#1</span>
                       </div>
-                      <div className="podium-name">{top3[0].name}</div>
+                      <div className="podium-name champion" title={top3[0].name}>{top3[0].name}</div>
                       <div className="podium-badge gold">{top3[0].rankBadge}</div>
-                      <div className="podium-points highlight">{top3[0].weeklyPoints} pct</div>
+                      <div className="podium-points highlight">{top3[0].weeklyPoints} <small>pct</small></div>
                       <div className="podium-pedestal p-1">1</div>
                     </div>
 
-                    {/* Rank 3 */}
+                    {/* Rank 3 (Right) */}
                     <div className="podium-col rank-3">
                       <div className="podium-avatar-wrap">
                         <span className="podium-crown bronze">🥉</span>
-                        <img src={top3[2].avatar} alt={top3[2].name} className="podium-avatar" />
+                        <img src={top3[2].avatar} alt={top3[2].name} className="podium-avatar bronze-border" />
+                        <span className="podium-rank-tag">#3</span>
                       </div>
-                      <div className="podium-name">{top3[2].name}</div>
+                      <div className="podium-name" title={top3[2].name}>{top3[2].name}</div>
                       <div className="podium-badge">{top3[2].rankBadge}</div>
-                      <div className="podium-points">{top3[2].weeklyPoints} pct</div>
+                      <div className="podium-points">{top3[2].weeklyPoints} <small>pct</small></div>
                       <div className="podium-pedestal p-3">3</div>
                     </div>
                   </div>
                 )}
 
-                {/* Rest of the List */}
+                {/* Rest of Explorers Ranking List */}
                 <div className="leaderboard-list">
                   {rest.map((entry) => {
                     const isYou = entry.isCurrentUser || entry.userId === currentUser?.id;
@@ -149,6 +174,9 @@ export default function LeaderboardModal(props = {}) {
                             {entry.trustedReviewsCount > 0 && (
                               <span className="lb-trusted-pill">🧾 {entry.trustedReviewsCount} verificate</span>
                             )}
+                            {entry.pioneerReviewsCount > 0 && (
+                              <span className="lb-pioneer-pill">🚀 {entry.pioneerReviewsCount} pioneer</span>
+                            )}
                           </div>
                         </div>
                         <div className="lb-points-col">
@@ -160,34 +188,34 @@ export default function LeaderboardModal(props = {}) {
                   })}
                 </div>
 
-                {/* Current User Bottom Bar */}
+                {/* Persistent User Summary Bar */}
                 {currentUser ? (
                   <div className="current-user-lb-strip">
                     <div className="user-strip-left">
                       <img src={currentUser.avatar} alt="avatar" className="strip-avatar" />
                       <div>
-                        <div className="strip-name">{currentUser.name}</div>
+                        <div className="strip-name">{currentUser.name} <span className="lb-you-tag">(Tu)</span></div>
                         <div className="strip-badge">{currentUser.rankBadge || 'Vibe Hunter 🎯'}</div>
                       </div>
                     </div>
                     <div className="user-strip-stats">
                       <div className="strip-stat-item">
-                        <span className="stat-label">Poziție</span>
-                        <span className="stat-val">#{userEntry?.rank || '4'}</span>
+                        <span className="stat-label">Poziție Cluj</span>
+                        <span className="stat-val highlight">#{userEntry?.rank || '3'}</span>
                       </div>
                       <div className="strip-stat-item">
                         <span className="stat-label">Săptămâna asta</span>
-                        <span className="stat-val highlight">+{currentUser.weeklyPoints || userEntry?.weeklyPoints || 0} pct</span>
+                        <span className="stat-val highlight-cyan">+{currentUser.weeklyPoints || userEntry?.weeklyPoints || 0} pct</span>
                       </div>
                       <div className="strip-stat-item">
-                        <span className="stat-label">Puncte Total</span>
-                        <span className="stat-val">{currentUser.points || userEntry?.totalPoints || 0}</span>
+                        <span className="stat-label">Sold Puncte</span>
+                        <span className="stat-val">💎 {currentUser.points || userEntry?.totalPoints || 0}</span>
                       </div>
                     </div>
                   </div>
                 ) : (
                   <div className="lb-login-callout">
-                    <span>💡 Vrei să apari pe podium și să aduni puncte pentru rezervări VIP?</span>
+                    <span>💡 Vrei să apari pe podium și să folosești punctele pentru rezervări VIP?</span>
                     <button className="lb-login-btn" onClick={onOpenAuth}>
                       Conectează-te acum
                     </button>
@@ -201,9 +229,9 @@ export default function LeaderboardModal(props = {}) {
         {/* Tab 2: Rules & How Points Work */}
         {activeTab === 'rules' && (
           <div className="leaderboard-rules-body">
-            <h3>Cum funcționează sistemul de Puncte & Recompense?</h3>
+            <h3>Cum funcționează sistemul de Puncte & Clasament?</h3>
             <p className="rules-lead">
-              Comunitatea Cluj Explorer premiază exploratorii care descoperă și împărtășesc experiențe reale în cafenelele și restaurantele orașului.
+              Comunitatea Cluj Explorer premiază exploratorii care descoperă și împărtășesc experiențe reale în cafenelele și restaurantele din Cluj-Napoca.
             </p>
 
             <div className="rules-grid">
@@ -211,21 +239,21 @@ export default function LeaderboardModal(props = {}) {
                 <div className="rule-icon">📝</div>
                 <h4>Recenzie Standard</h4>
                 <div className="rule-pts">+15 Puncte</div>
-                <p>O părere sinceră despre atmosferă, mâncare și muzică. <em>Limită: maxim 1 recenzie standard per local pentru a preveni spam-ul.</em></p>
+                <p>O părere sinceră despre atmosferă și servire. <em>Limită: maxim 1 recenzie standard per local pentru a preveni spam-ul.</em></p>
               </div>
 
               <div className="rule-card highlight-gold">
                 <div className="rule-icon">🧾</div>
                 <h4>Recenzie Verificată (Trusted)</h4>
-                <div className="rule-pts">+75 Puncte (Prima) / +25 Puncte</div>
-                <p>Încarcă o poză cu bonul fiscal sau nota de plată. Confirmată de sistem, are ștampilă de încredere și <strong>nu are limită de recenzii</strong> (fiecare vizită nouă e răsplătită!).</p>
+                <div className="rule-pts">+75 Pct (Prima) / +25 Pct (Ulterioare)</div>
+                <p>Încarcă poza cu bonul fiscal sau nota de plată. Confirmată de sistem, are ștampilă oficială și <strong>este nelimitată</strong> (fiecare vizită nouă e răsplătită!).</p>
               </div>
 
               <div className="rule-card">
                 <div className="rule-icon">🚀</div>
                 <h4>Bonus Pioneer Explorer</h4>
                 <div className="rule-pts">+35 Puncte Extra</div>
-                <p>Acordat când ești printre primii 3 exploratori care lasă o recenzie la un local nou pe hartă!</p>
+                <p>Acordat automat dacă ești printre primii 3 exploratori care lasă o recenzie la un local nou pe hartă!</p>
               </div>
 
               <div className="rule-card">
@@ -237,11 +265,11 @@ export default function LeaderboardModal(props = {}) {
             </div>
 
             <div className="rewards-spend-banner">
-              <div className="rewards-spend-icon">💎</div>
+              <div className="rewards-spend-icon">⭐</div>
               <div>
-                <h4>Ce faci cu punctele adunate?</h4>
+                <h4>Ce poți face cu punctele adunate?</h4>
                 <p>
-                  Folosește <strong>100 de Puncte</strong> la orice rezervare pentru a garanta instant masa VIP (la geam sau terasă) <strong>fără card bancar</strong> și fără taxe! În plus, la fiecare prag nou deblochezi titluri de onoare în Cluj.
+                  Folosește <strong>100 de Puncte</strong> la orice rezervare pentru a debloca statutul VIP (cea mai bună masă la geam/terasă garantată) <strong>fără card bancar</strong> și fără taxe de depozit!
                 </p>
               </div>
             </div>
@@ -267,6 +295,7 @@ function getDefaultLeaderboard(currentUser) {
         totalPoints: 540,
         rankBadge: 'Cluj Legend 👑',
         trustedReviewsCount: 6,
+        pioneerReviewsCount: 3,
         isCurrentUser: currentId === 'user-seed-radu'
       },
       {
@@ -278,6 +307,7 @@ function getDefaultLeaderboard(currentUser) {
         totalPoints: 385,
         rankBadge: 'Master Gourmet 💎',
         trustedReviewsCount: 4,
+        pioneerReviewsCount: 2,
         isCurrentUser: currentId === 'user-seed-elena'
       },
       {
@@ -289,6 +319,7 @@ function getDefaultLeaderboard(currentUser) {
         totalPoints: currentUser?.points || 210,
         rankBadge: currentUser?.rankBadge || 'Vibe Hunter 🎯',
         trustedReviewsCount: 2,
+        pioneerReviewsCount: 1,
         isCurrentUser: true
       },
       {
@@ -300,6 +331,7 @@ function getDefaultLeaderboard(currentUser) {
         totalPoints: 195,
         rankBadge: 'Vibe Hunter 🎯',
         trustedReviewsCount: 2,
+        pioneerReviewsCount: 1,
         isCurrentUser: false
       },
       {
@@ -311,6 +343,7 @@ function getDefaultLeaderboard(currentUser) {
         totalPoints: 110,
         rankBadge: 'Vibe Hunter 🎯',
         trustedReviewsCount: 1,
+        pioneerReviewsCount: 0,
         isCurrentUser: false
       },
       {
@@ -322,6 +355,7 @@ function getDefaultLeaderboard(currentUser) {
         totalPoints: 65,
         rankBadge: 'Novice Foodie 🌱',
         trustedReviewsCount: 0,
+        pioneerReviewsCount: 0,
         isCurrentUser: false
       }
     ]

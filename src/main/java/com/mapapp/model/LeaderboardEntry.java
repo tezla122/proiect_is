@@ -107,3 +107,4 @@ public class LeaderboardEntry {
         this.isCurrentUser = isCurrentUser;
     }
 }
+

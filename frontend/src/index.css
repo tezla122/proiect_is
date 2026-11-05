@@ -3036,3 +3036,1235 @@ body {
   color: #cbd5e1;
   margin-bottom: 4px;
 }
+
+/* ==========================================================================
+   GAMIFICATION, LEADERBOARD, POINTS, & TRUSTED REVIEWS
+   ========================================================================== */
+
+/* Top Nav Enhancements */
+.nav-pill-btn.leaderboard-pill-btn {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(245, 158, 11, 0.3));
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fef08a;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.nav-pill-btn.leaderboard-pill-btn:hover {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.35), rgba(245, 158, 11, 0.5));
+  box-shadow: 0 0 14px rgba(234, 179, 8, 0.4);
+  transform: translateY(-1px);
+}
+
+.trophy-bounce {
+  display: inline-block;
+  animation: bounce-subtle 2s infinite ease-in-out;
+}
+
+@keyframes bounce-subtle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.nav-points-badge {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
+}
+
+/* Leaderboard Modal */
+.leaderboard-modal-card {
+  width: 92%;
+  max-width: 680px;
+  max-height: 90vh;
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f8fafc;
+  animation: modalScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.leaderboard-header {
+  padding: 20px 24px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.leaderboard-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #f59e0b;
+}
+
+.leaderboard-header h2 {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 4px 0;
+  background: linear-gradient(135deg, #ffffff 40%, #cbd5e1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.leaderboard-subtitle {
+  font-size: 13px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.leaderboard-reset-banner {
+  padding: 10px 24px;
+  background: #1e293b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.reset-timer-block {
+  font-size: 13px;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reset-timer-block strong {
+  color: #fbbf24;
+}
+
+.leaderboard-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.lb-tab-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.6);
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.lb-tab-btn.active {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.leaderboard-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+/* Podium Top 3 */
+.leaderboard-podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px 0 0;
+}
+
+.podium-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 140px;
+  text-align: center;
+}
+
+.podium-avatar-wrap {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.podium-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #64748b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.podium-avatar.gold-border {
+  width: 76px;
+  height: 76px;
+  border: 3px solid #fbbf24;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+}
+
+.podium-crown {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 20px;
+}
+
+.podium-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.podium-badge {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  margin: 2px 0 4px;
+}
+
+.podium-badge.gold {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.podium-points {
+  font-size: 12px;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+
+.podium-points.highlight {
+  color: #fbbf24;
+  font-size: 14px;
+}
+
+.podium-pedestal {
+  width: 100%;
+  border-radius: 8px 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 8px;
+}
+
+.podium-pedestal.p-1 {
+  height: 75px;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.4) 0%, rgba(180, 83, 9, 0.2) 100%);
+  border-top: 3px solid #fbbf24;
+  color: #fef08a;
+}
+
+.podium-pedestal.p-2 {
+  height: 55px;
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.3) 0%, rgba(71, 85, 105, 0.2) 100%);
+  border-top: 3px solid #cbd5e1;
+  color: #ffffff;
+}
+
+.podium-pedestal.p-3 {
+  height: 42px;
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.3) 0%, rgba(120, 53, 15, 0.2) 100%);
+  border-top: 3px solid #f97316;
+  color: #ffedd5;
+}
+
+/* Leaderboard List Rows */
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+
+.leaderboard-row:hover {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.leaderboard-row.current-user-row {
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
+}
+
+.lb-rank {
+  font-size: 14px;
+  font-weight: 800;
+  color: #94a3b8;
+  width: 28px;
+}
+
+.lb-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.lb-user-info {
+  flex: 1;
+}
+
+.lb-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.lb-you-tag {
+  color: #60a5fa;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lb-details {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.lb-badge-pill {
+  font-size: 10px;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.lb-trusted-pill {
+  font-size: 10px;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.15);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.lb-points-col {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+}
+
+.lb-weekly-pts {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.lb-total-pts {
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+/* Current User Bottom Strip */
+.current-user-lb-strip {
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.6), rgba(15, 23, 42, 0.9));
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.user-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.strip-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #3b82f6;
+}
+
+.strip-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.strip-badge {
+  font-size: 11px;
+  color: #93c5fd;
+}
+
+.user-strip-stats {
+  display: flex;
+  gap: 14px;
+}
+
+.strip-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.stat-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.stat-val.highlight {
+  color: #38bdf8;
+}
+
+.lb-login-callout {
+  padding: 14px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #fef3c7;
+}
+
+.lb-login-btn {
+  padding: 6px 14px;
+  background: #f59e0b;
+  color: #000000;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Leaderboard Rules Body */
+.leaderboard-rules-body {
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.leaderboard-rules-body h3 {
+  font-size: 18px;
+  font-weight: 800;
+  margin-top: 0;
+  margin-bottom: 6px;
+  color: #ffffff;
+}
+
+.rules-lead {
+  font-size: 13px;
+  color: #94a3b8;
+  margin-bottom: 20px;
+}
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.rule-card {
+  padding: 16px;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+.rule-card.highlight-gold {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.rule-icon {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.rule-card h4 {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0 0 4px;
+  color: #f8fafc;
+}
+
+.rule-pts {
+  font-size: 13px;
+  font-weight: 800;
+  color: #38bdf8;
+  margin-bottom: 8px;
+}
+
+.rule-card.highlight-gold .rule-pts {
+  color: #fbbf24;
+}
+
+.rule-card p {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.rewards-spend-banner {
+  padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(6, 95, 70, 0.2));
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  border-radius: 14px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.rewards-spend-icon {
+  font-size: 32px;
+}
+
+.rewards-spend-banner h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: #6ee7b7;
+}
+
+.rewards-spend-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #d1fae5;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   REVIEW PIN BOARD ENHANCEMENTS (LOGIN REQUIRED, TRUSTED RECEIPT, POINTS)
+   ========================================================================== */
+
+/* Locked / Login Required State */
+.login-required-card {
+  padding: 40px 24px;
+  text-align: center;
+  max-width: 480px;
+  margin: 40px auto;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.lock-circle-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.15);
+  border: 2px solid #3b82f6;
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.login-required-card h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0 0 10px;
+}
+
+.login-required-card p {
+  font-size: 13.5px;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.login-prompt-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.auth-action-btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.auth-action-btn.primary {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+}
+
+.auth-action-btn.primary:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.auth-action-btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* User Form Head */
+.form-head-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.form-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #3b82f6;
+}
+
+.form-user-name {
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.form-user-badge {
+  font-size: 11px;
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+/* Review Type Selector */
+.review-type-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.type-toggle-btn {
+  padding: 12px 14px;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  transition: all 0.2s;
+}
+
+.type-toggle-btn.active {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: #3b82f6;
+}
+
+.type-toggle-btn.trusted-btn.active {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: #f59e0b;
+}
+
+.type-toggle-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+
+.toggle-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.toggle-sub {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.toggle-sub.highlight {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+/* Limit Notice Banner */
+.limit-notice-banner {
+  padding: 10px 14px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #fef3c7;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+/* Receipt Upload Box */
+.receipt-upload-box {
+  padding: 14px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1.5px dashed rgba(245, 158, 11, 0.5);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.receipt-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.demo-receipt-btn {
+  font-size: 11px;
+  padding: 4px 8px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid #f59e0b;
+  color: #fbbf24;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.receipt-dropzone {
+  display: block;
+  padding: 20px 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  background: rgba(30, 41, 59, 0.4);
+}
+
+.receipt-dropzone input {
+  display: none;
+}
+
+.dropzone-text span {
+  display: block;
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.dropzone-text small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.scanning-indicator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.receipt-preview-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.receipt-thumbnail {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #f59e0b;
+}
+
+.scan-status-pill.success {
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid #10b981;
+  padding: 2px 6px;
+  border-radius: 6px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.scan-details {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.change-receipt-btn {
+  margin-top: 4px;
+  font-size: 11px;
+  background: none;
+  border: none;
+  color: #38bdf8;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* Live Points Summary Card */
+.live-points-summary-card {
+  padding: 10px 14px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(15, 23, 42, 0.8));
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pts-left {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pts-breakdown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.pts-part strong {
+  color: #ffffff;
+}
+
+.pts-part.pioneer {
+  color: #ec4899;
+  font-weight: 700;
+}
+
+.pts-part.oracle {
+  color: #a855f7;
+  font-weight: 700;
+}
+
+.pts-total {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #38bdf8;
+  background: rgba(2, 132, 199, 0.3);
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+
+.oracle-hint-text {
+  font-size: 11px;
+  color: #c084fc;
+  margin-top: 6px;
+}
+
+.submit-pin-btn.trusted-submit {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4);
+}
+
+/* Sticky Note Stamps & Badges */
+.sticky-note.trusted-sticky-note {
+  border-width: 2px;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.trusted-stamp-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 9px;
+  font-weight: 900;
+  color: #b45309;
+  border: 1.5px solid #b45309;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transform: rotate(4deg);
+  letter-spacing: 0.5px;
+  background: rgba(254, 243, 199, 0.6);
+  pointer-events: none;
+}
+
+.note-badges-row {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 6px;
+  flex-wrap: wrap;
+}
+
+.note-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 6px;
+}
+
+.note-badge.pioneer {
+  background: rgba(236, 72, 153, 0.2);
+  color: #be185d;
+}
+
+.note-badge.oracle {
+  background: rgba(168, 85, 247, 0.2);
+  color: #7e22ce;
+}
+
+.note-badge.points {
+  background: rgba(2, 132, 199, 0.2);
+  color: #0369a1;
+}
+
+.view-receipt-action-btn {
+  margin-top: 8px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.view-receipt-action-btn:hover {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.note-receipt-tag {
+  font-size: 10px;
+  color: #b45309;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+/* Lightbox Receipt */
+.receipt-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.receipt-lightbox-content {
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  max-width: 420px;
+  width: 90%;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.lightbox-header {
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lightbox-header button {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.lightbox-img {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  display: block;
+}
+
+.lightbox-footer {
+  padding: 10px 16px;
+  font-size: 11px;
+  color: #34d399;
+  background: #1e293b;
+  text-align: center;
+}
+
+/* Celebration Screen */
+.points-celebration-card {
+  padding: 40px 24px;
+  text-align: center;
+  max-width: 450px;
+  margin: 30px auto;
+  background: rgba(15, 23, 42, 0.9);
+  border: 2px solid #38bdf8;
+  border-radius: 18px;
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.3);
+}
+
+.celebration-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.points-celebration-card h3 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 10px;
+}
+
+.awarded-points-hero {
+  font-size: 32px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 16px;
+}
+
+.celebration-bonuses {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.bonus-item {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.celebration-note {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* ==========================================================================
+   PROFILE POINTS & WALLET ENHANCEMENTS
+   ========================================================================== */
+.points-overview-hero {
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.3), rgba(30, 41, 59, 0.8));
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pts-wallet-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  letter-spacing: 0.5px;
+}
+
+.pts-big-val {
+  font-size: 32px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.pts-big-val small {
+  font-size: 14px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.pts-rank-chip {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  padding: 2px 10px;
+  border-radius: 12px;
+  margin-top: 4px;
+}
+
+.open-lb-from-profile-btn {
+  padding: 10px 16px;
+  background: #f59e0b;
+  color: #000000;
+  font-weight: 800;
+  border: none;
+  border-radius: 10px;
+  font-size: 12.5px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+  transition: all 0.2s;
+}
+
+.open-lb-from-profile-btn:hover {
+  background: #fbbf24;
+  transform: translateY(-1px);
+}
+
+.profile-points-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  padding: 12px;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.sc-lbl {
+  font-size: 10.5px;
+  color: #94a3b8;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.sc-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+
+.rewards-unlocked-section h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 12px;
+}
+
+.benefits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.benefit-item.locked {
+  opacity: 0.5;
+  filter: grayscale(0.8);
+}
+
+.b-icon {
+  font-size: 22px;
+}
+
+.benefit-item strong {
+  display: block;
+  font-size: 13px;
+  color: #f8fafc;
+  margin-bottom: 2px;
+}
+
+.benefit-item p {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Reservation Modal Points Option */
+.price-tag.points {
+  background: rgba(2, 132, 199, 0.2);
+  color: #38bdf8;
+  border: 1px solid #0284c7;
+}
+
+.points-balance-hint {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.pay-status.points {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.ticket-payment-badge.points {
+  background: rgba(2, 132, 199, 0.2);
+  color: #38bdf8;
+}

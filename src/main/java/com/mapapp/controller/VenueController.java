@@ -3,10 +3,15 @@ package com.mapapp.controller;
 import com.mapapp.model.Review;
 import com.mapapp.model.Venue;
 import com.mapapp.service.VenueService;
+import com.mapapp.util.JwtUtil;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/venues")
@@ -79,14 +84,27 @@ public class VenueController {
     }
 
     @PostMapping("/{id}/reviews")
-    public ResponseEntity<Review> addReview(
+    public ResponseEntity<?> addReview(
             @PathVariable int id,
-            @RequestBody Review review) {
+            @RequestBody Review review,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String userId = JwtUtil.extractUserId(authHeader);
+        if (userId == null && review.getUserId() != null && !review.getUserId().isBlank()) {
+            userId = review.getUserId();
+        }
+        if (userId == null) {
+            Map<String, String> err = new HashMap<>();
+            err.put("error", "Trebuie să fii autentificat pentru a lăsa o recenzie!");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(err);
+        }
+
         try {
-            Review created = venueService.addReview(id, review);
+            Review created = venueService.addReview(id, review, userId);
             return ResponseEntity.ok(created);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
+            Map<String, String> err = new HashMap<>();
+            err.put("error", e.getMessage());
+            return ResponseEntity.badRequest().body(err);
         }
     }
 }

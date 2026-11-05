@@ -84,6 +84,17 @@ export default function ReservationModal(props = {}) {
       }
     }
 
+    if (paymentType === 'VIP_POINTS') {
+      if (!currentUser) {
+        setErrorMsg('Trebuie să fii conectat pentru a folosi Punctele Explorer.');
+        return;
+      }
+      if ((currentUser.points || 0) < 100) {
+        setErrorMsg(`Puncte insuficiente! Ai ${currentUser.points || 0} puncte, dar sunt necesare 100 de puncte pentru Rezervarea VIP.`);
+        return;
+      }
+    }
+
     setIsProcessing(true);
 
     const payload = {
@@ -191,6 +202,10 @@ export default function ReservationModal(props = {}) {
                 {confirmedReservation.paymentType === 'DEPOSIT_PAID' ? (
                   <span className="pay-status paid">
                     💳 Garanție masă achitată: <strong>50 RON</strong> (Card {confirmedReservation.cardBrand} •••• {confirmedReservation.cardLast4})
+                  </span>
+                ) : confirmedReservation.paymentType === 'VIP_POINTS_REDEEMED' || confirmedReservation.paymentType === 'VIP_POINTS' ? (
+                  <span className="pay-status points">
+                    ⭐ Rezervare VIP Achitată: <strong>100 Puncte Explorer</strong> (Fără card bancar)
                   </span>
                 ) : (
                   <span className="pay-status free">
@@ -325,6 +340,21 @@ export default function ReservationModal(props = {}) {
                   <span className="price-tag vip">50 RON depozit</span>
                 </div>
               </div>
+
+              <div
+                className={`payment-option-card ${paymentType === 'VIP_POINTS' ? 'selected' : ''}`}
+                onClick={() => setPaymentType('VIP_POINTS')}
+              >
+                <div className="opt-radio">{paymentType === 'VIP_POINTS' ? '●' : '○'}</div>
+                <div className="opt-info">
+                  <h4>⭐ Rezervare VIP cu Puncte Explorer</h4>
+                  <p>Deblochează statutul VIP și cea mai bună masă fără date de card bancar!</p>
+                  <span className="price-tag points">100 Puncte</span>
+                  <div className="points-balance-hint">
+                    Soldul tău: <strong>{currentUser?.points || 0} pct</strong> {(!currentUser || currentUser.points < 100) ? '⚠️ (Ai nevoie de 100 pct)' : '✓ Eligibil!'}
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Interactive 3D Card Form with Real Luhn Validation */}
@@ -441,7 +471,11 @@ export default function ReservationModal(props = {}) {
 
             <button type="submit" className="confirm-booking-btn" disabled={isProcessing}>
               {isProcessing ? 'Se autorizează rezervarea...' : (
-                paymentType === 'DEPOSIT_PAID' ? '🔒 Confirmă & Blochează Garanția (50 RON)' : '✓ Confirmă Rezervarea Gratuită'
+                paymentType === 'DEPOSIT_PAID'
+                  ? '🔒 Confirmă & Blochează Garanția (50 RON)'
+                  : paymentType === 'VIP_POINTS'
+                  ? '⭐ Confirmă Rezervarea VIP cu 100 Puncte'
+                  : '✓ Confirmă Rezervarea Gratuită'
               )}
             </button>
           </form>

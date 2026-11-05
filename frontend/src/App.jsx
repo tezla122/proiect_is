@@ -7,6 +7,7 @@ import ReviewPinBoard from './components/ReviewPinBoard.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import ProfileModal from './components/ProfileModal.jsx';
 import ReservationModal from './components/ReservationModal.jsx';
+import LeaderboardModal from './components/LeaderboardModal.jsx';
 import { calculateVibeBreakdown } from './vibesConfig.js';
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
   });
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 
   // Pin Board Modal State
   const [activePinBoardVenue, setActivePinBoardVenue] = useState(null);
@@ -214,15 +216,41 @@ export default function App() {
     setIsProfileModalOpen(false);
   };
 
-  // Add review handler (Dynamically updates percentage breakdown & dominant vibe!)
+  // Add review handler (Dynamically updates percentage breakdown, dominant vibe & explorer points!)
   const handleAddReview = async (venueId, newReview) => {
+    const token = localStorage.getItem('cluj_auth_token');
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
     try {
       fetch(`/api/venues/${venueId}/reviews`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(newReview)
       }).catch(() => {});
     } catch {}
+
+    // Credit points to local user state
+    if (currentUser) {
+      const earned = newReview.pointsEarned || 15;
+      const newPoints = (currentUser.points || 0) + earned;
+      const newWeekly = (currentUser.weeklyPoints || 0) + earned;
+      let badge = currentUser.rankBadge || 'Novice Foodie 🌱';
+      if (newPoints >= 500) badge = 'Cluj Legend 👑';
+      else if (newPoints >= 250) badge = 'Master Gourmet 💎';
+      else if (newPoints >= 100) badge = 'Vibe Hunter 🎯';
+
+      const updatedUser = {
+        ...currentUser,
+        points: newPoints,
+        weeklyPoints: newWeekly,
+        rankBadge: badge,
+        trustedReviewsCount: (currentUser.trustedReviewsCount || 0) + (newReview.isTrusted ? 1 : 0),
+        pioneerReviewsCount: (currentUser.pioneerReviewsCount || 0) + (newReview.pioneerBonus ? 1 : 0)
+      };
+      setCurrentUser(updatedUser);
+      localStorage.setItem('cluj_auth_user', JSON.stringify(updatedUser));
+    }
 
     setAllVenues((prevVenues) => {
       return prevVenues.map((v) => {
@@ -261,6 +289,17 @@ export default function App() {
         return v;
       });
     });
+  };
+
+  const handleReservationSuccess = (reservation) => {
+    if (reservation.paymentType === 'VIP_POINTS_REDEEMED' || reservation.paymentType === 'VIP_POINTS') {
+      if (currentUser) {
+        const newPoints = Math.max(0, (currentUser.points || 0) - 100);
+        const updatedUser = { ...currentUser, points: newPoints };
+        setCurrentUser(updatedUser);
+        localStorage.setItem('cluj_auth_user', JSON.stringify(updatedUser));
+      }
+    }
   };
 
   return (
@@ -303,6 +342,7 @@ export default function App() {
         currentUser={currentUser}
         onOpenAuth={() => setIsAuthModalOpen(true)}
         onOpenProfile={() => setIsProfileModalOpen(true)}
+        onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
       />
 
       <Legend
@@ -320,6 +360,8 @@ export default function App() {
           onAddReview={handleAddReview}
           customVibes={customVibes}
           onAddCustomVibe={handleAddCustomVibe}
+          currentUser={currentUser}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
         />
       )}
 
@@ -340,6 +382,18 @@ export default function App() {
         onOpenReservation={handleOpenReservation}
         onToggleFavorite={handleToggleFavorite}
         onLogout={handleLogout}
+        onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+      />
+
+      {/* Weekly Leaderboard Modal */}
+      <LeaderboardModal
+        isOpen={isLeaderboardOpen}
+        onClose={() => setIsLeaderboardOpen(false)}
+        currentUser={currentUser}
+        onOpenAuth={() => {
+          setIsLeaderboardOpen(false);
+          setIsAuthModalOpen(true);
+        }}
       />
 
       {/* Table Reservation & Luhn Card Payment Modal */}
@@ -348,7 +402,7 @@ export default function App() {
         venue={reservationVenue}
         currentUser={currentUser}
         onClose={handleCloseReservation}
-        onReservationSuccess={() => {}}
+        onReservationSuccess={handleReservationSuccess}
       />
     </div>
   );

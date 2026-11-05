@@ -19,7 +19,10 @@ Aplicație web interactivă pentru explorarea restaurantelor și cafenelelor din
 | **Vizualizare Restaurant / Cafenea** | ✅ Implementat | • **Poze**: Fotografii de rezoluție înaltă specifice fiecărui local.<br>• **Titlu & Adresă**: Nume, stradă, număr, specific culinar.<br>• **Bară Procentuală Vibe**: Distribuția clară a voturilor de atmosferă.<br>• **Recenzii**: Citat din recenzie recentă și rating cu steluțe. |
 | **Guest Review Pin Board** | ✅ Implementat | Panou tip tablă de plută (*corkboard*) cu bilete post-it 3D înclinate realist, pioneze metalice, antet cu distribuție de vibe-uri și formular de recenzie cu selector avansat de vibe. |
 | **Sistem Adăugare Recenzii & Vot Vibe** | ✅ Implementat | Endpoint-uri `POST /api/venues/{id}/reviews` și `POST /api/venues/{id}/vibe-vote` care persistă noua notiță, contorizează votul și actualizează media și vibe-ul dominant. |
-| **Autentificare & Profil Utilizator** | ✅ Implementat | Înregistrare, login, token-uri securizate JWT (HMAC-SHA256), profil utilizator, salvare localuri favorite cu inimioară ❤️ și vizualizare istoric rezervări active. Cont demo pre-configurat (`alex@cluj.ro` / `password123`). |
+| **Puncte Explorer & Gamification** | ✅ Implementat | • **Autentificare obligatorie**: Doar utilizatorii autentificați pot publica recenzii și câștiga puncte.<br>• **Recenzii Standard (+15 pct)**: Limită strictă de **maxim 1 recenzie standard per local** per utilizator pentru a preveni abuzul și spam-ul.<br>• **Recenzii Verificate (Trusted) (+75 pct prima / +25 pct)**: Fără limită de număr (oricâte vizite reale). Necesită upload poză bon fiscal / chitanță cu scanare automată și ștampilă oficială `🛡️ BON FISCAL VERIFICAT`.<br>• **Bonus Pioneer Explorer (+35 pct)**: La primele 3 recenzii scrise la un local nou.<br>• **Bonus Vibe Oracle (+20 pct)**: Dacă vibe-ul ales este sau devine vibe-ul dominant al comunității! |
+| **Leaderboard Săptămânal Cluj** | ✅ Implementat | Endpoint `GET /api/leaderboard`, podium 3D pentru Top 3 exploratori, contor countdown de resetare săptămânală (în fiecare duminică la miezul nopții), ranguri de onoare (*Novice Foodie 🌱, Vibe Hunter 🎯, Master Gourmet 💎, Cluj Legend 👑*). |
+| **Rezervare VIP cu Puncte Explorer** | ✅ Implementat | Opțiune exclusivă în modulul de rezervare: utilizatorii pot debloca masa VIP garantată (la geam sau pe terasă) consumând **100 de Puncte Explorer**, fără a mai introduce date de card bancar! |
+| **Autentificare & Profil Utilizator** | ✅ Implementat | Înregistrare, login, token-uri securizate JWT (HMAC-SHA256), profil utilizator cu portofel de puncte, salvare localuri favorite cu inimioară ❤️ și vizualizare istoric rezervări active. Cont demo pre-configurat (`alex@cluj.ro` / `password123`). |
 | **Rezervare loc la masă (plată / nu)** | ✅ Implementat | Selectare dată, oră, număr persoane, zonă (Terasă, Interior, Geam). Opțiune de rezervare gratuită sau Garanție Masă VIP (50 RON) cu **validare live și server a cardului prin Algoritmul Luhn (Mod 10 Checksum - ISO/IEC 7812)**, card 3D animat flip și generare bilet digital de confirmare (`RES-CLUJ-XXXX`). |
 | **Admin Site** | ⏳ În Planificare | Panou securizat pentru moderare recenzii, validare vibe-uri propuse de utilizatori și adăugare/editare localuri noi. |
 | **RAG pentru Vibe** | ⏳ În Planificare | Modul de Retrieval-Augmented Generation (LLM) pentru recomandări inteligente în limbaj natural („Vreau un loc liniștit de citit aproape de centru cu ceai bun”). |
@@ -40,9 +43,15 @@ map-app/
 │   │   │   ├── Map.jsx                         # Canvas MapLibre GL, GeolocateControl, Popups
 │   │   │   ├── Sidebar.jsx                     # Panou lateral (Search, Stats, Filtre, Carusel Vibe-uri)
 │   │   │   ├── VenueCard.jsx                   # Card de local cu thumbnail foto, vibe-uri, rating
-│   │   │   ├── ReviewPinBoard.jsx              # Tablou plută (Corkboard) cu recenzii sticky notes 3D
-│   │   │   ├── TopNav.jsx                      # Butoane navigație (comutator etichete străzi, toggle)
-│   │   │   └── Legend.jsx                      # Legendă markeri
+│   │   │   ├── ReviewPinBoard.jsx              # Tablou plută cu recenzii sticky notes, bon fiscal scanner & puncte
+│   │   │   ├── LeaderboardModal.jsx            # Clasament săptămânal exploratori cu podium și timer reset
+│   │   │   ├── TopNav.jsx                      # Butoane navigație (Leaderboard, comutator etichete, toggle)
+│   │   │   ├── Legend.jsx                      # Legendă dinamică markeri
+│   │   │   ├── VibeBar.jsx                     # Bară segmentată procentuală (Top 3 + Altele = 100%)
+│   │   │   ├── VibeSelector.jsx                # Combobox 40+ vibe-uri și propunere vibe nou
+│   │   │   ├── AuthModal.jsx                   # Autentificare și înregistrare JWT
+│   │   │   ├── ProfileModal.jsx                # Profil utilizator, portofel puncte și favorite
+│   │   │   └── ReservationModal.jsx            # Rezervare masă (gratuită, plată Luhn card sau 100 pct Explorer)
 │   │   ├── vibesConfig.js                      # Configurația celor 17 vibe-uri și a paletei de bilete
 │   │   ├── App.jsx                             # State management global React
 │   │   ├── main.jsx                            # Punct de intrare React

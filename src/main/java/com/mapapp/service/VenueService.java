@@ -1,7 +1,9 @@
 package com.mapapp.service;
 
 import com.mapapp.model.Review;
+import com.mapapp.model.User;
 import com.mapapp.model.Venue;
+import com.mapapp.repository.UserRepository;
 import com.mapapp.repository.VenueRepository;
 import org.springframework.stereotype.Service;
 
@@ -12,9 +14,11 @@ import java.util.Optional;
 public class VenueService {
 
     private final VenueRepository venueRepository;
+    private final UserRepository userRepository;
 
-    public VenueService(VenueRepository venueRepository) {
+    public VenueService(VenueRepository venueRepository, UserRepository userRepository) {
         this.venueRepository = venueRepository;
+        this.userRepository = userRepository;
     }
 
     public List<Venue> getAllVenues() {
@@ -49,7 +53,68 @@ public class VenueService {
         return venueRepository.recordVibeVote(venueId, vibe);
     }
 
-    public Review addReview(int venueId, Review review) {
-        return venueRepository.addReview(venueId, review);
+    public Review addReview(int venueId, Review review, String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("Trebuie să fii autentificat pentru a lăsa o recenzie!");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Utilizatorul nu a fost găsit."));
+
+        Venue venue = venueRepository.findById(venueId)
+                .orElseThrow(() -> new IllegalArgumentException("Localul nu a fost găsit."));
+
+        List<Review> existingReviews = venueRepository.getReviewsForVenue(venueId);
+
+        // Rule: Maxim 1 recenzie normală per local per utilizator!
+        boolean isTrusted = review.isTrusted();
+        if (!isTrusted) {
+            boolean alreadyHasNormalReview = existingReviews.stream()
+                    .anyMatch(r -> userId.equals(r.getUserId()) && !r.isTrusted());
+            if (alreadyHasNormalReview) {
+                throw new IllegalArgumentException("Ai trimis deja o recenzie standard la acest local. Pentru a adăuga o nouă experiență, trimite o Recenzie Verificată cu bon fiscal!");
+            }
+        }
+
+        // Calculate points
+        int basePoints;
+        if (isTrusted) {
+            boolean hasPriorTrusted = existingReviews.stream()
+                    .anyMatch(r -> userId.equals(r.getUserId()) && r.isTrusted());
+            basePoints = hasPriorTrusted ? 25 : 75; // 75 for first trusted at this venue, 25 thereafter
+        } else {
+            basePoints = 15; // standard normal review
+        }
+
+        // Pioneer Bonus: venue has <= 2 reviews
+        boolean isPioneer = existingReviews.size() <= 2;
+        int pioneerBonus = isPioneer ? 35 : 0;
+
+        // Vibe Oracle Bonus: matches dominant vibe
+        String targetVibe = review.getVibe() != null ? review.getVibe().toLowerCase().trim() : "chill";
+        String currentDominant = venue.getDominantVibe() != null ? venue.getDominantVibe().toLowerCase().trim() : "";
+        boolean isOracle = !currentDominant.isBlank() && currentDominant.equalsIgnoreCase(targetVibe);
+        int oracleBonus = isOracle ? 20 : 0;
+
+        int totalPoints = basePoints + pioneerBonus + oracleBonus;
+
+        review.setUserId(userId);
+        if (review.getAuthor() == null || review.getAuthor().isBlank() || "Oaspete".equalsIgnoreCase(review.getAuthor())) {
+            review.setAuthor(user.getName());
+        }
+        review.setPointsEarned(totalPoints);
+        review.setPioneerBonus(isPioneer);
+        review.setOracleBonus(isOracle);
+
+        // Record vibe vote & update venue
+        venueRepository.recordVibeVote(venueId, targetVibe);
+
+        // Save review to repository
+        Review saved = venueRepository.addReview(venueId, review);
+
+        // Award points to user
+        userRepository.addPoints(userId, totalPoints, isPioneer, isTrusted);
+
+        return saved;
     }
 }

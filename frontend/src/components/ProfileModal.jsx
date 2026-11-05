@@ -10,9 +10,10 @@ export default function ProfileModal(props = {}) {
     onSelectVenue = () => {},
     onOpenReservation = () => {},
     onToggleFavorite = () => {},
-    onLogout = () => {}
+    onLogout = () => {},
+    onOpenLeaderboard = () => {}
   } = props || {};
-  const [activeTab, setActiveTab] = useState('favorites'); // 'favorites' | 'reservations' | 'account'
+  const [activeTab, setActiveTab] = useState('favorites'); // 'favorites' | 'reservations' | 'points' | 'account'
   const [reservations, setReservations] = useState([]);
   const [loadingReservations, setLoadingReservations] = useState(false);
 
@@ -67,6 +68,12 @@ export default function ProfileModal(props = {}) {
             onClick={() => setActiveTab('reservations')}
           >
             📅 Rezervările Mele ({reservations.length})
+          </button>
+          <button
+            className={`profile-tab ${activeTab === 'points' ? 'active' : ''}`}
+            onClick={() => setActiveTab('points')}
+          >
+            💎 Puncte &amp; Recompense ({currentUser.points || 0})
           </button>
           <button
             className={`profile-tab ${activeTab === 'account' ? 'active' : ''}`}
@@ -161,6 +168,10 @@ export default function ProfileModal(props = {}) {
                         <div className="ticket-payment-badge paid">
                           💳 Garanție Masă: <strong>{r.depositAmount} RON</strong> (Card {r.cardBrand} •••• {r.cardLast4})
                         </div>
+                      ) : r.paymentType === 'VIP_POINTS_REDEEMED' || r.paymentType === 'VIP_POINTS' ? (
+                        <div className="ticket-payment-badge points">
+                          ⭐ Rezervare VIP: <strong>100 Puncte Explorer</strong> (Fără card bancar)
+                        </div>
                       ) : (
                         <div className="ticket-payment-badge free">
                           ✓ Rezervare Standard (Fără plată în avans)
@@ -182,7 +193,83 @@ export default function ProfileModal(props = {}) {
           </div>
         )}
 
-        {/* Tab 3: Account */}
+        {/* Tab 3: Points & Rewards */}
+        {activeTab === 'points' && (
+          <div className="profile-content points-tab">
+            <div className="points-overview-hero">
+              <div className="points-hero-left">
+                <span className="pts-wallet-label">Portofel Puncte Explorer</span>
+                <div className="pts-big-val">💎 {currentUser.points || 0} <small>pct</small></div>
+                <div className="pts-rank-chip">{currentUser.rankBadge || 'Vibe Hunter 🎯'}</div>
+              </div>
+              <div className="points-hero-right">
+                <button
+                  className="open-lb-from-profile-btn"
+                  onClick={() => {
+                    onClose();
+                    onOpenLeaderboard();
+                  }}
+                >
+                  🏆 Vezi Leaderboard Săptămânal
+                </button>
+              </div>
+            </div>
+
+            <div className="profile-points-stats-row">
+              <div className="stat-card">
+                <span className="sc-lbl">Săptămâna curentă</span>
+                <div className="sc-val">+{currentUser.weeklyPoints || 0} pct</div>
+              </div>
+              <div className="stat-card">
+                <span className="sc-lbl">Recenzii Verificate</span>
+                <div className="sc-val">🧾 {currentUser.trustedReviewsCount || 0}</div>
+              </div>
+              <div className="stat-card">
+                <span className="sc-lbl">Descoperiri Pioneer</span>
+                <div className="sc-val">🚀 {currentUser.pioneerReviewsCount || 0}</div>
+              </div>
+            </div>
+
+            <div className="rewards-unlocked-section">
+              <h4>Recompense &amp; Beneficii deblocate</h4>
+              <div className="benefits-list">
+                <div className="benefit-item unlocked">
+                  <span className="b-icon">⭐</span>
+                  <div>
+                    <strong>Rezervare VIP la Masă cu Puncte</strong>
+                    <p>Folosește 100 de puncte pentru a garanta masa la orice restaurant fără date de card bancar.</p>
+                  </div>
+                </div>
+
+                <div className="benefit-item unlocked">
+                  <span className="b-icon">🛡️</span>
+                  <div>
+                    <strong>Badge Recenzent Verificat</strong>
+                    <p>Recenziile tale cu bon fiscal primesc ștampila oficială de încredere pe pin board.</p>
+                  </div>
+                </div>
+
+                <div className={`benefit-item ${(currentUser.points || 0) >= 300 ? 'unlocked' : 'locked'}`}>
+                  <span className="b-icon">☕</span>
+                  <div>
+                    <strong>Voucher 15% Cafea de Specialitate {(currentUser.points || 0) >= 300 ? '✓ Activ' : '(Necesită 300 pct)'}</strong>
+                    <p>Discount la cafenelele de specialitate partenere din Cluj (Olivo, Yume, Meron, Narcoffee).</p>
+                  </div>
+                </div>
+
+                <div className={`benefit-item ${(currentUser.points || 0) >= 500 ? 'unlocked' : 'locked'}`}>
+                  <span className="b-icon">👑</span>
+                  <div>
+                    <strong>Cluj Secret Gourmet Club {(currentUser.points || 0) >= 500 ? '✓ Activ' : '(Necesită 500 pct)'}</strong>
+                    <p>Acces exclusiv la degustări de meniu privat și evenimente culinare cu chefii din Cluj.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 4: Account */}
         {activeTab === 'account' && (
           <div className="profile-content account-tab">
             <div className="account-box">

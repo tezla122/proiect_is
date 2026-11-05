@@ -10,6 +10,12 @@ public class Review {
     private String date;
     private String noteColor;
     private int rotation;
+    private String userId;
+    private boolean isTrusted = false;
+    private String receiptImageUrl;
+    private int pointsEarned = 0;
+    private boolean pioneerBonus = false;
+    private boolean oracleBonus = false;
 
     public Review() {
     }
@@ -24,6 +30,26 @@ public class Review {
         this.date = date;
         this.noteColor = noteColor;
         this.rotation = rotation;
+        this.isTrusted = false;
+        this.pointsEarned = 15;
+    }
+
+    public Review(String id, int venueId, String author, double rating, String vibe, String comment, String date, String noteColor, int rotation, String userId, boolean isTrusted, String receiptImageUrl, int pointsEarned, boolean pioneerBonus, boolean oracleBonus) {
+        this.id = id;
+        this.venueId = venueId;
+        this.author = author;
+        this.rating = rating;
+        this.vibe = vibe;
+        this.comment = comment;
+        this.date = date;
+        this.noteColor = noteColor;
+        this.rotation = rotation;
+        this.userId = userId;
+        this.isTrusted = isTrusted;
+        this.receiptImageUrl = receiptImageUrl;
+        this.pointsEarned = pointsEarned;
+        this.pioneerBonus = pioneerBonus;
+        this.oracleBonus = oracleBonus;
     }
 
     public String getId() {
@@ -96,6 +122,54 @@ public class Review {
 
     public void setRotation(int rotation) {
         this.rotation = rotation;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
+    public boolean isTrusted() {
+        return isTrusted;
+    }
+
+    public void setTrusted(boolean trusted) {
+        isTrusted = trusted;
+    }
+
+    public String getReceiptImageUrl() {
+        return receiptImageUrl;
+    }
+
+    public void setReceiptImageUrl(String receiptImageUrl) {
+        this.receiptImageUrl = receiptImageUrl;
+    }
+
+    public int getPointsEarned() {
+        return pointsEarned;
+    }
+
+    public void setPointsEarned(int pointsEarned) {
+        this.pointsEarned = pointsEarned;
+    }
+
+    public boolean isPioneerBonus() {
+        return pioneerBonus;
+    }
+
+    public void setPioneerBonus(boolean pioneerBonus) {
+        this.pioneerBonus = pioneerBonus;
+    }
+
+    public boolean isOracleBonus() {
+        return oracleBonus;
+    }
+
+    public void setOracleBonus(boolean oracleBonus) {
+        this.oracleBonus = oracleBonus;
     }
 }
 

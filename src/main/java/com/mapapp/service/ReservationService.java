@@ -4,6 +4,7 @@ import com.mapapp.model.Reservation;
 import com.mapapp.model.ReservationRequest;
 import com.mapapp.model.Venue;
 import com.mapapp.repository.ReservationRepository;
+import com.mapapp.repository.UserRepository;
 import com.mapapp.repository.VenueRepository;
 import com.mapapp.util.LuhnValidator;
 import org.springframework.stereotype.Service;
@@ -15,10 +16,12 @@ public class ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final VenueRepository venueRepository;
+    private final UserRepository userRepository;
 
-    public ReservationService(ReservationRepository reservationRepository, VenueRepository venueRepository) {
+    public ReservationService(ReservationRepository reservationRepository, VenueRepository venueRepository, UserRepository userRepository) {
         this.reservationRepository = reservationRepository;
         this.venueRepository = venueRepository;
+        this.userRepository = userRepository;
     }
 
     public Reservation createReservation(ReservationRequest req, String userId) {
@@ -75,6 +78,16 @@ public class ReservationService {
             cardLast4 = digitsOnly.substring(digitsOnly.length() - 4);
             cardBrand = LuhnValidator.getCardBrand(rawCard);
             deposit = req.getDepositAmount() > 0 ? req.getDepositAmount() : 50.0;
+        } else if ("VIP_POINTS".equalsIgnoreCase(paymentType) || "POINTS_100".equalsIgnoreCase(paymentType)) {
+            if (userId == null || userId.isBlank()) {
+                throw new IllegalArgumentException("Trebuie să fii autentificat pentru a folosi Punctele Explorer.");
+            }
+            boolean success = userRepository.deductPoints(userId, 100);
+            if (!success) {
+                throw new IllegalArgumentException("Puncte insuficiente! Ai nevoie de minim 100 puncte Explorer (adună puncte lăsând recenzii).");
+            }
+            paymentType = "VIP_POINTS_REDEEMED";
+            deposit = 0.0;
         }
 
         // Generate unique reservation ID

@@ -1,0 +1,168 @@
+package com.mapapp.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Venue {
+    private int id;
+    private String name;
+    private double lat;
+    private double lng;
+    private String type;         // restaurant, cafe
+    private String vibe;         // primary vibe
+    private List<String> vibes;  // multiple vibes: romantic, terrace, aesthetic, specialty, etc.
+    private double rating;
+    private String review;       // primary recent review
+    private String street;
+    private String cuisine;
+    private String imageUrl;
+    private List<Review> reviews = new ArrayList<>();
+
+    public Venue() {
+        this.vibes = new ArrayList<>();
+        this.reviews = new ArrayList<>();
+    }
+
+    public Venue(int id, String name, double lat, double lng, String type, String vibe, double rating, String review, String street, String cuisine, String imageUrl) {
+        this.id = id;
+        this.name = name;
+        this.lat = lat;
+        this.lng = lng;
+        this.type = type;
+        this.vibe = vibe;
+        this.rating = rating;
+        this.review = review;
+        this.street = street;
+        this.cuisine = cuisine;
+        this.imageUrl = imageUrl;
+        this.vibes = new ArrayList<>();
+        if (vibe != null && !vibe.isBlank()) {
+            this.vibes.add(vibe);
+        }
+        this.reviews = new ArrayList<>();
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public double getLat() {
+        return lat;
+    }
+
+    public void setLat(double lat) {
+        this.lat = lat;
+    }
+
+    public double getLng() {
+        return lng;
+    }
+
+    public void setLng(double lng) {
+        this.lng = lng;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getVibe() {
+        return vibe;
+    }
+
+    public void setVibe(String vibe) {
+        this.vibe = vibe;
+        if (this.vibes == null) {
+            this.vibes = new ArrayList<>();
+        }
+        if (vibe != null && !this.vibes.contains(vibe)) {
+            this.vibes.add(0, vibe);
+        }
+    }
+
+    public List<String> getVibes() {
+        return vibes != null ? vibes : new ArrayList<>();
+    }
+
+    public void setVibes(List<String> vibes) {
+        this.vibes = vibes;
+    }
+
+    public double getRating() {
+        return rating;
+    }
+
+    public void setRating(double rating) {
+        this.rating = rating;
+    }
+
+    public String getReview() {
+        return review;
+    }
+
+    public void setReview(String review) {
+        this.review = review;
+    }
+
+    public String getStreet() {
+        return street;
+    }
+
+    public void setStreet(String street) {
+        this.street = street;
+    }
+
+    public String getCuisine() {
+        return cuisine;
+    }
+
+    public void setCuisine(String cuisine) {
+        this.cuisine = cuisine;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public List<Review> getReviews() {
+        return reviews != null ? reviews : new ArrayList<>();
+    }
+
+    public void setReviews(List<Review> reviews) {
+        this.reviews = reviews;
+    }
+
+    public void addReview(Review newReview) {
+        if (this.reviews == null) {
+            this.reviews = new ArrayList<>();
+        }
+        this.reviews.add(0, newReview);
+        // Recalculate average rating
+        double sum = 0.0;
+        for (Review r : this.reviews) {
+            sum += r.getRating();
+        }
+        this.rating = Math.round((sum / this.reviews.size()) * 10.0) / 10.0;
+        this.review = newReview.getComment();
+    }
+}

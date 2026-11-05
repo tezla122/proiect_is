@@ -1,6 +1,16 @@
 import React from 'react';
 
-export default function TopNav({ labelsVisible, onToggleLabels, isSidebarCollapsed, onToggleSidebar }) {
+export default function TopNav({
+  labelsVisible,
+  onToggleLabels,
+  isSidebarCollapsed,
+  onToggleSidebar,
+  currentUser,
+  onOpenAuth,
+  onOpenProfile
+}) {
+  const favoriteCount = currentUser?.favorites?.length || 0;
+
   return (
     <>
       <button
@@ -12,6 +22,22 @@ export default function TopNav({ labelsVisible, onToggleLabels, isSidebarCollaps
       </button>
 
       <div className="top-nav-bar">
+        {/* User Account / Auth Button */}
+        {currentUser ? (
+          <button className="nav-pill-btn user-profile-pill" onClick={onOpenProfile}>
+            <img src={currentUser.avatar} alt="avatar" className="nav-user-avatar" />
+            <span className="nav-user-name">{currentUser.name}</span>
+            {favoriteCount > 0 && (
+              <span className="nav-fav-badge">❤️ {favoriteCount}</span>
+            )}
+          </button>
+        ) : (
+          <button className="nav-pill-btn auth-pill-btn" onClick={onOpenAuth}>
+            <span>👤</span> Conectare / Cont
+          </button>
+        )}
+
+        {/* Labels Toggle */}
         <button
           className={`nav-pill-btn ${labelsVisible ? 'active' : ''}`}
           onClick={onToggleLabels}
@@ -22,4 +48,3 @@ export default function TopNav({ labelsVisible, onToggleLabels, isSidebarCollaps
     </>
   );
 }
-

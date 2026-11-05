@@ -11,7 +11,10 @@ export default function ClujMap({
   visibleVenues = [],
   selectedVenue = null,
   labelsVisible = true,
-  onOpenPinBoard = () => {}
+  onOpenPinBoard = () => {},
+  onOpenReservation = () => {},
+  currentUser = null,
+  onToggleFavorite = () => {}
 }) {
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
@@ -245,12 +248,19 @@ export default function ClujMap({
       return `<span class="popup-vibe-tag" style="border-color:${cfg.color}; color:${cfg.color};">${cfg.emoji} ${cfg.label}</span>`;
     }).join('');
 
+    const isFav = currentUser?.favorites?.includes(venue.id) || false;
+
     const popupNode = document.createElement('div');
     popupNode.className = 'rich-popup-card';
     popupNode.innerHTML = `
       <div class="popup-image" style="background-image: url('${venue.imageUrl}');">
         <span class="popup-badge">${venue.type === 'restaurant' ? '🍽️ Restaurant' : '☕ Cafenea'}</span>
-        <span class="popup-rating-badge">★ ${venue.rating}</span>
+        <div style="position: absolute; bottom: 10px; right: 10px; display: flex; gap: 6px; align-items: center;">
+          <button id="btn-fav-${venue.id}" class="popup-fav-btn ${isFav ? 'active' : ''}" title="Favorite">
+            ${isFav ? '❤️' : '🤍'}
+          </button>
+          <span class="popup-rating-badge">★ ${venue.rating}</span>
+        </div>
       </div>
       <div class="popup-body">
         <h3>${venue.name}</h3>
@@ -268,10 +278,13 @@ export default function ClujMap({
 
         <div class="popup-actions">
           <button id="btn-pinboard-${venue.id}" class="popup-btn popup-btn-pinboard">
-            📌 Vezi Pin Board (${reviews.length})
+            📌 Pin Board (${reviews.length})
+          </button>
+          <button id="btn-reserve-${venue.id}" class="popup-btn popup-btn-reserve">
+            📅 Rezervă Masă
           </button>
           <button id="btn-addrev-${venue.id}" class="popup-btn popup-btn-add">
-            ✍️ Scrie Recenzie
+            ✍️ Recenzie
           </button>
         </div>
       </div>
@@ -282,6 +295,23 @@ export default function ClujMap({
     if (boardBtn) {
       boardBtn.addEventListener('click', () => {
         onOpenPinBoard(venue, 'board');
+      });
+    }
+
+    const reserveBtn = popupNode.querySelector(`#btn-reserve-${venue.id}`);
+    if (reserveBtn) {
+      reserveBtn.addEventListener('click', () => {
+        onOpenReservation(venue);
+      });
+    }
+
+    const favBtn = popupNode.querySelector(`#btn-fav-${venue.id}`);
+    if (favBtn) {
+      favBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onToggleFavorite(venue.id);
+        const nowFav = !isFav;
+        favBtn.innerHTML = nowFav ? '❤️' : '🤍';
       });
     }
 

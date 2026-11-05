@@ -1,7 +1,14 @@
 import React from 'react';
 import { VIBES_CONFIG } from '../vibesConfig.js';
 
-export default function VenueCard({ venue, onSelect, onOpenPinBoard }) {
+export default function VenueCard({
+  venue,
+  onSelect,
+  onOpenPinBoard,
+  onOpenReservation,
+  isFavorite = false,
+  onToggleFavorite = () => {}
+}) {
   const reviews = venue.reviews || [];
   const vibesList = venue.vibes && venue.vibes.length > 0 ? venue.vibes : [venue.vibe || 'chill'];
 
@@ -15,6 +22,16 @@ export default function VenueCard({ venue, onSelect, onOpenPinBoard }) {
   const handlePinBoardClick = (e) => {
     e.stopPropagation();
     onOpenPinBoard(venue, 'board');
+  };
+
+  const handleReservationClick = (e) => {
+    e.stopPropagation();
+    onOpenReservation(venue);
+  };
+
+  const handleFavoriteClick = (e) => {
+    e.stopPropagation();
+    onToggleFavorite(venue.id);
   };
 
   return (
@@ -31,7 +48,17 @@ export default function VenueCard({ venue, onSelect, onOpenPinBoard }) {
           <span className={`type-tag-small type-${venue.type}`}>
             {venue.type === 'restaurant' ? '🍽️ Rest.' : '☕ Cafe'}
           </span>
-          <span className="card-rating-badge">{stars} {venue.rating}</span>
+
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            <span className="card-rating-badge">{stars} {venue.rating}</span>
+            <button
+              className={`card-heart-btn ${isFavorite ? 'favorited' : ''}`}
+              onClick={handleFavoriteClick}
+              title={isFavorite ? 'Elimină din favorite' : 'Adaugă la favorite'}
+            >
+              {isFavorite ? '❤️' : '🤍'}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -62,6 +89,9 @@ export default function VenueCard({ venue, onSelect, onOpenPinBoard }) {
         <div className="card-bottom-actions">
           <button className="card-pinboard-btn" onClick={handlePinBoardClick}>
             📌 Pin Board ({reviews.length})
+          </button>
+          <button className="card-reserve-btn" onClick={handleReservationClick}>
+            📅 Rezervă Masă
           </button>
         </div>
       </div>

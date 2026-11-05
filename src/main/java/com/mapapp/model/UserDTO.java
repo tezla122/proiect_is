@@ -1,0 +1,74 @@
+package com.mapapp.model;
+
+import java.util.Set;
+
+public class UserDTO {
+    private String id;
+    private String email;
+    private String name;
+    private String avatar;
+    private Set<Integer> favorites;
+    private String createdAt;
+
+    public UserDTO() {
+    }
+
+    public UserDTO(User user) {
+        if (user != null) {
+            this.id = user.getId();
+            this.email = user.getEmail();
+            this.name = user.getName();
+            this.avatar = user.getAvatar();
+            this.favorites = user.getFavorites();
+            this.createdAt = user.getCreatedAt();
+        }
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
+    }
+
+    public Set<Integer> getFavorites() {
+        return favorites;
+    }
+
+    public void setFavorites(Set<Integer> favorites) {
+        this.favorites = favorites;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
+    }
+}

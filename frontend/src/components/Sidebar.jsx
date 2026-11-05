@@ -13,6 +13,9 @@ export default function Sidebar({
   onSearchChange,
   onSelectVenue,
   onOpenPinBoard,
+  onOpenReservation = () => {},
+  currentUser = null,
+  onToggleFavorite = () => {},
   isCollapsed
 }) {
   const [displayedCount, setDisplayedCount] = useState(40);
@@ -134,6 +137,9 @@ export default function Sidebar({
                 venue={v}
                 onSelect={onSelectVenue}
                 onOpenPinBoard={onOpenPinBoard}
+                onOpenReservation={onOpenReservation}
+                isFavorite={currentUser?.favorites?.includes(v.id) || false}
+                onToggleFavorite={onToggleFavorite}
               />
             ))}
 

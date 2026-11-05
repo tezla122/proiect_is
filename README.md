@@ -17,10 +17,10 @@ Aplicație web interactivă pentru explorarea restaurantelor și cafenelelor din
 | **Vizualizare Restaurant / Cafenea** | ✅ Implementat | • **Poze**: Fotografii de rezoluție înaltă specifice fiecărui local.<br>• **Titlu & Adresă**: Nume, stradă, număr, specific culinar.<br>• **Vibe-uri**: Tag-uri colorate cu iconițe emoji.<br>• **Recenzii**: Citat din recenzie recentă și rating cu steluțe. |
 | **Guest Review Pin Board** | ✅ Implementat | Panou tip tablă de plută (*corkboard*) cu bilete post-it 3D înclinate realist, pioneze metalice, filtrare recenzii și formular interactiv cu previzualizare live. |
 | **Sistem Adăugare Recenzii** | ✅ Implementat | Endpoint `POST /api/venues/{id}/reviews` care persistă noua notiță, recalculează media notelor și o afișează instant pe board. |
-| **RAG pentru Vibe** | ⏳ În Planificare | Modul de Retrieval-Augmented Generation (LLM) pentru recomandări inteligente în limbaj natural („Vreau un loc liniștit de citit aproape de centru cu ceai bun”). |
-| **Autentificare & Profil Utilizator** | ⏳ În Planificare | Înregistrare, login, istoric localuri favorite și recenzii personale (Spring Security + JWT). |
+| **Autentificare & Profil Utilizator** | ✅ Implementat | Înregistrare, login, token-uri securizate JWT (HMAC-SHA256), profil utilizator, salvare localuri favorite cu inimioară ❤️ și vizualizare istoric rezervări active. Cont demo pre-configurat (`alex@cluj.ro` / `password123`). |
+| **Rezervare loc la masă (plată / nu)** | ✅ Implementat | Selectare dată, oră, număr persoane, zonă (Terasă, Interior, Geam). Opțiune de rezervare gratuită sau Garanție Masă VIP (50 RON) cu **validare live și server a cardului prin Algoritmul Luhn (Mod 10 Checksum - ISO/IEC 7812)**, card 3D animat flip și generare bilet digital de confirmare (`RES-CLUJ-XXXX`). |
 | **Admin Site** | ⏳ În Planificare | Panou securizat pentru moderare recenzii și adăugare/editare localuri noi. |
-| **Rezervare loc la masă (plată / nu)** | ⏳ În Planificare | Modul de selectare dată, oră, număr persoane și confirmare rezervare. |
+| **RAG pentru Vibe** | ⏳ În Planificare | Modul de Retrieval-Augmented Generation (LLM) pentru recomandări inteligente în limbaj natural („Vreau un loc liniștit de citit aproape de centru cu ceai bun”). |
 
 ---
 

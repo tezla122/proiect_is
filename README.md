@@ -1,5 +1,5 @@
 # proiect_is
-Victor Stoica , Dan Rotar , project softare engineering 
+Victor Stoica , Dan Rotar ,  project softare engineering 
 
 Functionalitati:
 - Feature de mapa

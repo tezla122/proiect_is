@@ -41,6 +41,7 @@ export default function VenueCard(props = {}) {
   };
 
   const handleFavoriteClick = (e) => {
+    e.preventDefault();
     e.stopPropagation();
     onToggleFavorite(venue.id);
   };

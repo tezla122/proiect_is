@@ -7,12 +7,14 @@ export default function TopNav(props = {}) {
     isSidebarCollapsed = false,
     onToggleSidebar = () => {},
     currentUser = null,
+    favoriteIds = null,
     onOpenAuth = () => {},
     onOpenProfile = () => {},
     isLeaderboardOpen = false,
     onToggleLeaderboard = () => {}
   } = props || {};
-  const favoriteCount = currentUser?.favorites?.length || 0;
+  const favList = favoriteIds || currentUser?.favorites || [];
+  const favoriteCount = favList.length;
   const userPoints = currentUser?.points || 0;
 
   return (

@@ -15,6 +15,7 @@ export default function ClujMap(props = {}) {
     onOpenPinBoard = () => {},
     onOpenReservation = () => {},
     currentUser = null,
+    favoriteIds = null,
     onToggleFavorite = () => {},
     customVibes = {}
   } = props || {};
@@ -252,7 +253,8 @@ export default function ClujMap(props = {}) {
       percent: 100
     };
 
-    const isFav = currentUser?.favorites?.includes(venue.id) || false;
+    const favList = favoriteIds || currentUser?.favorites || [];
+    const isFav = favList.map(Number).includes(Number(venue.id));
 
     // Build Vibe Stacked Bar HTML
     const barSegmentsHTML = breakdown.topVibes.map((v) =>

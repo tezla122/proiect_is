@@ -16,6 +16,7 @@ export default function Sidebar(props = {}) {
     onOpenPinBoard = () => {},
     onOpenReservation = () => {},
     currentUser = null,
+    favoriteIds = null,
     onToggleFavorite = () => {},
     customVibes = {},
     isCollapsed = false
@@ -270,18 +271,23 @@ export default function Sidebar(props = {}) {
               Se afișează <strong>{displayedVenues.length}</strong> din <strong>{venues.length}</strong> localuri
             </div>
 
-            {displayedVenues.map((v) => (
-              <VenueCard
-                key={v.id}
-                venue={v}
-                onSelect={onSelectVenue}
-                onOpenPinBoard={onOpenPinBoard}
-                onOpenReservation={onOpenReservation}
-                isFavorite={currentUser?.favorites?.includes(v.id) || false}
-                onToggleFavorite={onToggleFavorite}
-                customVibes={customVibes}
-              />
-            ))}
+            {displayedVenues.map((v) => {
+              const favList = favoriteIds || currentUser?.favorites || [];
+              const isFav = favList.map(Number).includes(Number(v.id));
+
+              return (
+                <VenueCard
+                  key={v.id}
+                  venue={v}
+                  onSelect={onSelectVenue}
+                  onOpenPinBoard={onOpenPinBoard}
+                  onOpenReservation={onOpenReservation}
+                  isFavorite={isFav}
+                  onToggleFavorite={onToggleFavorite}
+                  customVibes={customVibes}
+                />
+              );
+            })}
 
             {venues.length > displayedCount && (
               <button

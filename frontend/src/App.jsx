@@ -38,6 +38,24 @@ export default function App() {
       return null;
     }
   });
+
+  // Guest Favorites state (works immediately even without logging in!)
+  const [guestFavorites, setGuestFavorites] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cluj_guest_favorites');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const activeFavoriteIds = useMemo(() => {
+    if (currentUser && Array.isArray(currentUser.favorites)) {
+      return currentUser.favorites.map(Number);
+    }
+    return (guestFavorites || []).map(Number);
+  }, [currentUser, guestFavorites]);
+
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
@@ -178,35 +196,62 @@ export default function App() {
     setReservationVenue(null);
   };
 
-  // Toggle Favorite
+  // Toggle Favorite (Works for both logged in users and guests!)
   const handleToggleFavorite = async (venueId) => {
-    if (!currentUser) {
-      setIsAuthModalOpen(true);
-      return;
-    }
+    const numId = Number(venueId);
 
-    const token = localStorage.getItem('cluj_auth_token');
-    const currentFavs = currentUser.favorites || [];
-    const isAlreadyFav = currentFavs.includes(venueId);
-    const updatedFavs = isAlreadyFav
-      ? currentFavs.filter((id) => id !== venueId)
-      : [...currentFavs, venueId];
+    if (currentUser) {
+      const token = localStorage.getItem('cluj_auth_token');
+      const currentFavs = (currentUser.favorites || []).map(Number);
+      const isAlreadyFav = currentFavs.includes(numId);
+      const updatedFavs = isAlreadyFav
+        ? currentFavs.filter((id) => id !== numId)
+        : [...currentFavs, numId];
 
-    const updatedUser = { ...currentUser, favorites: updatedFavs };
-    setCurrentUser(updatedUser);
-    localStorage.setItem('cluj_auth_user', JSON.stringify(updatedUser));
+      const updatedUser = { ...currentUser, favorites: updatedFavs };
+      setCurrentUser(updatedUser);
+      localStorage.setItem('cluj_auth_user', JSON.stringify(updatedUser));
 
-    if (token) {
-      fetch(`/api/auth/favorites/${venueId}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` }
-      }).catch(() => {});
+      if (token) {
+        fetch(`/api/auth/favorites/${numId}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => {});
+      }
+    } else {
+      // Guest local favorites
+      setGuestFavorites((prev) => {
+        const prevNums = prev.map(Number);
+        const isAlready = prevNums.includes(numId);
+        const updated = isAlready
+          ? prevNums.filter((id) => id !== numId)
+          : [...prevNums, numId];
+        localStorage.setItem('cluj_guest_favorites', JSON.stringify(updated));
+        return updated;
+      });
     }
   };
 
   // Auth handlers
   const handleAuthSuccess = (user) => {
+    if (guestFavorites.length > 0) {
+      const userFavs = (user.favorites || []).map(Number);
+      const merged = Array.from(new Set([...userFavs, ...guestFavorites.map(Number)]));
+      user.favorites = merged;
+      localStorage.removeItem('cluj_guest_favorites');
+      setGuestFavorites([]);
+      const token = localStorage.getItem('cluj_auth_token');
+      if (token) {
+        merged.forEach((fId) => {
+          fetch(`/api/auth/favorites/${fId}`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` }
+          }).catch(() => {});
+        });
+      }
+    }
     setCurrentUser(user);
+    localStorage.setItem('cluj_auth_user', JSON.stringify(user));
   };
 
   const handleLogout = () => {
@@ -312,6 +357,7 @@ export default function App() {
         onOpenPinBoard={handleOpenPinBoard}
         onOpenReservation={handleOpenReservation}
         currentUser={currentUser}
+        favoriteIds={activeFavoriteIds}
         onToggleFavorite={handleToggleFavorite}
         customVibes={customVibes}
       />
@@ -329,6 +375,7 @@ export default function App() {
         onOpenPinBoard={handleOpenPinBoard}
         onOpenReservation={handleOpenReservation}
         currentUser={currentUser}
+        favoriteIds={activeFavoriteIds}
         onToggleFavorite={handleToggleFavorite}
         customVibes={customVibes}
         isCollapsed={isSidebarCollapsed}
@@ -340,6 +387,7 @@ export default function App() {
         isSidebarCollapsed={isSidebarCollapsed}
         onToggleSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
         currentUser={currentUser}
+        favoriteIds={activeFavoriteIds}
         onOpenAuth={() => setIsAuthModalOpen(true)}
         onOpenProfile={() => setIsProfileModalOpen(true)}
         isLeaderboardOpen={isLeaderboardOpen}
@@ -378,6 +426,7 @@ export default function App() {
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
         currentUser={currentUser}
+        favoriteIds={activeFavoriteIds}
         allVenues={allVenues}
         onSelectVenue={handleSelectVenue}
         onOpenReservation={handleOpenReservation}

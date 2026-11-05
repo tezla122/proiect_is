@@ -6,6 +6,7 @@ export default function ProfileModal(props = {}) {
     isOpen = false,
     onClose = () => {},
     currentUser = null,
+    favoriteIds = null,
     allVenues = [],
     onSelectVenue = () => {},
     onOpenReservation = () => {},
@@ -36,8 +37,9 @@ export default function ProfileModal(props = {}) {
 
   if (!isOpen || !currentUser) return null;
 
+  const activeFavList = favoriteIds || currentUser?.favorites || [];
   const userFavorites = allVenues.filter((v) =>
-    currentUser.favorites && currentUser.favorites.includes(v.id)
+    activeFavList.map(Number).includes(Number(v.id))
   );
 
   return (

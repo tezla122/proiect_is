@@ -93,13 +93,24 @@ map-app/
 
 ## 🚀 Cum rulezi proiectul
 
-### Opțiunea 1: Rulare integrată prin Spring Boot (Recomandat)
-Spring Boot servește direct atât API-ul REST, cât și bundle-ul compilat React la portul `8080`:
+### Opțiunea 1: Rulare rapidă cu scriptul automat (Recomandat)
+Scriptul `run.bat` detectează automat dacă ai un PostgreSQL pornit. Dacă nu, pornește instantaneu cu baza de date H2 in-memory (fără să necesite vreo instalare suplimentară):
 
 ```powershell
 cd D:\map-app
+.\run.bat
+```
+
+Sau direct prin Maven cu profilul H2:
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
+
+Dacă ai PostgreSQL pornit pe portul 5432:
+```powershell
 .\mvnw.cmd spring-boot:run
 ```
+
 Deschide în browser:
 👉 **http://localhost:8080** *(folosește `Ctrl + F5` pentru a reîncărca fără cache)*
 

@@ -12,6 +12,8 @@ export default function ClujMap(props = {}) {
     visibleVenues = [],
     selectedVenue = null,
     labelsVisible = true,
+    mapMode = 'satellite',
+    recenterCounter = 0,
     onOpenPinBoard = () => {},
     onOpenReservation = () => {},
     currentUser = null,
@@ -33,6 +35,18 @@ export default function ClujMap(props = {}) {
       style: {
         version: 8,
         sources: {
+          'osm-streets': {
+            type: 'raster',
+            tiles: [
+              'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+              'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+              'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+              'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
+            ],
+            tileSize: 256,
+            maxzoom: 20,
+            attribution: '© OpenStreetMap / CartoDB'
+          },
           'google-satellite': {
             type: 'raster',
             tiles: [
@@ -59,11 +73,20 @@ export default function ClujMap(props = {}) {
         },
         layers: [
           {
+            id: 'streets-base',
+            type: 'raster',
+            source: 'osm-streets',
+            minzoom: 0,
+            maxzoom: 22,
+            layout: { visibility: mapMode === 'streets' ? 'visible' : 'none' }
+          },
+          {
             id: 'satellite-clean',
             type: 'raster',
             source: 'google-satellite',
             minzoom: 0,
-            maxzoom: 22
+            maxzoom: 22,
+            layout: { visibility: mapMode === 'satellite' ? 'visible' : 'none' }
           },
           {
             id: 'street-labels-layer',
@@ -71,7 +94,7 @@ export default function ClujMap(props = {}) {
             source: 'street-labels',
             minzoom: 0,
             maxzoom: 22,
-            layout: { visibility: labelsVisible ? 'visible' : 'none' }
+            layout: { visibility: (labelsVisible && mapMode === 'satellite') ? 'visible' : 'none' }
           }
         ]
       },
@@ -93,6 +116,44 @@ export default function ClujMap(props = {}) {
       'top-right'
     );
 
+    // Custom Recenter Control
+    class RecenterControl {
+      onAdd(mapInstance) {
+        this._map = mapInstance;
+        this._container = document.createElement('div');
+        this._container.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'maplibregl-ctrl-icon';
+        btn.title = 'Re-centrează pe Cluj-Napoca';
+        btn.style.display = 'flex';
+        btn.style.alignItems = 'center';
+        btn.style.justifyContent = 'center';
+        btn.style.fontSize = '16px';
+        btn.style.cursor = 'pointer';
+        btn.innerHTML = '📍';
+        btn.addEventListener('click', () => {
+          mapInstance.flyTo({
+            center: CLUJ_CENTER,
+            zoom: INITIAL_ZOOM,
+            pitch: 0,
+            bearing: 0,
+            duration: 800,
+            essential: true
+          });
+        });
+        this._container.appendChild(btn);
+        return this._container;
+      }
+      onRemove() {
+        if (this._container && this._container.parentNode) {
+          this._container.parentNode.removeChild(this._container);
+        }
+        this._map = undefined;
+      }
+    }
+    map.addControl(new RecenterControl(), 'top-right');
+
     const geolocate = new maplibregl.GeolocateControl({
       positionOptions: { enableHighAccuracy: true },
       trackUserLocation: true,
@@ -100,45 +161,88 @@ export default function ClujMap(props = {}) {
     });
     map.addControl(geolocate, 'top-right');
 
+    const handleResize = () => {
+      if (mapRef.current) {
+        mapRef.current.resize();
+      }
+    };
+    window.addEventListener('resize', handleResize);
+
     map.on('load', () => {
-      try {
-        geolocate.trigger();
-      } catch (e) {}
+      map.resize();
     });
+
+    const t1 = setTimeout(() => {
+      if (mapRef.current) mapRef.current.resize();
+    }, 150);
+    const t2 = setTimeout(() => {
+      if (mapRef.current) mapRef.current.resize();
+    }, 500);
 
     mapRef.current = map;
 
     return () => {
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(t1);
+      clearTimeout(t2);
       map.remove();
       mapRef.current = null;
     };
   }, []);
 
-  // 2. Toggle Street Labels safely
+  // 2. Fly to Cluj when recenter counter triggers
+  useEffect(() => {
+    if (recenterCounter > 0 && mapRef.current) {
+      mapRef.current.flyTo({
+        center: CLUJ_CENTER,
+        zoom: INITIAL_ZOOM,
+        pitch: 0,
+        bearing: 0,
+        duration: 800,
+        essential: true
+      });
+    }
+  }, [recenterCounter]);
+
+  // 3. Toggle Layers & Map Mode safely
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    const updateVisibility = () => {
+    const updateLayers = () => {
       try {
+        if (map.getLayer && map.getLayer('streets-base')) {
+          map.setLayoutProperty(
+            'streets-base',
+            'visibility',
+            mapMode === 'streets' ? 'visible' : 'none'
+          );
+        }
+        if (map.getLayer && map.getLayer('satellite-clean')) {
+          map.setLayoutProperty(
+            'satellite-clean',
+            'visibility',
+            mapMode === 'satellite' ? 'visible' : 'none'
+          );
+        }
         if (map.getLayer && map.getLayer('street-labels-layer')) {
           map.setLayoutProperty(
             'street-labels-layer',
             'visibility',
-            labelsVisible ? 'visible' : 'none'
+            labelsVisible && mapMode === 'satellite' ? 'visible' : 'none'
           );
         }
       } catch (err) {
-        console.warn('Labels layer not ready yet:', err);
+        console.warn('Map layers update delayed:', err);
       }
     };
 
     if (map.isStyleLoaded()) {
-      updateVisibility();
+      updateLayers();
     } else {
-      map.once('styledata', updateVisibility);
+      map.once('styledata', updateLayers);
     }
-  }, [labelsVisible]);
+  }, [mapMode, labelsVisible]);
 
   // 3. Create all markers with Dominant Vibe Color & Emoji!
   useEffect(() => {

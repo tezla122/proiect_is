@@ -20,6 +20,14 @@ export default function App() {
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [labelsVisible, setLabelsVisible] = useState(true);
+  const [mapMode, setMapMode] = useState(() => {
+    try {
+      return localStorage.getItem('cluj_map_mode') || 'satellite';
+    } catch {
+      return 'satellite';
+    }
+  });
+  const [recenterCounter, setRecenterCounter] = useState(0);
 
   // Custom user-created / community vibes
   const [customVibes, setCustomVibes] = useState(() => {
@@ -354,6 +362,20 @@ export default function App() {
     }
   };
 
+  const handleToggleMapMode = () => {
+    setMapMode((prev) => {
+      const next = prev === 'satellite' ? 'streets' : 'satellite';
+      try {
+        localStorage.setItem('cluj_map_mode', next);
+      } catch {}
+      return next;
+    });
+  };
+
+  const handleRecenterCluj = () => {
+    setRecenterCounter((prev) => prev + 1);
+  };
+
   return (
     <div className="app-container">
       <ClujMap
@@ -361,6 +383,8 @@ export default function App() {
         visibleVenues={filteredVenues}
         selectedVenue={selectedVenue}
         labelsVisible={labelsVisible}
+        mapMode={mapMode}
+        recenterCounter={recenterCounter}
         onOpenPinBoard={handleOpenPinBoard}
         onOpenReservation={handleOpenReservation}
         currentUser={currentUser}
@@ -391,6 +415,9 @@ export default function App() {
       <TopNav
         labelsVisible={labelsVisible}
         onToggleLabels={() => setLabelsVisible((prev) => !prev)}
+        mapMode={mapMode}
+        onToggleMapMode={handleToggleMapMode}
+        onRecenterCluj={handleRecenterCluj}
         isSidebarCollapsed={isSidebarCollapsed}
         onToggleSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
         currentUser={currentUser}

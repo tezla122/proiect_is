@@ -4,6 +4,9 @@ export default function TopNav(props = {}) {
   const {
     labelsVisible = true,
     onToggleLabels = () => {},
+    mapMode = 'satellite',
+    onToggleMapMode = () => {},
+    onRecenterCluj = () => {},
     isSidebarCollapsed = false,
     onToggleSidebar = () => {},
     currentUser = null,
@@ -62,13 +65,34 @@ export default function TopNav(props = {}) {
           </button>
         )}
 
-        {/* Labels Toggle */}
+        {/* Recenter Button */}
         <button
-          className={`nav-pill-btn ${labelsVisible ? 'active' : ''}`}
-          onClick={onToggleLabels}
+          className="nav-pill-btn recenter-pill-btn"
+          onClick={onRecenterCluj}
+          title="Centrează harta pe Cluj-Napoca"
         >
-          <span>🏷️</span> Străzi: <strong>{labelsVisible ? 'ON' : 'OFF'}</strong>
+          <span>📍</span> Cluj
         </button>
+
+        {/* Map Mode Switcher (Satelit vs Stradal) */}
+        <button
+          className={`nav-pill-btn map-mode-pill-btn ${mapMode === 'streets' ? 'active' : ''}`}
+          onClick={onToggleMapMode}
+          title="Comută stil hartă (Satelit / Stradal)"
+        >
+          <span>{mapMode === 'satellite' ? '🛰️ Satelit' : '🗺️ Stradal'}</span>
+        </button>
+
+        {/* Labels Toggle (visible in satellite mode) */}
+        {mapMode === 'satellite' && (
+          <button
+            className={`nav-pill-btn ${labelsVisible ? 'active' : ''}`}
+            onClick={onToggleLabels}
+            title="Comută etichete străzi"
+          >
+            <span>🏷️</span> Străzi: <strong>{labelsVisible ? 'ON' : 'OFF'}</strong>
+          </button>
+        )}
       </div>
     </>
   );

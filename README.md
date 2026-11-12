@@ -46,13 +46,15 @@ map-app/
 │   │   │   ├── VenueCard.jsx                   # Card de local cu thumbnail foto, vibe-uri, rating
 │   │   │   ├── ReviewPinBoard.jsx              # Tablou plută cu recenzii sticky notes, bon fiscal scanner & puncte
 │   │   │   ├── LeaderboardModal.jsx            # Clasament săptămânal exploratori cu podium și timer reset
-│   │   │   ├── TopNav.jsx                      # Butoane navigație (Leaderboard, comutator etichete, toggle)
+│   │   │   ├── TopNav.jsx                      # Butoane navigație (Leaderboard, Admin, etichete, toggle)
+│   │   │   ├── AdminPanel.jsx                  # Panou administrare (listare utilizatori, ban / restore)
+│   │   │   ├── PaymentReturnBanner.jsx         # Notificare rezultat plată Stripe Checkout
 │   │   │   ├── Legend.jsx                      # Legendă dinamică markeri
 │   │   │   ├── VibeBar.jsx                     # Bară segmentată procentuală (Top 3 + Altele = 100%)
 │   │   │   ├── VibeSelector.jsx                # Combobox 40+ vibe-uri și propunere vibe nou
 │   │   │   ├── AuthModal.jsx                   # Autentificare și înregistrare JWT
 │   │   │   ├── ProfileModal.jsx                # Profil utilizator, portofel puncte și favorite
-│   │   │   └── ReservationModal.jsx            # Rezervare masă (gratuită, plată Luhn card sau 100 pct Explorer)
+│   │   │   └── ReservationModal.jsx            # Rezervare masă (gratuită, Stripe Checkout sau 100 pct Explorer)
 │   │   ├── vibesConfig.js                      # Configurația celor 17 vibe-uri și a paletei de bilete
 │   │   ├── App.jsx                             # State management global React
 │   │   ├── main.jsx                            # Punct de intrare React
@@ -106,7 +108,7 @@ Deschide în browser:
 ### Opțiunea 2: Docker Compose (recomandat pentru Postgres + Stripe)
 
 ```powershell
-cd D:\conflict\proiect_is-master
+cd D:\map-app
 copy .env.example .env
 # setează STRIPE_SECRET_KEY=sk_test_... și STRIPE_WEBHOOK_SECRET=whsec_...
 docker compose up --build
@@ -117,7 +119,7 @@ Deschide: **http://localhost:8080**
 ### Opțiunea 3: Vite hot-reload
 
 ```powershell
-cd D:\conflict\proiect_is-master\frontend
+cd D:\map-app\frontend
 npm run dev
 ```
 

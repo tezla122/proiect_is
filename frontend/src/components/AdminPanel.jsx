@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
-export default function AdminPanel({ isOpen, onClose, currentUser }) {
+export default function AdminPanel(props = {}) {
+  const { isOpen = false, onClose = () => {}, currentUser = null } = props || {};
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

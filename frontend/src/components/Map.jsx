@@ -38,34 +38,32 @@ export default function ClujMap(props = {}) {
           'osm-streets': {
             type: 'raster',
             tiles: [
-              'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-              'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-              'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-              'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
+              'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+              'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+              'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+              'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png'
             ],
             tileSize: 256,
             maxzoom: 20,
-            attribution: '© OpenStreetMap / CartoDB'
+            attribution: '© OpenStreetMap, © CartoDB'
           },
-          'google-satellite': {
+          'esri-satellite': {
             type: 'raster',
             tiles: [
-              'https://mt0.google.com/vt/lyrs=s&hl=ro&x={x}&y={y}&z={z}',
-              'https://mt1.google.com/vt/lyrs=s&hl=ro&x={x}&y={y}&z={z}',
-              'https://mt2.google.com/vt/lyrs=s&hl=ro&x={x}&y={y}&z={z}',
-              'https://mt3.google.com/vt/lyrs=s&hl=ro&x={x}&y={y}&z={z}'
+              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+              'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
             ],
             tileSize: 256,
-            maxzoom: 20,
-            attribution: '© Google Satellite'
+            maxzoom: 19,
+            attribution: '© Esri World Imagery'
           },
           'street-labels': {
             type: 'raster',
             tiles: [
-              'https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png',
-              'https://b.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png',
-              'https://c.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png',
-              'https://d.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png'
+              'https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png',
+              'https://b.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png',
+              'https://c.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png',
+              'https://d.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png'
             ],
             tileSize: 256,
             maxzoom: 20
@@ -73,17 +71,24 @@ export default function ClujMap(props = {}) {
         },
         layers: [
           {
+            id: 'background-layer',
+            type: 'background',
+            paint: {
+              'background-color': '#0f172a'
+            }
+          },
+          {
             id: 'streets-base',
             type: 'raster',
             source: 'osm-streets',
             minzoom: 0,
             maxzoom: 22,
-            layout: { visibility: mapMode === 'streets' ? 'visible' : 'none' }
+            layout: { visibility: 'visible' }
           },
           {
             id: 'satellite-clean',
             type: 'raster',
-            source: 'google-satellite',
+            source: 'esri-satellite',
             minzoom: 0,
             maxzoom: 22,
             layout: { visibility: mapMode === 'satellite' ? 'visible' : 'none' }
@@ -211,13 +216,6 @@ export default function ClujMap(props = {}) {
 
     const updateLayers = () => {
       try {
-        if (map.getLayer && map.getLayer('streets-base')) {
-          map.setLayoutProperty(
-            'streets-base',
-            'visibility',
-            mapMode === 'streets' ? 'visible' : 'none'
-          );
-        }
         if (map.getLayer && map.getLayer('satellite-clean')) {
           map.setLayoutProperty(
             'satellite-clean',

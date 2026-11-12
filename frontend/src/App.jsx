@@ -22,9 +22,9 @@ export default function App() {
   const [labelsVisible, setLabelsVisible] = useState(true);
   const [mapMode, setMapMode] = useState(() => {
     try {
-      return localStorage.getItem('cluj_map_mode') || 'satellite';
+      return localStorage.getItem('cluj_map_mode') || 'streets';
     } catch {
-      return 'satellite';
+      return 'streets';
     }
   });
   const [recenterCounter, setRecenterCounter] = useState(0);

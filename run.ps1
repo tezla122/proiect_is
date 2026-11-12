@@ -17,3 +17,4 @@ if ($postgresActive) {
     Write-Host "[INFO] Pornire automata cu profilul H2 (in-memory, fara instalare)..." -ForegroundColor Yellow
     & .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
 }
+

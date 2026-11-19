@@ -35,7 +35,16 @@ export default function ClujMap(props = {}) {
       style: {
         version: 8,
         sources: {
-          'osm-streets': {
+          'osm-base': {
+            type: 'raster',
+            tiles: [
+              'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+            ],
+            tileSize: 256,
+            maxzoom: 19,
+            attribution: '© OpenStreetMap contributors'
+          },
+          'carto-streets': {
             type: 'raster',
             tiles: [
               'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
@@ -78,12 +87,20 @@ export default function ClujMap(props = {}) {
             }
           },
           {
-            id: 'streets-base',
+            id: 'osm-layer',
             type: 'raster',
-            source: 'osm-streets',
+            source: 'osm-base',
             minzoom: 0,
             maxzoom: 22,
             layout: { visibility: 'visible' }
+          },
+          {
+            id: 'carto-layer',
+            type: 'raster',
+            source: 'carto-streets',
+            minzoom: 0,
+            maxzoom: 22,
+            layout: { visibility: mapMode === 'streets' ? 'visible' : 'none' }
           },
           {
             id: 'satellite-clean',
@@ -216,6 +233,13 @@ export default function ClujMap(props = {}) {
 
     const updateLayers = () => {
       try {
+        if (map.getLayer && map.getLayer('carto-layer')) {
+          map.setLayoutProperty(
+            'carto-layer',
+            'visibility',
+            mapMode === 'streets' ? 'visible' : 'none'
+          );
+        }
         if (map.getLayer && map.getLayer('satellite-clean')) {
           map.setLayoutProperty(
             'satellite-clean',

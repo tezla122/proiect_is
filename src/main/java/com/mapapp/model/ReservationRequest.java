@@ -12,9 +12,16 @@ public class ReservationRequest {
     private String seatingArea;
     private String specialRequests;
     private String paymentType; // FREE_RESERVATION, DEPOSIT_PAID, VIP_POINTS
+    private String cardBrand;
+    private String cardLast4;
 
     public ReservationRequest() {
     }
+
+    public String getCardBrand() { return cardBrand; }
+    public void setCardBrand(String cardBrand) { this.cardBrand = cardBrand; }
+    public String getCardLast4() { return cardLast4; }
+    public void setCardLast4(String cardLast4) { this.cardLast4 = cardLast4; }
 
     public int getVenueId() { return venueId; }
     public void setVenueId(int venueId) { this.venueId = venueId; }

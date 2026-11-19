@@ -32,6 +32,9 @@ public class Reservation {
     private String status;         // PENDING_PAYMENT, CONFIRMED, CANCELLED
     private String paymentStatus;  // NOT_REQUIRED, PENDING, PAID, FAILED, POINTS
 
+    private String cardBrand;      // Visa, Mastercard, Revolut, etc.
+    private String cardLast4;      // e.g. 4242
+
     private String stripeCheckoutSessionId;
     private String stripePaymentIntentId;
 
@@ -72,6 +75,10 @@ public class Reservation {
     public void setStatus(String status) { this.status = status; }
     public String getPaymentStatus() { return paymentStatus; }
     public void setPaymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; }
+    public String getCardBrand() { return cardBrand; }
+    public void setCardBrand(String cardBrand) { this.cardBrand = cardBrand; }
+    public String getCardLast4() { return cardLast4; }
+    public void setCardLast4(String cardLast4) { this.cardLast4 = cardLast4; }
     public String getStripeCheckoutSessionId() { return stripeCheckoutSessionId; }
     public void setStripeCheckoutSessionId(String stripeCheckoutSessionId) { this.stripeCheckoutSessionId = stripeCheckoutSessionId; }
     public String getStripePaymentIntentId() { return stripePaymentIntentId; }

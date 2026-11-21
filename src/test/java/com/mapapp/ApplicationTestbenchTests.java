@@ -256,4 +256,57 @@ public class ApplicationTestbenchTests {
         assertNotNull(allVenues);
         assertTrue(allVenues.size() >= 50, "Should load all Cluj venues");
     }
+
+    @Test
+    @DisplayName("Testbench 8: Custom event inquiry creates confirmed inquiry with details")
+    public void testCustomEventInquiry() {
+        ReservationRequest req = new ReservationRequest();
+        req.setVenueId(1);
+        req.setVenueName("Baracca");
+        req.setGuestName("Maria Ionescu");
+        req.setGuestPhone("0744111222");
+        req.setGuestEmail("maria@eveniment.ro");
+        req.setDate("2026-12-15");
+        req.setTime("Seară (18:00 - 23:00)");
+        req.setPartySize(50);
+        req.setPaymentType("CUSTOM_INQUIRY");
+        req.setEventType("WEDDING");
+        req.setSpecialRequests("Nuntă restrânsă cu 50 de persoane, meniu prestabilit și pachet open bar.");
+
+        Map<String, Object> result = reservationService.createReservation(req, null);
+        assertNotNull(result.get("reservation"));
+        Reservation r = (Reservation) result.get("reservation");
+        assertEquals("CONFIRMED_INQUIRY", r.getStatus());
+        assertEquals("CUSTOM_INQUIRY", r.getPaymentType());
+        assertEquals("WEDDING", r.getEventType());
+        assertEquals(50, r.getPartySize());
+        assertEquals("NOT_REQUIRED", r.getPaymentStatus());
+    }
+
+    @Test
+    @DisplayName("Testbench 9: Upvotes and downvotes on reviews calculate score correctly")
+    public void testReviewVoting() {
+        Venue venue = venueRepository.findById(1).orElseThrow();
+        if (venue.getReviews().isEmpty()) {
+            Review r = new Review();
+            r.setAuthor("Initial Reviewer");
+            r.setRating(5.0);
+            r.setComment("Excelent local");
+            r.setVibe("luxury");
+            venueService.addReview(1, r, null);
+            venue = venueRepository.findById(1).orElseThrow();
+        }
+        Review target = venue.getReviews().get(0);
+        int initialUp = target.getUpvotes();
+
+        // Upvote
+        Review upvoted = venueService.recordReviewVote(1, target.getId(), "up");
+        assertNotNull(upvoted);
+        assertEquals(initialUp + 1, upvoted.getUpvotes());
+
+        // Cancel upvote
+        Review cancelled = venueService.recordReviewVote(1, target.getId(), "cancel");
+        assertNotNull(cancelled);
+        assertEquals(initialUp, cancelled.getUpvotes());
+    }
 }

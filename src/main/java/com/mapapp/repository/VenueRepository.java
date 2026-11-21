@@ -226,7 +226,7 @@ public class VenueRepository {
                     r.setUpvotes(r.getUpvotes() + 1);
                 } else if ("down".equalsIgnoreCase(type)) {
                     r.setDownvotes(r.getDownvotes() + 1);
-                } else if ("cancel_up".equalsIgnoreCase(type)) {
+                } else if ("cancel_up".equalsIgnoreCase(type) || "cancel".equalsIgnoreCase(type)) {
                     r.setUpvotes(Math.max(0, r.getUpvotes() - 1));
                 } else if ("cancel_down".equalsIgnoreCase(type)) {
                     r.setDownvotes(Math.max(0, r.getDownvotes() - 1));

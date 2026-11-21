@@ -215,16 +215,21 @@ public class Venue {
         }
         this.reviews.add(0, newReview);
 
-        // Recalculate average rating
+        // Recalculate average rating rounded to half-step (1, 1.5, 2, ..., 5)
         double sum = 0.0;
         for (Review r : this.reviews) {
             sum += r.getRating();
         }
-        this.rating = Math.round((sum / this.reviews.size()) * 10.0) / 10.0;
+        double avg = sum / this.reviews.size();
+        this.rating = Math.round(avg * 2.0) / 2.0;
         this.review = newReview.getComment();
 
-        // Increment vibe vote
-        if (newReview.getVibe() != null && !newReview.getVibe().isBlank()) {
+        // Increment vibe votes for all selected vibes (up to 3)
+        if (newReview.getVibes() != null && !newReview.getVibes().isEmpty()) {
+            for (String vb : newReview.getVibes()) {
+                recordVibeVote(vb);
+            }
+        } else if (newReview.getVibe() != null && !newReview.getVibe().isBlank()) {
             recordVibeVote(newReview.getVibe());
         }
     }

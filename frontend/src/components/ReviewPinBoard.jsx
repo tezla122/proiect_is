@@ -1,38 +1,231 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import VibeBar from './VibeBar.jsx';
 import VibeSelector from './VibeSelector.jsx';
-import { VIBES_CONFIG, NOTE_COLORS, getVibeConfig, calculateVibeBreakdown } from '../vibesConfig.js';
+import { VIBES_CONFIG, NOTE_COLORS, getVibeConfig, formatHalfRating, formatHalfStars } from '../vibesConfig.js';
+
+// Interactive Half-Star Rating Picker Component
+function InteractiveHalfStarRating({ value, onChange }) {
+  const [hoverVal, setHoverVal] = useState(null);
+
+  const displayVal = hoverVal !== null ? hoverVal : value;
+
+  const getRatingLabel = (val) => {
+    if (val >= 5.0) return '5.0 — Excelent! O experiență desăvârșită';
+    if (val >= 4.5) return '4.5 — Foarte bun! Peste așteptări';
+    if (val >= 4.0) return '4.0 — Bun! O alegere recomandată';
+    if (val >= 3.5) return '3.5 — Mulțumitor! Câteva mici îmbunătățiri posibile';
+    if (val >= 3.0) return '3.0 — Mediu • Acceptabil';
+    if (val >= 2.5) return '2.5 — Sub așteptări';
+    if (val >= 2.0) return '2.0 — Slab';
+    if (val >= 1.5) return '1.5 — Foarte slab';
+    return '1.0 — De evitat';
+  };
+
+  const handleMouseMove = (starIdx, e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const isLeftHalf = (e.clientX - rect.left) < (rect.width / 2);
+    const starVal = isLeftHalf ? starIdx - 0.5 : starIdx;
+    setHoverVal(Math.max(1, starVal));
+  };
+
+  const handleClick = (starIdx, e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const isLeftHalf = (e.clientX - rect.left) < (rect.width / 2);
+    const starVal = isLeftHalf ? starIdx - 0.5 : starIdx;
+    onChange(Math.max(1, starVal));
+  };
+
+  return (
+    <div className="interactive-star-picker-wrap">
+      <div
+        className="interactive-stars-row"
+        onMouseLeave={() => setHoverVal(null)}
+      >
+        {[1, 2, 3, 4, 5].map((starIdx) => {
+          const isFull = displayVal >= starIdx;
+          const isHalf = displayVal >= starIdx - 0.5 && displayVal < starIdx;
+
+          return (
+            <div
+              key={starIdx}
+              className={`interactive-star-cell ${isFull ? 'full' : isHalf ? 'half' : 'empty'}`}
+              onMouseMove={(e) => handleMouseMove(starIdx, e)}
+              onClick={(e) => handleClick(starIdx, e)}
+              title={`${starIdx - 0.5} sau ${starIdx} stele`}
+            >
+              <span className="star-bg">★</span>
+              {isFull && <span className="star-fg full">★</span>}
+              {isHalf && <span className="star-fg half">★</span>}
+            </div>
+          );
+        })}
+        <span className="star-numeric-pill">{formatHalfRating(displayVal)}</span>
+      </div>
+
+      <div className="interactive-rating-label">
+        {getRatingLabel(displayVal)}
+      </div>
+
+      {/* Quick click pills for fast selection */}
+      <div className="quick-rating-pills">
+        {[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((val) => (
+          <button
+            type="button"
+            key={val}
+            className={`quick-pill ${value === val ? 'selected' : ''}`}
+            onClick={() => onChange(val)}
+          >
+            {formatHalfRating(val)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function ReviewPinBoard(props = {}) {
   const {
     venue,
     onClose = () => {},
     onAddReview = () => {},
-    initialTab = 'board',
+    initialTab = 'reviews',
     customVibes = {},
     onAddCustomVibe = () => {},
     currentUser = null,
     onOpenAuth = () => {}
   } = props || {};
 
-  const [activeTab, setActiveTab] = useState(initialTab);
-  const [selectedVibeFilter, setSelectedVibeFilter] = useState('all');
+  // Clean top-level tab: 'reviews' | 'add'
+  const [activeTab, setActiveTab] = useState(
+    initialTab === 'add' ? 'add' : 'reviews'
+  );
+
+  // View style: 'board' (cork board sticky notes) or 'list' (clean card feed)
+  const [viewStyle, setViewStyle] = useState('board');
+
+  // Filter & Sort State (unified, sleek toolbar)
+  const [filterRating, setFilterRating] = useState('all'); // 'all' | '5' | '4.5' | '4' | '3.5' | 'trusted'
+  const [filterVibe, setFilterVibe] = useState('all');
+  const [sortBy, setSortBy] = useState('popular'); // 'popular' | 'newest' | 'rating_desc' | 'rating_asc'
 
   // Form State
-  const [rating, setRating] = useState(5);
-  const [vibe, setVibe] = useState(venue?.dominantVibe || venue?.vibe || 'chill');
+  const [rating, setRating] = useState(5.0);
+  const [selectedVibes, setSelectedVibes] = useState(() => {
+    return [venue?.dominantVibe || venue?.vibe || 'chill'];
+  });
   const [comment, setComment] = useState('');
   const [noteColor, setNoteColor] = useState('yellow');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Review Type & Verification (Normal vs Trusted with Receipt)
-  const reviews = venue?.reviews || [];
+  // Reviews List with Upvotes / Downvotes
+  const [reviewsList, setReviewsList] = useState(() => {
+    const raw = venue?.reviews || [];
+    return raw.map((r, idx) => {
+      let up = r.upvotes;
+      let down = r.downvotes;
+      if (up === undefined) {
+        up = idx === 0 ? 14 : idx === 1 ? 11 : idx === 2 ? 8 : Math.max(1, 6 - (idx % 4));
+        down = idx % 3 === 0 ? 0 : 1;
+      }
+      return {
+        ...r,
+        rating: typeof r.rating === 'number' ? roundHalf(r.rating) : 5.0,
+        upvotes: up,
+        downvotes: down,
+        score: up - down,
+        vibes: r.vibes || (r.vibe ? [r.vibe] : ['chill'])
+      };
+    });
+  });
+
+  function roundHalf(num) {
+    return Math.round(num * 2) / 2;
+  }
+
+  // Keep reviewsList synchronized when venue updates
+  useEffect(() => {
+    if (venue?.reviews) {
+      setReviewsList((prev) => {
+        const raw = venue.reviews;
+        return raw.map((r, idx) => {
+          const existing = prev.find((p) => p.id === r.id);
+          if (existing) return existing;
+          const up = idx === 0 ? 14 : idx === 1 ? 11 : idx === 2 ? 8 : Math.max(1, 6 - (idx % 4));
+          const down = idx % 3 === 0 ? 0 : 1;
+          return {
+            ...r,
+            rating: typeof r.rating === 'number' ? roundHalf(r.rating) : 5.0,
+            upvotes: r.upvotes !== undefined ? r.upvotes : up,
+            downvotes: r.downvotes !== undefined ? r.downvotes : down,
+            score: (r.upvotes !== undefined ? r.upvotes : up) - (r.downvotes !== undefined ? r.downvotes : down),
+            vibes: r.vibes || (r.vibe ? [r.vibe] : ['chill'])
+          };
+        });
+      });
+    }
+  }, [venue]);
+
+  // User Votes storage (localStorage)
+  const [userVotes, setUserVotes] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('cluj_review_votes') || '{}');
+    } catch {
+      return {};
+    }
+  });
+
+  // Upvote / Downvote Handler
+  const handleVote = (reviewId, voteType) => {
+    const currentVote = userVotes[reviewId];
+    const newVote = currentVote === voteType ? null : voteType;
+
+    const updatedUserVotes = { ...userVotes };
+    if (newVote) {
+      updatedUserVotes[reviewId] = newVote;
+    } else {
+      delete updatedUserVotes[reviewId];
+    }
+    setUserVotes(updatedUserVotes);
+    try {
+      localStorage.setItem('cluj_review_votes', JSON.stringify(updatedUserVotes));
+    } catch {}
+
+    setReviewsList((prev) =>
+      prev.map((r) => {
+        if (r.id !== reviewId) return r;
+        let up = r.upvotes || 0;
+        let down = r.downvotes || 0;
+
+        if (currentVote === 'up') up = Math.max(0, up - 1);
+        if (currentVote === 'down') down = Math.max(0, down - 1);
+
+        if (newVote === 'up') up += 1;
+        if (newVote === 'down') down += 1;
+
+        return {
+          ...r,
+          upvotes: up,
+          downvotes: down,
+          score: up - down
+        };
+      })
+    );
+
+    // Call backend API
+    try {
+      fetch(`/api/venues/${venue.id}/reviews/${reviewId}/vote?type=${newVote || 'cancel'}`, {
+        method: 'POST'
+      }).catch(() => {});
+    } catch {}
+  };
+
+  // Check if current user already has normal review
   const userHasNormalReview = useMemo(() => {
     if (!currentUser) return false;
-    return reviews.some(
+    return reviewsList.some(
       (r) => (r.userId === currentUser.id || r.author === currentUser.name) && !r.isTrusted
     );
-  }, [reviews, currentUser]);
+  }, [reviewsList, currentUser]);
 
   const [reviewType, setReviewType] = useState(() => (userHasNormalReview ? 'trusted' : 'normal'));
   const [receiptImage, setReceiptImage] = useState(null);
@@ -43,16 +236,17 @@ export default function ReviewPinBoard(props = {}) {
 
   if (!venue) return null;
 
-  // Auto-switch to trusted if user already has a normal review
   if (userHasNormalReview && reviewType === 'normal') {
     setReviewType('trusted');
   }
 
   // Calculate points breakdown live
-  const isPioneer = reviews.length <= 2;
-  const isOracle = venue.dominantVibe && vibe && venue.dominantVibe.toLowerCase() === vibe.toLowerCase();
+  const isPioneer = reviewsList.length <= 2;
+  const isOracle = venue.dominantVibe && selectedVibes.some(
+    (vb) => vb.toLowerCase() === venue.dominantVibe.toLowerCase()
+  );
 
-  const userHasPriorTrusted = currentUser && reviews.some(
+  const userHasPriorTrusted = currentUser && reviewsList.some(
     (r) => (r.userId === currentUser.id || r.author === currentUser.name) && r.isTrusted
   );
 
@@ -64,9 +258,64 @@ export default function ReviewPinBoard(props = {}) {
   const oracleBonus = isOracle ? 20 : 0;
   const totalPointsPreview = basePoints + pioneerBonus + oracleBonus;
 
-  const filteredReviews = selectedVibeFilter === 'all'
-    ? reviews
-    : reviews.filter((r) => r.vibe === selectedVibeFilter);
+  // Filtered and Sorted Reviews for the Unified View
+  const filteredAndSortedReviews = useMemo(() => {
+    let result = [...reviewsList];
+
+    // Filter by rating / trusted
+    if (filterRating !== 'all') {
+      if (filterRating === 'trusted') {
+        result = result.filter((r) => r.isTrusted);
+      } else if (filterRating === '4plus') {
+        result = result.filter((r) => (r.rating || 5) >= 4.0);
+      } else if (filterRating === '3plus') {
+        result = result.filter((r) => (r.rating || 5) >= 3.0);
+      } else {
+        result = result.filter((r) => formatHalfRating(r.rating) === filterRating);
+      }
+    }
+
+    // Filter by Vibe
+    if (filterVibe !== 'all') {
+      result = result.filter((r) => {
+        const inVibes = r.vibes && r.vibes.includes(filterVibe);
+        return inVibes || r.vibe === filterVibe;
+      });
+    }
+
+    // Sort
+    result.sort((a, b) => {
+      if (sortBy === 'popular') {
+        const scoreA = (a.score !== undefined ? a.score : (a.upvotes || 0) - (a.downvotes || 0));
+        const scoreB = (b.score !== undefined ? b.score : (b.upvotes || 0) - (b.downvotes || 0));
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return (b.rating || 5) - (a.rating || 5);
+      }
+      if (sortBy === 'newest') {
+        return (b.id || '').localeCompare(a.id || '');
+      }
+      if (sortBy === 'rating_desc') {
+        return (b.rating || 5) - (a.rating || 5);
+      }
+      if (sortBy === 'rating_asc') {
+        return (a.rating || 5) - (b.rating || 5);
+      }
+      return 0;
+    });
+
+    return result;
+  }, [reviewsList, filterRating, filterVibe, sortBy]);
+
+  // Overall top community review id for subtle recommendation badge
+  const topCommunityReviewId = useMemo(() => {
+    if (reviewsList.length === 0) return null;
+    const sorted = [...reviewsList].sort((a, b) => {
+      const scoreA = (a.score !== undefined ? a.score : (a.upvotes || 0) - (a.downvotes || 0));
+      const scoreB = (b.score !== undefined ? b.score : (b.upvotes || 0) - (b.downvotes || 0));
+      return scoreB - scoreA;
+    });
+    return (sorted[0]?.score || 0) > 3 ? sorted[0]?.id : null;
+  }, [reviewsList]);
 
   // Receipt upload handling
   const handleFileUpload = (e) => {
@@ -79,7 +328,7 @@ export default function ReviewPinBoard(props = {}) {
           setReceiptImage(reader.result);
           setReceiptScanned(true);
           setScanningProgress(false);
-        }, 600);
+        }, 500);
       };
       reader.readAsDataURL(file);
     }
@@ -91,7 +340,7 @@ export default function ReviewPinBoard(props = {}) {
       setReceiptImage('https://images.unsplash.com/photo-1554415707-9e49017aed81?w=600&auto=format&fit=crop&q=80');
       setReceiptScanned(true);
       setScanningProgress(false);
-    }, 500);
+    }, 400);
   };
 
   const handleSubmit = async (e) => {
@@ -117,20 +366,25 @@ export default function ReviewPinBoard(props = {}) {
       userId: currentUser.id,
       author: currentUser.name || 'Explorator Cluj',
       rating: Number(rating),
-      vibe: vibe || 'chill',
+      vibe: selectedVibes[0] || 'chill',
+      vibes: selectedVibes,
       comment: comment.trim(),
       date: 'Chiar acum',
       noteColor: noteColor,
-      rotation: Math.floor(Math.random() * 7) - 3,
+      rotation: Math.floor(Math.random() * 6) - 3,
       isTrusted: isTrusted,
       receiptImageUrl: isTrusted ? receiptImage : null,
       pointsEarned: totalPointsPreview,
       pioneerBonus: isPioneer,
-      oracleBonus: isOracle
+      oracleBonus: isOracle,
+      upvotes: 0,
+      downvotes: 0,
+      score: 0
     };
 
     try {
       await onAddReview(venue.id, newRev);
+      setReviewsList((prev) => [newRev, ...prev]);
       setSubmissionFeedback({
         points: totalPointsPreview,
         pioneer: isPioneer,
@@ -141,9 +395,9 @@ export default function ReviewPinBoard(props = {}) {
       setReceiptImage(null);
       setReceiptScanned(false);
       setTimeout(() => {
-        setActiveTab('board');
+        setActiveTab('reviews');
         setSubmissionFeedback(null);
-      }, 2500);
+      }, 2200);
     } catch (err) {
       console.error('Error adding review:', err);
     } finally {
@@ -152,13 +406,12 @@ export default function ReviewPinBoard(props = {}) {
   };
 
   const currentColorConfig = NOTE_COLORS[noteColor] || NOTE_COLORS.yellow;
-  const currentSelectedVibeConfig = getVibeConfig(vibe, customVibes);
 
   return (
     <div className="pinboard-overlay" onClick={onClose}>
-      <div className="pinboard-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="pinboard-modal pro-unified-modal" onClick={(e) => e.stopPropagation()}>
         
-        {/* Banner Header */}
+        {/* Banner Header with Photo & Atmospheric Meta */}
         <div className="pinboard-header">
           <div
             className="pinboard-cover"
@@ -166,93 +419,186 @@ export default function ReviewPinBoard(props = {}) {
           >
             <div className="pinboard-cover-overlay">
               <button className="pinboard-close-btn" onClick={onClose} title="Închide">✕</button>
+              
               <div className="pinboard-venue-info">
                 <span className="type-badge-pill">
                   {venue.type === 'restaurant' ? '🍽️ Restaurant' : '☕ Cafenea'}
                 </span>
                 <h2>{venue.name}</h2>
-                <p className="pinboard-street">📍 {venue.street} • <em>{venue.cuisine}</em></p>
+                <p className="pinboard-street">📍 {venue.street || 'Cluj-Napoca'} • <em>{venue.cuisine || 'local'}</em></p>
+                
                 <div className="pinboard-rating-row">
-                  <span className="stars-glow">★ {venue.rating}</span>
-                  <span className="reviews-count">({reviews.length} notițe prinse pe board)</span>
+                  <span className="stars-glow">
+                    {formatHalfStars(venue.rating)} {formatHalfRating(venue.rating)}
+                  </span>
+                  <span className="reviews-count">({reviewsList.length} recenzii în comunitate)</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Dynamic Vibe Percentages Breakdown Bar in Pinboard Header */}
+          {/* Interactive Live Vibe Distribution Bar */}
           <div className="pinboard-vibe-bar-section">
             <div className="vibe-bar-heading">
-              <span>Distribuția Vibe-urilor date de clienți (Total: 100%):</span>
+              <span>Distribuția vibe-urilor acordate de clienți:</span>
             </div>
             <VibeBar vibeVotes={venue.vibeVotes} customVibes={customVibes} compact={false} />
           </div>
 
-          {/* Navigation Tabs */}
-          <div className="pinboard-tabs">
+          {/* Clean 2-Tab Navigation */}
+          <div className="pinboard-tabs pro-tabs">
             <button
-              className={`pinboard-tab-btn ${activeTab === 'board' ? 'active' : ''}`}
-              onClick={() => setActiveTab('board')}
+              className={`pinboard-tab-btn ${activeTab === 'reviews' ? 'active' : ''}`}
+              onClick={() => setActiveTab('reviews')}
             >
-              📌 Board Recenzii ({reviews.length})
+              💬 Recenzii ({reviewsList.length})
             </button>
             <button
               className={`pinboard-tab-btn ${activeTab === 'add' ? 'active' : ''}`}
               onClick={() => setActiveTab('add')}
             >
-              ✍️ Lasă o Recenzie & Câștigă Puncte 💎
+              ✍️ Scrie o recenzie <span className="pro-gem-badge">+Puncte 💎</span>
             </button>
           </div>
         </div>
 
-        {/* Tab Content: Board */}
-        {activeTab === 'board' && (
-          <div className="pinboard-body cork-background">
-            {/* Filter by Vibe */}
-            <div className="pinboard-filter-bar">
-              <span className="filter-label">Filtrează notițele:</span>
-              <button
-                className={`board-filter-chip ${selectedVibeFilter === 'all' ? 'active' : ''}`}
-                onClick={() => setSelectedVibeFilter('all')}
-              >
-                Toate ({reviews.length})
-              </button>
-              {Object.keys(venue.vibeVotes || {}).map((vk) => {
-                const count = reviews.filter((r) => r.vibe === vk).length;
-                if (count === 0) return null;
-                const cfg = getVibeConfig(vk, customVibes);
-                return (
+        {/* ─── TAB 1: UNIFIED REVIEWS EXPERIENCE ────────────────────────────── */}
+        {activeTab === 'reviews' && (
+          <div className={`pinboard-body ${viewStyle === 'board' ? 'cork-background' : 'list-background'}`}>
+            
+            {/* Sleek, Modern Airbnb-style Filter & Sort Toolbar */}
+            <div className="pro-reviews-toolbar">
+              <div className="toolbar-left-filters">
+                <div className="filter-chips-group">
                   <button
-                    key={vk}
-                    className={`board-filter-chip ${selectedVibeFilter === vk ? 'active' : ''}`}
-                    onClick={() => setSelectedVibeFilter(vk)}
+                    type="button"
+                    className={`pro-filter-chip ${filterRating === 'all' && filterVibe === 'all' ? 'active' : ''}`}
+                    onClick={() => {
+                      setFilterRating('all');
+                      setFilterVibe('all');
+                    }}
                   >
-                    {cfg.emoji} {cfg.label} ({count})
+                    Toate
                   </button>
-                );
-              })}
-            </div>
+                  <button
+                    type="button"
+                    className={`pro-filter-chip ${filterRating === '5' ? 'active' : ''}`}
+                    onClick={() => setFilterRating(filterRating === '5' ? 'all' : '5')}
+                  >
+                    ★ 5
+                  </button>
+                  <button
+                    type="button"
+                    className={`pro-filter-chip ${filterRating === '4plus' ? 'active' : ''}`}
+                    onClick={() => setFilterRating(filterRating === '4plus' ? 'all' : '4plus')}
+                  >
+                    ★ 4+
+                  </button>
+                  <button
+                    type="button"
+                    className={`pro-filter-chip ${filterRating === 'trusted' ? 'active' : ''}`}
+                    onClick={() => setFilterRating(filterRating === 'trusted' ? 'all' : 'trusted')}
+                  >
+                    🛡️ Cu bon
+                  </button>
 
-            {/* Sticky Notes Cork Board Grid */}
-            <div className="sticky-notes-grid">
-              {filteredReviews.length === 0 ? (
-                <div className="empty-board">
-                  <p className="empty-icon">📌</p>
-                  <p>Nu există încă recenzii pentru acest filtru.</p>
-                  <button className="pin-cta-btn" onClick={() => setActiveTab('add')}>
-                    Fii primul care prinde o notiță!
+                  {/* Vibe filter pills */}
+                  {Object.keys(venue.vibeVotes || {}).map((vk) => {
+                    const cfg = getVibeConfig(vk, customVibes);
+                    const isSelected = filterVibe === vk;
+                    return (
+                      <button
+                        key={vk}
+                        type="button"
+                        className={`pro-filter-chip vibe-chip ${isSelected ? 'active' : ''}`}
+                        style={isSelected ? { borderColor: cfg.color, color: '#fff', background: `${cfg.color}35` } : {}}
+                        onClick={() => setFilterVibe(isSelected ? 'all' : vk)}
+                      >
+                        {cfg.emoji} {cfg.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="toolbar-right-controls">
+                {/* Board vs List view segmented switcher */}
+                <div className="view-mode-pill" title="Schimbă modul de afișare">
+                  <button
+                    type="button"
+                    className={`view-btn ${viewStyle === 'board' ? 'active' : ''}`}
+                    onClick={() => setViewStyle('board')}
+                    title="Bord cu notițe"
+                  >
+                    📌 Bord
+                  </button>
+                  <button
+                    type="button"
+                    className={`view-btn ${viewStyle === 'list' ? 'active' : ''}`}
+                    onClick={() => setViewStyle('list')}
+                    title="Listă simplificată"
+                  >
+                    📑 Listă
                   </button>
                 </div>
-              ) : (
-                filteredReviews.map((rev) => {
+
+                {/* Sleek Sort Selector */}
+                <div className="pro-sort-wrap">
+                  <select
+                    className="pro-sort-select"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    aria-label="Sortează recenziile"
+                  >
+                    <option value="popular">Populare</option>
+                    <option value="newest">Recente</option>
+                    <option value="rating_desc">Rating mare</option>
+                    <option value="rating_asc">Rating mic</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Empty State */}
+            {filteredAndSortedReviews.length === 0 ? (
+              <div className="empty-reviews-state">
+                <span className="empty-state-icon">💬</span>
+                <h4>Nicio recenzie pentru criteriile selectate</h4>
+                <p>Încearcă să resetezi filtrele sau fii primul care lasă o impresie!</p>
+                <div className="empty-actions">
+                  <button
+                    type="button"
+                    className="pro-secondary-btn"
+                    onClick={() => {
+                      setFilterRating('all');
+                      setFilterVibe('all');
+                      setSortBy('popular');
+                    }}
+                  >
+                    Resetează filtrele
+                  </button>
+                  <button
+                    type="button"
+                    className="pro-primary-btn"
+                    onClick={() => setActiveTab('add')}
+                  >
+                    ✍️ Scrie o recenzie
+                  </button>
+                </div>
+              </div>
+            ) : viewStyle === 'board' ? (
+              /* Cork Board Sticky Notes Grid */
+              <div className="sticky-notes-grid pro-grid">
+                {filteredAndSortedReviews.map((rev) => {
                   const color = NOTE_COLORS[rev.noteColor] || NOTE_COLORS.yellow;
-                  const vConfig = getVibeConfig(rev.vibe, customVibes);
                   const rot = rev.rotation || 0;
+                  const userVote = userVotes[rev.id];
+                  const isTopCommunity = rev.id === topCommunityReviewId;
 
                   return (
                     <div
                       key={rev.id}
-                      className={`sticky-note ${rev.isTrusted ? 'trusted-sticky-note' : ''}`}
+                      className={`sticky-note pro-sticky-note ${rev.isTrusted ? 'trusted-sticky-note' : ''}`}
                       style={{
                         backgroundColor: color.bg,
                         borderColor: color.border,
@@ -260,105 +606,235 @@ export default function ReviewPinBoard(props = {}) {
                         transform: `rotate(${rot}deg)`
                       }}
                     >
-                      {/* Realistic 3D Pushpin */}
+                      {/* Realistic Pushpin */}
                       <div className="pushpin" style={{ backgroundColor: color.pin }} />
+
+                      {/* Top Community Recommendation Badge */}
+                      {isTopCommunity && (
+                        <div className="pro-top-badge" title="Cea mai apreciată recenzie de comunitate">
+                          ★ Recomandat de comunitate
+                        </div>
+                      )}
 
                       {/* Trusted Stamp Badge */}
                       {rev.isTrusted && (
                         <div className="trusted-stamp-badge" title="Recenzie confirmată cu bon fiscal!">
-                          🛡️ BON FISCAL VERIFICAT
+                          🛡️ BON VERIFICAT
                         </div>
                       )}
 
+                      {/* Header */}
                       <div className="note-header">
                         <span className="note-author">{rev.author}</span>
                         <span className="note-date">{rev.date}</span>
                       </div>
 
-                      {/* Gamification Badges Row */}
-                      <div className="note-badges-row">
-                        {rev.pioneerBonus && (
-                          <span className="note-badge pioneer" title="Primele recenzii la acest local">
-                            🚀 Pioneer
-                          </span>
-                        )}
-                        {rev.oracleBonus && (
-                          <span className="note-badge oracle" title="A nimerit vibe-ul dominant!">
-                            🔮 Vibe Oracle
-                          </span>
-                        )}
-                        {rev.pointsEarned > 0 && (
-                          <span className="note-badge points">
-                            +{rev.pointsEarned} pct
-                          </span>
-                        )}
-                      </div>
+                      {/* Badges */}
+                      {(rev.pioneerBonus || rev.oracleBonus) && (
+                        <div className="note-badges-row">
+                          {rev.pioneerBonus && (
+                            <span className="note-badge pioneer" title="Printre primele recenzii">
+                              🚀 Pioneer
+                            </span>
+                          )}
+                          {rev.oracleBonus && (
+                            <span className="note-badge oracle" title="A intuit vibe-ul dominant!">
+                              🔮 Oracle
+                            </span>
+                          )}
+                        </div>
+                      )}
 
+                      {/* Rating */}
                       <div className="note-rating">
-                        {'★'.repeat(Math.floor(rev.rating))}
-                        <span className="note-rating-num"> {rev.rating}/5</span>
+                        {formatHalfStars(rev.rating)}
+                        <span className="note-rating-num"> {formatHalfRating(rev.rating)}/5</span>
                       </div>
 
-                      <div className="note-vibe-tag">
-                        {vConfig.emoji} {vConfig.label}
-                        {vConfig.isPending && <span title="Vibe nou propus"> ⏳</span>}
+                      {/* Multi-vibe tags (up to 3) */}
+                      <div className="note-vibes-list">
+                        {(rev.vibes && rev.vibes.length > 0 ? rev.vibes : [rev.vibe || 'chill']).map((vb) => {
+                          const vConfig = getVibeConfig(vb, customVibes);
+                          return (
+                            <span key={vb} className="note-vibe-tag" style={{ borderColor: vConfig.color }}>
+                              {vConfig.emoji} {vConfig.label}
+                            </span>
+                          );
+                        })}
                       </div>
 
+                      {/* Comment */}
                       <div className="note-comment">
                         &ldquo;{rev.comment}&rdquo;
                       </div>
 
-                      {/* View Receipt Button if trusted */}
+                      {/* View Receipt Action */}
                       {rev.isTrusted && rev.receiptImageUrl && (
                         <button
                           type="button"
                           className="view-receipt-action-btn"
                           onClick={() => setActiveReceiptModal(rev.receiptImageUrl)}
                         >
-                          🧾 Vezi Bonul Scanat
+                          🧾 Vezi Bonul
                         </button>
                       )}
+
+                      {/* Sleek, Compact Upvote / Downvote Pill */}
+                      <div className="compact-vote-widget">
+                        <button
+                          type="button"
+                          className={`compact-vote-btn up ${userVote === 'up' ? 'active' : ''}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleVote(rev.id, 'up');
+                          }}
+                          title="Apreciază"
+                        >
+                          ▲
+                        </button>
+                        <span className={`compact-vote-score ${(rev.score || 0) > 0 ? 'pos' : (rev.score || 0) < 0 ? 'neg' : ''}`}>
+                          {rev.score || 0}
+                        </span>
+                        <button
+                          type="button"
+                          className={`compact-vote-btn down ${userVote === 'down' ? 'active' : ''}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleVote(rev.id, 'down');
+                          }}
+                          title="Nu sunt de acord"
+                        >
+                          ▼
+                        </button>
+                      </div>
                     </div>
                   );
-                })
-              )}
-            </div>
+                })}
+              </div>
+            ) : (
+              /* Clean Modern Card List Feed */
+              <div className="pro-reviews-list-feed">
+                {filteredAndSortedReviews.map((rev) => {
+                  const userVote = userVotes[rev.id];
+                  const isTopCommunity = rev.id === topCommunityReviewId;
+
+                  return (
+                    <div
+                      key={rev.id}
+                      className={`pro-review-row-card ${rev.isTrusted ? 'trusted' : ''}`}
+                    >
+                      <div className="review-row-main">
+                        <div className="row-header">
+                          <div className="author-meta">
+                            <span className="author-avatar">{rev.author.charAt(0).toUpperCase()}</span>
+                            <div>
+                              <div className="author-line">
+                                <strong className="author-name">{rev.author}</strong>
+                                {isTopCommunity && (
+                                  <span className="row-top-tag">★ Recomandat</span>
+                                )}
+                                {rev.isTrusted && (
+                                  <span className="row-trusted-tag">🛡️ Bon verificat</span>
+                                )}
+                              </div>
+                              <span className="date-line">{rev.date}</span>
+                            </div>
+                          </div>
+
+                          <div className="rating-pill-display">
+                            <span className="stars">{formatHalfStars(rev.rating)}</span>
+                            <span className="num">{formatHalfRating(rev.rating)}/5</span>
+                          </div>
+                        </div>
+
+                        {/* Vibes */}
+                        <div className="row-vibes-wrap">
+                          {(rev.vibes && rev.vibes.length > 0 ? rev.vibes : [rev.vibe || 'chill']).map((vb) => {
+                            const cfg = getVibeConfig(vb, customVibes);
+                            return (
+                              <span key={vb} className="row-vibe-pill" style={{ borderColor: cfg.color }}>
+                                {cfg.emoji} {cfg.label}
+                              </span>
+                            );
+                          })}
+                        </div>
+
+                        {/* Comment */}
+                        <p className="row-comment-text">&ldquo;{rev.comment}&rdquo;</p>
+                      </div>
+
+                      {/* Vote & Receipt Column */}
+                      <div className="row-side-actions">
+                        <div className="compact-vote-widget">
+                          <button
+                            type="button"
+                            className={`compact-vote-btn up ${userVote === 'up' ? 'active' : ''}`}
+                            onClick={() => handleVote(rev.id, 'up')}
+                            title="Apreciază"
+                          >
+                            ▲
+                          </button>
+                          <span className={`compact-vote-score ${(rev.score || 0) > 0 ? 'pos' : (rev.score || 0) < 0 ? 'neg' : ''}`}>
+                            {rev.score || 0}
+                          </span>
+                          <button
+                            type="button"
+                            className={`compact-vote-btn down ${userVote === 'down' ? 'active' : ''}`}
+                            onClick={() => handleVote(rev.id, 'down')}
+                            title="Nu sunt de acord"
+                          >
+                            ▼
+                          </button>
+                        </div>
+
+                        {rev.isTrusted && rev.receiptImageUrl && (
+                          <button
+                            type="button"
+                            className="row-view-receipt-btn"
+                            onClick={() => setActiveReceiptModal(rev.receiptImageUrl)}
+                          >
+                            🧾 Bon
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
-        {/* Tab Content: Add Review */}
+        {/* ─── TAB 2: WRITE REVIEW ──────────────────────────────────────────── */}
         {activeTab === 'add' && (
           <div className="pinboard-body form-body">
             {!currentUser ? (
-              /* Locked Screen if not logged in */
               <div className="login-required-card">
                 <div className="lock-circle-icon">🔒</div>
-                <h3>Autentificare Necesară pentru Recenzii</h3>
+                <h3>Autentificare Necesară</h3>
                 <p>
-                  Pentru a asigura recenzii reale și de încredere în Cluj, trebuie să fii conectat.
-                  În plus, câștigi <strong>Puncte Explorer</strong>, bonusuri de acuratețe <strong>Vibe Oracle</strong> și deblochezi <strong>Rezervări VIP</strong>!
+                  Pentru a asigura autenticitatea opiniilor din Cluj, conectează-te pentru a lăsa o recenzie.
+                  Câștigi <strong>Puncte Explorer</strong>, bonusuri <strong>Vibe Oracle</strong> și acces la rezervări!
                 </p>
                 <div className="login-prompt-actions">
                   <button className="auth-action-btn primary" onClick={onOpenAuth}>
-                    🔑 Conectează-te / Înregistrează-te
+                    🔑 Conectează-te
                   </button>
-                  <button className="auth-action-btn secondary" onClick={() => setActiveTab('board')}>
-                    👀 Răsfoiește Recenziile Comunității
+                  <button className="auth-action-btn secondary" onClick={() => setActiveTab('reviews')}>
+                    👀 Răsfoiește recenziile
                   </button>
                 </div>
               </div>
             ) : submissionFeedback ? (
-              /* Success Points Celebration */
               <div className="points-celebration-card">
                 <div className="celebration-icon">🎉</div>
-                <h3>Recenzie Publicată cu Succes!</h3>
-                <div className="awarded-points-hero">+{submissionFeedback.points} Puncte Câștigate!</div>
+                <h3>Recenzie Publicată!</h3>
+                <div className="awarded-points-hero">+{submissionFeedback.points} Puncte Câștigate</div>
                 <div className="celebration-bonuses">
-                  {submissionFeedback.trusted && <div className="bonus-item">🛡️ Recenzie Verificată cu Bon (+75/+25 pct)</div>}
+                  {submissionFeedback.trusted && <div className="bonus-item">🛡️ Verificare cu bon fiscal (+75/+25 pct)</div>}
                   {submissionFeedback.pioneer && <div className="bonus-item">🚀 Pioneer Explorer (+35 pct)</div>}
-                  {submissionFeedback.oracle && <div className="bonus-item">🔮 Vibe Oracle — Predicție dominantă confirmată (+20 pct)</div>}
+                  {submissionFeedback.oracle && <div className="bonus-item">🔮 Vibe Oracle confirmat (+20 pct)</div>}
                 </div>
-                <p className="celebration-note">Punctele au fost adăugate în profilul tău și în Leaderboard-ul săptămânal!</p>
               </div>
             ) : (
               <div className="add-note-layout">
@@ -368,11 +844,11 @@ export default function ReviewPinBoard(props = {}) {
                     <img src={currentUser.avatar} alt="avatar" className="form-avatar" />
                     <div>
                       <div className="form-user-name">Publici ca <strong>{currentUser.name}</strong></div>
-                      <div className="form-user-badge">{currentUser.rankBadge || 'Vibe Hunter 🎯'} • Sold: {currentUser.points || 0} pct</div>
+                      <div className="form-user-badge">{currentUser.rankBadge || 'Explorator 🎯'} • {currentUser.points || 0} pct</div>
                     </div>
                   </div>
 
-                  {/* Review Type Selector (Normal vs Trusted) */}
+                  {/* Review Type Switcher */}
                   <div className="review-type-selector">
                     <button
                       type="button"
@@ -380,8 +856,8 @@ export default function ReviewPinBoard(props = {}) {
                       className={`type-toggle-btn ${reviewType === 'normal' ? 'active' : ''} ${userHasNormalReview ? 'disabled' : ''}`}
                       onClick={() => setReviewType('normal')}
                     >
-                      <span className="toggle-title">📝 Recenzie Standard</span>
-                      <span className="toggle-sub">+15 Puncte Explorer</span>
+                      <span className="toggle-title">📝 Standard</span>
+                      <span className="toggle-sub">+15 Puncte</span>
                     </button>
 
                     <button
@@ -389,25 +865,24 @@ export default function ReviewPinBoard(props = {}) {
                       className={`type-toggle-btn trusted-btn ${reviewType === 'trusted' ? 'active' : ''}`}
                       onClick={() => setReviewType('trusted')}
                     >
-                      <span className="toggle-title">🧾 Recenzie Verificată (Bon Fiscal)</span>
+                      <span className="toggle-title">🧾 Cu Bon Fiscal</span>
                       <span className="toggle-sub highlight">+{userHasPriorTrusted ? 25 : 75} Puncte • Nelimitat</span>
                     </button>
                   </div>
 
-                  {/* Anti-farming warning if normal review already used */}
                   {userHasNormalReview && (
                     <div className="limit-notice-banner">
-                      ⚠️ <strong>Limita de o singură recenzie standard per local a fost atinsă.</strong> Pentru a preveni spam-ul de puncte, noile recenzii la acest local necesită bon fiscal (Trusted) și pot fi adăugate la fiecare vizită reală!
+                      ⚠️ <strong>Ai deja o recenzie standard la acest local.</strong> Pentru a păstra corectitudinea clasamentului, recenziile suplimentare necesită bon fiscal (Trusted).
                     </div>
                   )}
 
-                  {/* Trusted Receipt Upload Section */}
+                  {/* Receipt Upload for Trusted */}
                   {reviewType === 'trusted' && (
                     <div className="receipt-upload-box">
                       <div className="receipt-box-header">
-                        <span>🧾 Dovadă Bon Fiscal / Notă de Plată:</span>
+                        <span>🧾 Bon Fiscal sau Notă de Plată:</span>
                         <button type="button" className="demo-receipt-btn" onClick={handleUseDemoReceipt}>
-                          ⚡ Folosește Bon Demo Cluj (128.50 RON)
+                          ⚡ Folosește Bon Demo (128.50 RON)
                         </button>
                       </div>
 
@@ -416,7 +891,7 @@ export default function ReviewPinBoard(props = {}) {
                           <img src={receiptImage} alt="receipt" className="receipt-thumbnail" />
                           <div className="receipt-scan-meta">
                             <span className="scan-status-pill success">✓ BON FISCAL CONFIRMAT</span>
-                            <div className="scan-details">Total: 128.50 RON • Cluj-Napoca • Verificare automată completă</div>
+                            <div className="scan-details">128.50 RON • Cluj-Napoca • Document valid</div>
                             <button
                               type="button"
                               className="change-receipt-btn"
@@ -435,12 +910,12 @@ export default function ReviewPinBoard(props = {}) {
                           {scanningProgress ? (
                             <div className="scanning-indicator">
                               <span className="scanner-line"></span>
-                              <span>Se scanează bonul fiscal...</span>
+                              <span>Se analizează bonul...</span>
                             </div>
                           ) : (
                             <div className="dropzone-text">
-                              <span>📸 Trage poza cu bonul aici sau <u>apasă pentru a încărca</u></span>
-                              <small>Acceptă bonuri fiscale, POS sau chitanțe emise în Cluj</small>
+                              <span>📸 Încarcă poza bonului sau a notei de plată</span>
+                              <small>Recunoaștere automată</small>
                             </div>
                           )}
                         </label>
@@ -448,56 +923,35 @@ export default function ReviewPinBoard(props = {}) {
                     </div>
                   )}
 
-                  {/* Live Points Calculator Strip */}
-                  <div className="live-points-summary-card">
-                    <div className="pts-left">
-                      <span className="pts-sparkle">✨</span>
-                      <span>Puncte câștigate la publicare:</span>
-                    </div>
-                    <div className="pts-breakdown">
-                      <span className="pts-part">Bază: <strong>+{basePoints}</strong></span>
-                      {isPioneer && <span className="pts-part pioneer">🚀 Pioneer: <strong>+35</strong></span>}
-                      {isOracle && <span className="pts-part oracle">🔮 Vibe Oracle: <strong>+20</strong></span>}
-                      <span className="pts-total">Total: <strong>+{totalPointsPreview} pct</strong></span>
-                    </div>
+                  {/* Interactive Star Rating (Strictly 1 to 5 with half-stars) */}
+                  <div className="form-group">
+                    <label>Nota ta (stele întregi sau jumătăți):</label>
+                    <InteractiveHalfStarRating
+                      value={rating}
+                      onChange={(newRating) => setRating(newRating)}
+                    />
                   </div>
 
-                  {/* Rating Stars */}
+                  {/* Multi-Vibe Selector (Up to 3 vibes) */}
                   <div className="form-group">
-                    <label>Nota ta (Steluțe):</label>
-                    <div className="star-picker">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <span
-                          key={s}
-                          className={`picker-star ${s <= rating ? 'active' : ''}`}
-                          onClick={() => setRating(s)}
-                        >
-                          ★
-                        </span>
-                      ))}
-                      <span className="rating-val-text">{rating} din 5</span>
-                    </div>
-                  </div>
-
-                  {/* Searchable Combobox with 40+ Vibes & Create Custom Option */}
-                  <div className="form-group">
-                    <label>Ce vibe / sentiment descrie experiența ta? (Caută sau creează unul nou):</label>
+                    <label>Atmosferă &amp; Vibe (selectează până la 3):</label>
                     <VibeSelector
-                      selectedVibe={vibe}
-                      onSelectVibe={setVibe}
+                      selectedVibes={selectedVibes}
+                      onSelectVibes={setSelectedVibes}
+                      maxVibes={3}
                       customVibes={customVibes}
                       onAddCustomVibe={onAddCustomVibe}
                     />
                     {isOracle && (
                       <div className="oracle-hint-text">
-                        🔮 <strong>Bonus Vibe Oracle activ!</strong> Acest vibe este cel dominant la local (+20 Puncte extra garantat).
+                        🔮 <strong>Bonus Vibe Oracle activ!</strong> Unul din vibe-urile alese este dominant (+20 pct).
                       </div>
                     )}
                   </div>
 
                   {/* Note Color */}
                   <div className="form-group">
-                    <label>Alege culoarea biletului:</label>
+                    <label>Culoare bilet:</label>
                     <div className="color-picker-row">
                       {Object.entries(NOTE_COLORS).map(([cKey, cVal]) => (
                         <button
@@ -514,14 +968,21 @@ export default function ReviewPinBoard(props = {}) {
 
                   {/* Comment */}
                   <div className="form-group">
-                    <label>Recenzia ta detaliată:</label>
+                    <label>Comentariul tău:</label>
                     <textarea
                       rows="4"
-                      placeholder="Mâncarea a fost incredibilă, muzica la fix, ambianța excelentă..."
+                      placeholder="Cum a fost atmosfera, mâncarea, servirea? Ce ai recomanda altora?"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       required
                     />
+                  </div>
+
+                  {/* Points Counter Preview */}
+                  <div className="live-points-summary-card">
+                    <span className="pts-sparkle">✨</span>
+                    <span>Primești: <strong>+{totalPointsPreview} Puncte</strong></span>
+                    <span className="pts-note">({basePoints} bază {pioneerBonus > 0 ? `+ ${pioneerBonus} pioneer ` : ''}{oracleBonus > 0 ? `+ ${oracleBonus} oracle` : ''})</span>
                   </div>
 
                   <button
@@ -530,16 +991,16 @@ export default function ReviewPinBoard(props = {}) {
                     disabled={isSubmitting || (reviewType === 'trusted' && !receiptImage)}
                   >
                     {isSubmitting
-                      ? 'Se prinde notița & se acordă punctele...'
+                      ? 'Se publică recenzia...'
                       : reviewType === 'trusted'
-                      ? `🛡️ Publică Recenzia Verificată (+${totalPointsPreview} Pct)`
-                      : `📌 Prinde Recenzia Standard (+${totalPointsPreview} Pct)`}
+                      ? `🛡️ Publică Recenzia cu Bon (+${totalPointsPreview} Pct)`
+                      : `📌 Publică Recenzia (+${totalPointsPreview} Pct)`}
                   </button>
                 </form>
 
                 {/* Live Preview Side */}
                 <div className="live-preview-wrap">
-                  <h4>Previzualizare bilet</h4>
+                  <h4>Previzualizare</h4>
                   <div
                     className={`sticky-note live-note ${reviewType === 'trusted' ? 'trusted-sticky-note' : ''}`}
                     style={{
@@ -553,7 +1014,7 @@ export default function ReviewPinBoard(props = {}) {
 
                     {reviewType === 'trusted' && (
                       <div className="trusted-stamp-badge">
-                        🛡️ BON FISCAL VERIFICAT
+                        🛡️ BON VERIFICAT
                       </div>
                     )}
 
@@ -562,29 +1023,31 @@ export default function ReviewPinBoard(props = {}) {
                       <span className="note-date">Acum</span>
                     </div>
 
-                    <div className="note-badges-row">
-                      {isPioneer && <span className="note-badge pioneer">🚀 Pioneer</span>}
-                      {isOracle && <span className="note-badge oracle">🔮 Vibe Oracle</span>}
-                      <span className="note-badge points">+{totalPointsPreview} pct</span>
-                    </div>
-
                     <div className="note-rating">
-                      {'★'.repeat(rating)}
-                      <span className="note-rating-num"> {rating}/5</span>
+                      {formatHalfStars(rating)}
+                      <span className="note-rating-num"> {formatHalfRating(rating)}/5</span>
                     </div>
 
-                    <div className="note-vibe-tag">
-                      {currentSelectedVibeConfig.emoji} {currentSelectedVibeConfig.label}
-                      {currentSelectedVibeConfig.isPending && <span> ⏳</span>}
+                    <div className="note-vibes-list">
+                      {selectedVibes.map((vb) => {
+                        const cfg = getVibeConfig(vb, customVibes);
+                        return (
+                          <span key={vb} className="note-vibe-tag" style={{ borderColor: cfg.color }}>
+                            {cfg.emoji} {cfg.label}
+                          </span>
+                        );
+                      })}
                     </div>
 
                     <div className="note-comment">
-                      &ldquo;{comment.trim() || 'Scrie câteva cuvinte în stânga pentru a vedea biletul live...'}&rdquo;
+                      &ldquo;{comment.trim() || 'Scrie comentariul tău în stânga...'}&rdquo;
                     </div>
 
-                    {reviewType === 'trusted' && receiptImage && (
-                      <div className="note-receipt-tag">🧾 Bon fiscal atașat</div>
-                    )}
+                    <div className="compact-vote-widget">
+                      <button type="button" className="compact-vote-btn up">▲</button>
+                      <span className="compact-vote-score">0</span>
+                      <button type="button" className="compact-vote-btn down">▼</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -603,7 +1066,7 @@ export default function ReviewPinBoard(props = {}) {
             </div>
             <img src={activeReceiptModal} alt="Bon fiscal scanat" className="lightbox-img" />
             <div className="lightbox-footer">
-              ✓ Document autentic confirmat • Membru verificat Cluj Explorer
+              ✓ Document autentic confirmat • Verificat Cluj Explorer
             </div>
           </div>
         </div>

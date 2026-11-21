@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { calculateVibeBreakdown, getVibeConfig } from '../vibesConfig.js';
+import { calculateVibeBreakdown, getVibeConfig, formatHalfRating } from '../vibesConfig.js';
 
 const CLUJ_CENTER = [23.5898, 46.7690];
 const INITIAL_ZOOM = 15.5;
@@ -35,47 +35,31 @@ export default function ClujMap(props = {}) {
       style: {
         version: 8,
         sources: {
-          'osm-base': {
+          'streets-base': {
             type: 'raster',
             tiles: [
-              'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
             ],
             tileSize: 256,
             maxzoom: 19,
-            attribution: '© OpenStreetMap contributors'
+            attribution: '© Esri StreetMap'
           },
-          'carto-streets': {
+          'satellite-base': {
             type: 'raster',
             tiles: [
-              'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-              'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-              'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-              'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png'
-            ],
-            tileSize: 256,
-            maxzoom: 20,
-            attribution: '© OpenStreetMap, © CartoDB'
-          },
-          'esri-satellite': {
-            type: 'raster',
-            tiles: [
-              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-              'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
             ],
             tileSize: 256,
             maxzoom: 19,
             attribution: '© Esri World Imagery'
           },
-          'street-labels': {
+          'satellite-labels': {
             type: 'raster',
             tiles: [
-              'https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png',
-              'https://b.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png',
-              'https://c.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png',
-              'https://d.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png'
+              'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'
             ],
             tileSize: 256,
-            maxzoom: 20
+            maxzoom: 19
           }
         },
         layers: [
@@ -83,37 +67,29 @@ export default function ClujMap(props = {}) {
             id: 'background-layer',
             type: 'background',
             paint: {
-              'background-color': '#0f172a'
+              'background-color': '#f1f5f9'
             }
           },
           {
-            id: 'osm-layer',
+            id: 'streets-layer',
             type: 'raster',
-            source: 'osm-base',
-            minzoom: 0,
-            maxzoom: 22,
-            layout: { visibility: 'visible' }
-          },
-          {
-            id: 'carto-layer',
-            type: 'raster',
-            source: 'carto-streets',
+            source: 'streets-base',
             minzoom: 0,
             maxzoom: 22,
             layout: { visibility: mapMode === 'streets' ? 'visible' : 'none' }
           },
           {
-            id: 'satellite-clean',
+            id: 'satellite-layer',
             type: 'raster',
-            source: 'esri-satellite',
+            source: 'satellite-base',
             minzoom: 0,
             maxzoom: 22,
             layout: { visibility: mapMode === 'satellite' ? 'visible' : 'none' }
           },
           {
-            id: 'street-labels-layer',
+            id: 'labels-layer',
             type: 'raster',
-            source: 'street-labels',
+            source: 'satellite-labels',
             minzoom: 0,
             maxzoom: 22,
             layout: { visibility: (labelsVisible && mapMode === 'satellite') ? 'visible' : 'none' }
@@ -233,23 +209,23 @@ export default function ClujMap(props = {}) {
 
     const updateLayers = () => {
       try {
-        if (map.getLayer && map.getLayer('carto-layer')) {
+        if (map.getLayer && map.getLayer('streets-layer')) {
           map.setLayoutProperty(
-            'carto-layer',
+            'streets-layer',
             'visibility',
             mapMode === 'streets' ? 'visible' : 'none'
           );
         }
-        if (map.getLayer && map.getLayer('satellite-clean')) {
+        if (map.getLayer && map.getLayer('satellite-layer')) {
           map.setLayoutProperty(
-            'satellite-clean',
+            'satellite-layer',
             'visibility',
             mapMode === 'satellite' ? 'visible' : 'none'
           );
         }
-        if (map.getLayer && map.getLayer('street-labels-layer')) {
+        if (map.getLayer && map.getLayer('labels-layer')) {
           map.setLayoutProperty(
-            'street-labels-layer',
+            'labels-layer',
             'visibility',
             labelsVisible && mapMode === 'satellite' ? 'visible' : 'none'
           );
@@ -405,7 +381,7 @@ export default function ClujMap(props = {}) {
           <button id="btn-fav-${venue.id}" class="popup-fav-btn ${isFav ? 'active' : ''}" title="Favorite">
             ${isFav ? '❤️' : '🤍'}
           </button>
-          <span class="popup-rating-badge">★ ${venue.rating}</span>
+          <span class="popup-rating-badge">★ ${formatHalfRating(venue.rating)}</span>
         </div>
       </div>
 

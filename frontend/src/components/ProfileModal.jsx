@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { VIBES_CONFIG } from '../vibesConfig.js';
+import { VIBES_CONFIG, formatHalfRating } from '../vibesConfig.js';
 
 export default function ProfileModal(props = {}) {
   const {
@@ -111,7 +111,7 @@ export default function ProfileModal(props = {}) {
                         </button>
                       </div>
                       <p className="profile-card-sub">📍 {v.street}</p>
-                      <div className="profile-card-rating">★ {v.rating} • {v.type === 'restaurant' ? '🍽️ Restaurant' : '☕ Cafenea'}</div>
+                      <div className="profile-card-rating">★ {formatHalfRating(v.rating)} • {v.type === 'restaurant' ? '🍽️ Restaurant' : '☕ Cafenea'}</div>
 
                       <div className="profile-card-actions">
                         <button

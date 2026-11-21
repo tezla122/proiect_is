@@ -4,13 +4,29 @@ import { VIBES_CONFIG, VIBE_CATEGORIES, getVibeConfig } from '../vibesConfig.js'
 export default function VibeSelector(props = {}) {
   const {
     selectedVibe,
+    selectedVibes,
     onSelectVibe = () => {},
+    onSelectVibes = () => {},
+    maxVibes = 3,
     customVibes = {},
     onAddCustomVibe = () => {}
   } = props || {};
+
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [isOpen, setIsOpen] = useState(false);
+  const [limitNotice, setLimitNotice] = useState('');
+
+  // Active list of selected vibes (supports multi-select up to maxVibes)
+  const currentSelectedList = useMemo(() => {
+    if (Array.isArray(selectedVibes) && selectedVibes.length > 0) {
+      return selectedVibes;
+    }
+    if (selectedVibe) {
+      return [selectedVibe];
+    }
+    return ['chill'];
+  }, [selectedVibes, selectedVibe]);
 
   // Combine official vibes + custom vibes
   const allVibesList = useMemo(() => {
@@ -47,7 +63,40 @@ export default function VibeSelector(props = {}) {
     (v) => v.label.toLowerCase() === search.toLowerCase().trim() || v.id === search.toLowerCase().trim()
   );
 
-  const selectedConfig = getVibeConfig(selectedVibe, customVibes);
+  const handleToggleVibe = (vibeId) => {
+    setLimitNotice('');
+    const isSelected = currentSelectedList.includes(vibeId);
+
+    if (isSelected) {
+      // Don't allow deselecting the last remaining vibe (keep at least 1)
+      if (currentSelectedList.length <= 1) {
+        setLimitNotice('Trebuie să alegi cel puțin un vibe pentru recenzie.');
+        return;
+      }
+      const updated = currentSelectedList.filter((id) => id !== vibeId);
+      onSelectVibes(updated);
+      onSelectVibe(updated[0]);
+    } else {
+      if (currentSelectedList.length >= maxVibes) {
+        setLimitNotice(`Poți selecta maxim ${maxVibes} vibe-uri! Deselectează unul pentru a alege altul.`);
+        return;
+      }
+      const updated = [...currentSelectedList, vibeId];
+      onSelectVibes(updated);
+      onSelectVibe(updated[0]);
+    }
+  };
+
+  const handleRemoveVibe = (e, vibeId) => {
+    e.stopPropagation();
+    if (currentSelectedList.length <= 1) {
+      setLimitNotice('Trebuie să alegi cel puțin un vibe.');
+      return;
+    }
+    const updated = currentSelectedList.filter((id) => id !== vibeId);
+    onSelectVibes(updated);
+    onSelectVibe(updated[0]);
+  };
 
   const handleCreateNewVibe = () => {
     const raw = search.trim();
@@ -64,41 +113,72 @@ export default function VibeSelector(props = {}) {
     };
 
     onAddCustomVibe(id, newVibe);
-    onSelectVibe(id);
+    handleToggleVibe(id);
     setSearch('');
-    setIsOpen(false);
   };
+
+  const primaryConfig = getVibeConfig(currentSelectedList[0], customVibes);
 
   return (
     <div className="vibe-selector-container">
-      {/* Trigger Button */}
-      <button
-        type="button"
-        className="vibe-selector-trigger"
+      {/* Trigger Button with Selected Chips */}
+      <div
+        className="vibe-selector-trigger multi-trigger"
         onClick={() => setIsOpen(!isOpen)}
-        style={{ borderColor: selectedConfig.color }}
+        style={{ borderColor: primaryConfig.color }}
       >
-        <div className="trigger-left">
-          <span className="trigger-emoji">{selectedConfig.emoji}</span>
-          <span className="trigger-label">{selectedConfig.label}</span>
-          {selectedConfig.isPending && (
-            <span className="pending-pill">⏳ În verificare</span>
-          )}
+        <div className="trigger-multi-content">
+          <div className="trigger-chips-list">
+            {currentSelectedList.map((id) => {
+              const cfg = getVibeConfig(id, customVibes);
+              return (
+                <span key={id} className="selected-vibe-tag-pill" style={{ borderColor: cfg.color }}>
+                  <span className="pill-emoji">{cfg.emoji}</span>
+                  <span className="pill-text">{cfg.label}</span>
+                  <button
+                    type="button"
+                    className="pill-remove-btn"
+                    onClick={(e) => handleRemoveVibe(e, id)}
+                    title="Elimină vibe"
+                  >
+                    ✕
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+          <span className="trigger-badge-count">
+            {currentSelectedList.length}/{maxVibes} vibe-uri
+          </span>
         </div>
         <span className="trigger-arrow">{isOpen ? '▲' : '▼'}</span>
-      </button>
+      </div>
+
+      {/* Helper caption */}
+      <div className="vibe-selector-caption">
+        Poți alege până la 3 vibe-uri reprezentative pentru experiența ta ({currentSelectedList.length}/{maxVibes} selectate).
+      </div>
 
       {/* Dropdown Popover */}
       {isOpen && (
         <div className="vibe-selector-dropdown">
+          {limitNotice && (
+            <div className="vibe-limit-warning-banner">
+              ⚠️ {limitNotice}
+            </div>
+          )}
+
           {/* Search Input */}
           <div className="vibe-dropdown-search">
             <span className="vibe-search-icon">🔍</span>
             <input
               type="text"
-              placeholder="Caută sentiment sau vibe (ex: romantic, scary, horror, terrific, sad)..."
+              placeholder="Caută sentiment sau vibe (ex: romantic, cozy, chill, specialty)..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setLimitNotice('');
+              }}
               autoFocus
             />
             {search && (
@@ -128,49 +208,52 @@ export default function VibeSelector(props = {}) {
 
           {/* Vibes Grid */}
           <div className="vibe-options-grid">
-            {filteredVibes.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`vibe-option-btn ${selectedVibe === item.id ? 'selected' : ''}`}
-                onClick={() => {
-                  onSelectVibe(item.id);
-                  setIsOpen(false);
-                }}
-              >
-                <span className="opt-emoji">{item.emoji}</span>
-                <div className="opt-meta">
-                  <div className="opt-name">
-                    {item.label}
-                    {item.isPending && <span className="opt-pending-tag">⏳</span>}
+            {filteredVibes.map((item) => {
+              const isSelected = currentSelectedList.includes(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`vibe-option-btn ${isSelected ? 'selected' : ''}`}
+                  onClick={() => handleToggleVibe(item.id)}
+                >
+                  <span className="opt-emoji">{item.emoji}</span>
+                  <div className="opt-meta">
+                    <div className="opt-name">
+                      {item.label}
+                      {isSelected && <span className="opt-checkmark"> ✓</span>}
+                      {item.isPending && <span className="opt-pending-tag">⏳</span>}
+                    </div>
+                    {item.desc && <div className="opt-desc">{item.desc}</div>}
                   </div>
-                  {item.desc && <div className="opt-desc">{item.desc}</div>}
-                </div>
-              </button>
-            ))}
-
-            {filteredVibes.length === 0 && (
-              <div className="no-vibes-found">
-                <p>Niciun vibe găsit pentru &ldquo;{search}&rdquo;</p>
-              </div>
-            )}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Create Custom Vibe Option */}
-          {search.trim().length >= 3 && !exactMatchExists && (
-            <div className="create-custom-vibe-bar">
-              <div className="custom-hint">
-                Nu găsești ce simți? Creează un vibe nou:
-              </div>
+          {/* Suggest Custom Vibe Section */}
+          {search && !exactMatchExists && (
+            <div className="custom-vibe-create-section">
+              <p>Nu găsești sentimentul căutat?</p>
               <button
                 type="button"
-                className="create-vibe-action-btn"
+                className="create-vibe-btn"
                 onClick={handleCreateNewVibe}
               >
-                ➕ Propune &ldquo;{search.trim()}&rdquo; (Trimis spre verificare admin ⏳)
+                ➕ Propune vibe-ul &ldquo;{search.trim()}&rdquo;
               </button>
             </div>
           )}
+
+          <div className="vibe-dropdown-footer">
+            <button
+              type="button"
+              className="vibe-dropdown-done-btn"
+              onClick={() => setIsOpen(false)}
+            >
+              ✓ Gata ({currentSelectedList.length} selectate)
+            </button>
+          </div>
         </div>
       )}
     </div>

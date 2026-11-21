@@ -16,6 +16,9 @@ public class Review {
     private int pointsEarned = 0;
     private boolean pioneerBonus = false;
     private boolean oracleBonus = false;
+    private java.util.List<String> vibes;
+    private int upvotes = 0;
+    private int downvotes = 0;
 
     public Review() {
     }
@@ -170,6 +173,30 @@ public class Review {
 
     public void setOracleBonus(boolean oracleBonus) {
         this.oracleBonus = oracleBonus;
+    }
+
+    public java.util.List<String> getVibes() {
+        return vibes;
+    }
+
+    public void setVibes(java.util.List<String> vibes) {
+        this.vibes = vibes;
+    }
+
+    public int getUpvotes() {
+        return upvotes;
+    }
+
+    public void setUpvotes(int upvotes) {
+        this.upvotes = upvotes;
+    }
+
+    public int getDownvotes() {
+        return downvotes;
+    }
+
+    public void setDownvotes(int downvotes) {
+        this.downvotes = downvotes;
     }
 }
 

@@ -107,4 +107,16 @@ public class VenueController {
             return ResponseEntity.badRequest().body(err);
         }
     }
+
+    @PostMapping("/{id}/reviews/{reviewId}/vote")
+    public ResponseEntity<?> voteReview(
+            @PathVariable int id,
+            @PathVariable String reviewId,
+            @RequestParam(defaultValue = "up") String type) {
+        Review updated = venueService.recordReviewVote(id, reviewId, type);
+        if (updated != null) {
+            return ResponseEntity.ok(updated);
+        }
+        return ResponseEntity.ok(Collections.singletonMap("status", "ok"));
+    }
 }

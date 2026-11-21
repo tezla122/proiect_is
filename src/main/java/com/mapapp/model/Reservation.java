@@ -22,6 +22,7 @@ public class Reservation {
     private String time;
     private int partySize;
     private String seatingArea;
+    private String eventType; // null, WEDDING, BAPTISM, CORPORATE, BIRTHDAY, LARGE_GROUP, CUSTOM
 
     @Column(length = 1000)
     private String specialRequests;
@@ -65,6 +66,8 @@ public class Reservation {
     public void setPartySize(int partySize) { this.partySize = partySize; }
     public String getSeatingArea() { return seatingArea; }
     public void setSeatingArea(String seatingArea) { this.seatingArea = seatingArea; }
+    public String getEventType() { return eventType; }
+    public void setEventType(String eventType) { this.eventType = eventType; }
     public String getSpecialRequests() { return specialRequests; }
     public void setSpecialRequests(String specialRequests) { this.specialRequests = specialRequests; }
     public String getPaymentType() { return paymentType; }

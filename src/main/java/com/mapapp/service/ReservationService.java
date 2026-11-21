@@ -59,11 +59,12 @@ public class ReservationService {
         }
 
         String paymentType = req.getPaymentType() != null ? req.getPaymentType() : "FREE_RESERVATION";
+        boolean isCustomInquiry = "CUSTOM_INQUIRY".equalsIgnoreCase(paymentType) || "EVENT_INQUIRY".equalsIgnoreCase(paymentType);
         boolean isVipStripe = "DEPOSIT_PAID".equalsIgnoreCase(paymentType);
         boolean isVipPoints = "VIP_POINTS".equalsIgnoreCase(paymentType) || "POINTS_100".equalsIgnoreCase(paymentType);
         boolean isFree = "FREE_RESERVATION".equalsIgnoreCase(paymentType);
 
-        if (!isVipStripe && !isVipPoints && !isFree) {
+        if (!isCustomInquiry && !isVipStripe && !isVipPoints && !isFree) {
             throw new IllegalArgumentException("Tip de plată invalid.");
         }
 
@@ -85,9 +86,21 @@ public class ReservationService {
         reservation.setPartySize(req.getPartySize() > 0 ? req.getPartySize() : 2);
         reservation.setSeatingArea(req.getSeatingArea() != null ? req.getSeatingArea() : "Interior");
         reservation.setSpecialRequests(req.getSpecialRequests() != null ? req.getSpecialRequests() : "");
+        reservation.setEventType(req.getEventType() != null ? req.getEventType() : "STANDARD");
         reservation.setCreatedAt(java.time.LocalDate.now().toString());
 
         Map<String, Object> response = new HashMap<>();
+
+        if (isCustomInquiry) {
+            reservation.setPaymentType("CUSTOM_INQUIRY");
+            reservation.setDepositAmount(0.0);
+            reservation.setStatus("CONFIRMED_INQUIRY");
+            reservation.setPaymentStatus("NOT_REQUIRED");
+            reservationRepository.save(reservation);
+            response.put("reservation", reservation);
+            response.put("checkoutUrl", null);
+            return response;
+        }
 
         if (isVipPoints) {
             if (userId == null || userId.isBlank()) {

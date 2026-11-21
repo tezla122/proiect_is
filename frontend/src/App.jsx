@@ -15,7 +15,8 @@ import { calculateVibeBreakdown } from './vibesConfig.js';
 export default function App() {
   const [allVenues, setAllVenues] = useState([]);
   const [currentFilter, setCurrentFilter] = useState('all');
-  const [currentVibeFilter, setCurrentVibeFilter] = useState('all');
+  const [currentVibeFilters, setCurrentVibeFilters] = useState([]);
+  const [vibeFilterMode, setVibeFilterMode] = useState('any'); // 'any' (măcar unul / OR) | 'all' (toate / AND)
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -147,7 +148,7 @@ export default function App() {
     });
   };
 
-  // Filter & Search logic (Enhanced by Name, Street, Cuisine, and Vibes)
+  // Filter & Search logic (Enhanced by Name, Street, Cuisine, and Multi-Vibes)
   const filteredVenues = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
 
@@ -156,14 +157,24 @@ export default function App() {
       const matchType = currentFilter === 'all' || v.type === currentFilter;
       if (!matchType) return false;
 
-      // Vibe filter
-      if (currentVibeFilter !== 'all') {
-        const hasVibeInVotes = v.vibeVotes && (v.vibeVotes[currentVibeFilter] || 0) > 0;
-        const matchesDominant = v.dominantVibe === currentVibeFilter || v.vibe === currentVibeFilter;
-        const matchesVibesArray = Array.isArray(v.vibes) && v.vibes.includes(currentVibeFilter);
-
-        if (!hasVibeInVotes && !matchesDominant && !matchesVibesArray) {
-          return false;
+      // Multi-Vibe filter (Supports OR/any and AND/all modes)
+      if (currentVibeFilters.length > 0) {
+        if (vibeFilterMode === 'all') {
+          const matchesAll = currentVibeFilters.every((vf) => {
+            const hasVibeInVotes = v.vibeVotes && (v.vibeVotes[vf] || 0) > 0;
+            const matchesDominant = v.dominantVibe === vf || v.vibe === vf;
+            const matchesVibesArray = Array.isArray(v.vibes) && v.vibes.includes(vf);
+            return hasVibeInVotes || matchesDominant || matchesVibesArray;
+          });
+          if (!matchesAll) return false;
+        } else {
+          const matchesAny = currentVibeFilters.some((vf) => {
+            const hasVibeInVotes = v.vibeVotes && (v.vibeVotes[vf] || 0) > 0;
+            const matchesDominant = v.dominantVibe === vf || v.vibe === vf;
+            const matchesVibesArray = Array.isArray(v.vibes) && v.vibes.includes(vf);
+            return hasVibeInVotes || matchesDominant || matchesVibesArray;
+          });
+          if (!matchesAny) return false;
         }
       }
 
@@ -180,7 +191,26 @@ export default function App() {
 
       return nameMatch || streetMatch || cuisineMatch || vibeMatch || domMatch || vibesMatch || votesMatch;
     });
-  }, [allVenues, currentFilter, currentVibeFilter, searchQuery]);
+  }, [allVenues, currentFilter, currentVibeFilters, vibeFilterMode, searchQuery]);
+
+  // Toggle single or multiple vibe filters
+  const handleToggleVibeFilter = (vibeKey) => {
+    if (!vibeKey || vibeKey === 'all') {
+      setCurrentVibeFilters([]);
+      return;
+    }
+    setCurrentVibeFilters((prev) => {
+      if (prev.includes(vibeKey)) {
+        return prev.filter((k) => k !== vibeKey);
+      } else {
+        return [...prev, vibeKey];
+      }
+    });
+  };
+
+  const handleToggleVibeFilterMode = () => {
+    setVibeFilterMode((prev) => (prev === 'any' ? 'all' : 'any'));
+  };
 
   // Total counts
   const totalCounts = useMemo(() => {
@@ -318,13 +348,18 @@ export default function App() {
           const currentReviews = v.reviews || [];
           const updatedReviews = [newReview, ...currentReviews];
           const newSum = updatedReviews.reduce((acc, r) => acc + (r.rating || 5), 0);
-          const newAvgRating = Math.round((newSum / updatedReviews.length) * 10) / 10;
+          const newAvgRating = Math.round((newSum / updatedReviews.length) * 2) / 2;
 
-          // Increment vibe votes
+          // Increment vibe votes for all chosen vibes (up to 3)
           const updatedVibeVotes = { ...(v.vibeVotes || {}) };
-          if (newReview.vibe) {
-            updatedVibeVotes[newReview.vibe] = (updatedVibeVotes[newReview.vibe] || 0) + 1;
-          }
+          const vibesToRecord = newReview.vibes && newReview.vibes.length > 0
+            ? newReview.vibes
+            : (newReview.vibe ? [newReview.vibe] : []);
+          vibesToRecord.forEach((vb) => {
+            if (vb) {
+              updatedVibeVotes[vb] = (updatedVibeVotes[vb] || 0) + 1;
+            }
+          });
 
           // Recalculate dominant vibe based on highest vote count
           const breakdown = calculateVibeBreakdown(updatedVibeVotes, customVibes);
@@ -398,8 +433,11 @@ export default function App() {
         totalCounts={totalCounts}
         currentFilter={currentFilter}
         onFilterChange={setCurrentFilter}
-        currentVibeFilter={currentVibeFilter}
-        onVibeFilterChange={setCurrentVibeFilter}
+        currentVibeFilter={currentVibeFilters[0] || 'all'}
+        currentVibeFilters={currentVibeFilters}
+        onToggleVibeFilter={handleToggleVibeFilter}
+        vibeFilterMode={vibeFilterMode}
+        onToggleVibeFilterMode={handleToggleVibeFilterMode}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSelectVenue={handleSelectVenue}
@@ -432,8 +470,9 @@ export default function App() {
       <PaymentReturnBanner />
 
       <Legend
-        activeVibeFilter={currentVibeFilter}
-        onSelectVibeFilter={setCurrentVibeFilter}
+        activeVibeFilter={currentVibeFilters[0] || 'all'}
+        activeVibeFilters={currentVibeFilters}
+        onSelectVibeFilter={handleToggleVibeFilter}
         venues={allVenues}
       />
 

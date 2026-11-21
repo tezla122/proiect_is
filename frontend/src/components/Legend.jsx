@@ -4,6 +4,7 @@ import { VIBES_CONFIG } from '../vibesConfig.js';
 export default function Legend(props = {}) {
   const {
     activeVibeFilter = 'all',
+    activeVibeFilters = [],
     onSelectVibeFilter = () => {},
     venues = []
   } = props || {};
@@ -20,14 +21,18 @@ export default function Legend(props = {}) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8); // Top 8 visible
 
+  const activeList = activeVibeFilters.length > 0 ? activeVibeFilters : (activeVibeFilter !== 'all' ? [activeVibeFilter] : []);
+
   return (
     <div className={`dynamic-legend-pill ${isExpanded ? 'expanded' : ''}`}>
       <div className="legend-pill-header" onClick={() => setIsExpanded(!isExpanded)}>
         <span className="legend-palette-icon">🎨</span>
         <span className="legend-title">
-          {activeVibeFilter === 'all'
+          {activeList.length === 0
             ? 'Culori Pin-uri: Vibe Dominant'
-            : `Filtru activ: ${VIBES_CONFIG[activeVibeFilter]?.emoji || '✨'} ${VIBES_CONFIG[activeVibeFilter]?.label || activeVibeFilter}`}
+            : activeList.length === 1
+            ? `Filtru activ: ${VIBES_CONFIG[activeList[0]]?.emoji || '✨'} ${VIBES_CONFIG[activeList[0]]?.label || activeList[0]}`
+            : `Filtru Vibe (${activeList.length} selectate)`}
         </span>
         <button className="legend-toggle-chevron">
           {isExpanded ? '▼' : '▲'}
@@ -37,12 +42,12 @@ export default function Legend(props = {}) {
       {isExpanded && (
         <div className="legend-expanded-body">
           <p className="legend-hint">
-            Fiecare pin are culoarea vibe-ului său cel mai votat. Apasă pe un vibe pentru a filtra harta:
+            Fiecare pin are culoarea vibe-ului său cel mai votat. Poți bifa mai multe vibe-uri pentru a filtra harta:
           </p>
 
           <div className="legend-vibe-chips">
             <button
-              className={`legend-chip ${activeVibeFilter === 'all' ? 'active' : ''}`}
+              className={`legend-chip ${activeList.length === 0 ? 'active' : ''}`}
               onClick={() => onSelectVibeFilter('all')}
             >
               🌈 Toate ({venues.length})
@@ -50,7 +55,7 @@ export default function Legend(props = {}) {
 
             {sortedDominants.map(([vibeKey, count]) => {
               const cfg = VIBES_CONFIG[vibeKey] || { emoji: '🏷️', label: vibeKey, color: '#38bdf8' };
-              const isSelected = activeVibeFilter === vibeKey;
+              const isSelected = activeList.includes(vibeKey);
 
               return (
                 <button
@@ -61,7 +66,7 @@ export default function Legend(props = {}) {
                     color: isSelected ? '#ffffff' : cfg.color,
                     backgroundColor: isSelected ? cfg.color : `${cfg.color}18`
                   }}
-                  onClick={() => onSelectVibeFilter(isSelected ? 'all' : vibeKey)}
+                  onClick={() => onSelectVibeFilter(vibeKey)}
                 >
                   <span className="legend-dot" style={{ backgroundColor: cfg.color }} />
                   {cfg.emoji} {cfg.label} ({count})

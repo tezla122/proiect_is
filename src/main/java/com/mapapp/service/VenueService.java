@@ -107,10 +107,20 @@ public class VenueService {
         review.setPioneerBonus(isPioneer);
         review.setOracleBonus(isOracle);
 
-        venueRepository.recordVibeVote(venueId, targetVibe);
+        if (review.getVibes() != null && !review.getVibes().isEmpty()) {
+            for (String vb : review.getVibes()) {
+                venueRepository.recordVibeVote(venueId, vb);
+            }
+        } else {
+            venueRepository.recordVibeVote(venueId, targetVibe);
+        }
         Review saved = venueRepository.addReview(venueId, review);
         userPointsService.addPoints(userId, totalPoints, isPioneer, isTrusted);
 
         return saved;
+    }
+
+    public Review recordReviewVote(int venueId, String reviewId, String type) {
+        return venueRepository.recordReviewVote(venueId, reviewId, type);
     }
 }

@@ -93,6 +93,24 @@ export function getVibeConfig(vibeKey, customVibes = {}) {
 }
 
 /**
+ * Formats rating to integer or half-step (1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5)
+ */
+export function formatHalfRating(val) {
+  if (val === null || val === undefined || isNaN(val)) return '4.5';
+  const num = Number(val);
+  const rounded = Math.round(num * 2) / 2;
+  const clamped = Math.max(1, Math.min(5, rounded));
+  return clamped % 1 === 0 ? clamped.toString() : clamped.toFixed(1);
+}
+
+export function formatHalfStars(val) {
+  const num = Number(formatHalfRating(val));
+  const full = Math.floor(num);
+  const half = num % 1 >= 0.5 ? '½' : '';
+  return '★'.repeat(full) + half;
+}
+
+/**
  * Calculates top 3 vibes + "Altele" percentages, ensuring exact 100% total
  */
 export function calculateVibeBreakdown(vibeVotes = {}, customVibes = {}) {
@@ -103,6 +121,8 @@ export function calculateVibeBreakdown(vibeVotes = {}, customVibes = {}) {
       topVibes: [],
       dominantVibe: 'chill',
       otherPercent: 0,
+      otherVotes: 0,
+      otherVibes: [],
       totalVotes: 0
     };
   }
@@ -140,6 +160,21 @@ export function calculateVibeBreakdown(vibeVotes = {}, customVibes = {}) {
     topVibes[0].percent += (100 - currentTotal);
   }
 
+  // Detailed breakdown of remaining other vibes for popover / hover
+  const otherVibes = remaining.map(([vibeId, count]) => {
+    const rawPercent = Math.round((count / totalVotes) * 100);
+    const cfg = getVibeConfig(vibeId, customVibes);
+    return {
+      vibe: vibeId,
+      votes: count,
+      percent: rawPercent,
+      emoji: cfg.emoji,
+      label: cfg.label,
+      color: cfg.color,
+      desc: cfg.desc
+    };
+  });
+
   return {
     topVibes,
     dominantVibe: topVibes[0]?.vibe || 'chill',
@@ -147,6 +182,7 @@ export function calculateVibeBreakdown(vibeVotes = {}, customVibes = {}) {
     dominantEmoji: topVibes[0]?.emoji || '✨',
     otherPercent,
     otherVotes,
+    otherVibes,
     totalVotes
   };
 }

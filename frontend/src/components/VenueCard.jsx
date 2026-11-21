@@ -1,6 +1,6 @@
 import React from 'react';
 import VibeBar from './VibeBar.jsx';
-import { calculateVibeBreakdown, getVibeConfig } from '../vibesConfig.js';
+import { calculateVibeBreakdown, getVibeConfig, formatHalfRating, formatHalfStars } from '../vibesConfig.js';
 
 export default function VenueCard(props = {}) {
   const {
@@ -23,8 +23,8 @@ export default function VenueCard(props = {}) {
     percent: 100
   };
 
-  const stars = '★'.repeat(Math.floor(venue.rating || 4)) +
-                ((venue.rating || 4) % 1 >= 0.5 ? '½' : '');
+  const stars = formatHalfStars(venue.rating);
+  const halfRating = formatHalfRating(venue.rating);
 
   const handleCardClick = () => {
     onSelect(venue);
@@ -80,7 +80,7 @@ export default function VenueCard(props = {}) {
           </div>
 
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-            <span className="card-rating-badge">{stars} {venue.rating}</span>
+            <span className="card-rating-badge">{stars} {halfRating}</span>
             <button
               className={`card-heart-btn ${isFavorite ? 'favorited' : ''}`}
               onClick={handleFavoriteClick}

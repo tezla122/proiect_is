@@ -216,4 +216,24 @@ public class VenueRepository {
 
         return newReview;
     }
+
+    public Review recordReviewVote(int venueId, String reviewId, String type) {
+        List<Review> revs = venueReviews.get(venueId);
+        if (revs == null) return null;
+        for (Review r : revs) {
+            if (reviewId != null && reviewId.equals(r.getId())) {
+                if ("up".equalsIgnoreCase(type)) {
+                    r.setUpvotes(r.getUpvotes() + 1);
+                } else if ("down".equalsIgnoreCase(type)) {
+                    r.setDownvotes(r.getDownvotes() + 1);
+                } else if ("cancel_up".equalsIgnoreCase(type)) {
+                    r.setUpvotes(Math.max(0, r.getUpvotes() - 1));
+                } else if ("cancel_down".equalsIgnoreCase(type)) {
+                    r.setDownvotes(Math.max(0, r.getDownvotes() - 1));
+                }
+                return r;
+            }
+        }
+        return null;
+    }
 }

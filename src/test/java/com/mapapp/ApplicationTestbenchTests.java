@@ -1,0 +1,259 @@
+package com.mapapp;
+
+import com.mapapp.model.*;
+import com.mapapp.repository.ReservationRepository;
+import com.mapapp.repository.UserRepository;
+import com.mapapp.repository.VenueRepository;
+import com.mapapp.service.AuthService;
+import com.mapapp.service.ReservationService;
+import com.mapapp.service.UserPointsService;
+import com.mapapp.service.VenueService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest
+@ActiveProfiles("test")
+public class ApplicationTestbenchTests {
+
+    @Autowired
+    private ReservationService reservationService;
+
+    @Autowired
+    private ReservationRepository reservationRepository;
+
+    @Autowired
+    private VenueRepository venueRepository;
+
+    @Autowired
+    private VenueService venueService;
+
+    @Autowired
+    private AuthService authService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private UserPointsService userPointsService;
+
+    @Test
+    @DisplayName("Testbench 1: Multiple reservations for the same user succeed without restrictions")
+    public void testMultipleReservationsAllowed() {
+        // Create a test user
+        String email = "multi_book_" + System.currentTimeMillis() + "@test.com";
+        AuthResponse authRes = authService.register("Tester Multi", email, "Parola123!");
+        String userId = authRes.getUser().getId();
+        assertNotNull(userId);
+
+        // Create Reservation #1 (Free)
+        ReservationRequest req1 = new ReservationRequest();
+        req1.setVenueId(1);
+        req1.setVenueName("Baracca");
+        req1.setGuestName("Tester Multi");
+        req1.setGuestPhone("0721111111");
+        req1.setDate("2026-12-01");
+        req1.setTime("19:00");
+        req1.setPartySize(2);
+        req1.setPaymentType("FREE_RESERVATION");
+
+        Map<String, Object> res1 = reservationService.createReservation(req1, userId);
+        assertNotNull(res1.get("reservation"));
+        Reservation r1 = (Reservation) res1.get("reservation");
+        assertEquals("CONFIRMED", r1.getStatus());
+
+        // Create Reservation #2 (Free) for the same user at another venue
+        ReservationRequest req2 = new ReservationRequest();
+        req2.setVenueId(2);
+        req2.setVenueName("Klausen Burger");
+        req2.setGuestName("Tester Multi");
+        req2.setGuestPhone("0721111111");
+        req2.setDate("2026-12-02");
+        req2.setTime("20:00");
+        req2.setPartySize(4);
+        req2.setPaymentType("FREE_RESERVATION");
+
+        Map<String, Object> res2 = reservationService.createReservation(req2, userId);
+        assertNotNull(res2.get("reservation"));
+        Reservation r2 = (Reservation) res2.get("reservation");
+        assertEquals("CONFIRMED", r2.getStatus());
+
+        // Create Reservation #3 (Simulated Card deposit 50 RON)
+        ReservationRequest req3 = new ReservationRequest();
+        req3.setVenueId(1);
+        req3.setVenueName("Baracca");
+        req3.setGuestName("Tester Multi");
+        req3.setGuestPhone("0721111111");
+        req3.setDate("2026-12-03");
+        req3.setTime("21:00");
+        req3.setPartySize(2);
+        req3.setPaymentType("DEPOSIT_PAID");
+        req3.setCardBrand("Visa");
+        req3.setCardLast4("4242");
+
+        Map<String, Object> res3 = reservationService.createReservation(req3, userId);
+        assertNotNull(res3.get("reservation"));
+        Reservation r3 = (Reservation) res3.get("reservation");
+        assertEquals("CONFIRMED", r3.getStatus());
+        assertEquals("PAID", r3.getPaymentStatus());
+        assertEquals("Visa", r3.getCardBrand());
+        assertEquals("4242", r3.getCardLast4());
+
+        // Verify all 3 reservations are saved and returned for this user
+        List<Reservation> userReservations = reservationService.getReservationsForUser(userId);
+        assertTrue(userReservations.size() >= 3, "User should have at least 3 active reservations");
+    }
+
+    @Test
+    @DisplayName("Testbench 2: VIP Points reservation succeeds with points and fails when insufficient")
+    public void testVipPointsReservation() {
+        String email = "vip_pts_" + System.currentTimeMillis() + "@test.com";
+        AuthResponse authRes = authService.register("VIP User", email, "Parola123!");
+        String userId = authRes.getUser().getId();
+
+        // Credit points to user: 150 points
+        User user = userRepository.findById(userId).orElseThrow();
+        user.setPoints(150);
+        userRepository.save(user);
+
+        // Make VIP reservation using 100 points
+        ReservationRequest vipReq = new ReservationRequest();
+        vipReq.setVenueId(3);
+        vipReq.setVenueName("Roots Urban Tastery");
+        vipReq.setGuestName("VIP User");
+        vipReq.setGuestPhone("0722222222");
+        vipReq.setDate("2026-12-05");
+        vipReq.setTime("18:30");
+        vipReq.setPartySize(2);
+        vipReq.setPaymentType("VIP_POINTS");
+
+        Map<String, Object> res = reservationService.createReservation(vipReq, userId);
+        Reservation savedRes = (Reservation) res.get("reservation");
+        assertEquals("CONFIRMED", savedRes.getStatus());
+        assertEquals("POINTS", savedRes.getPaymentStatus());
+
+        // Check user points were deducted from 150 to 50
+        User updated = userRepository.findById(userId).orElseThrow();
+        assertEquals(50, updated.getPoints());
+
+        // Attempting another VIP points reservation with 50 points should throw
+        assertThrows(IllegalArgumentException.class, () -> {
+            reservationService.createReservation(vipReq, userId);
+        });
+    }
+
+    @Test
+    @DisplayName("Testbench 3: Guest (unauthenticated) can make reservations")
+    public void testGuestReservation() {
+        ReservationRequest req = new ReservationRequest();
+        req.setVenueId(4);
+        req.setVenueName("Samsara Foodhouse");
+        req.setGuestName("Guest User");
+        req.setGuestPhone("0733333333");
+        req.setDate("2026-12-10");
+        req.setTime("13:00");
+        req.setPartySize(3);
+        req.setPaymentType("FREE_RESERVATION");
+
+        Map<String, Object> res = reservationService.createReservation(req, null);
+        assertNotNull(res.get("reservation"));
+        Reservation r = (Reservation) res.get("reservation");
+        assertNull(r.getUserId());
+        assertEquals("Guest User", r.getGuestName());
+        assertEquals("CONFIRMED", r.getStatus());
+    }
+
+    @Test
+    @DisplayName("Testbench 4: Anti-farming review rule enforces 1 standard review per venue, but unlimited trusted receipt reviews")
+    public void testReviewAntiFarmingRule() {
+        String email = "reviewer_" + System.currentTimeMillis() + "@test.com";
+        AuthResponse authRes = authService.register("Reviewer Test", email, "Parola123!");
+        String userId = authRes.getUser().getId();
+
+        // 1. Submit standard review (15 pts) -> Should succeed
+        Review standardRev1 = new Review();
+        standardRev1.setAuthor("Reviewer Test");
+        standardRev1.setRating(5);
+        standardRev1.setComment("Excelent prima dată!");
+        standardRev1.setVibe("luxury");
+        standardRev1.setTrusted(false);
+
+        Review created1 = venueService.addReview(1, standardRev1, userId);
+        assertNotNull(created1.getId());
+        assertFalse(created1.isTrusted());
+
+        // 2. Submit second standard review at same venue -> MUST fail with anti-farming error
+        Review standardRev2 = new Review();
+        standardRev2.setAuthor("Reviewer Test");
+        standardRev2.setRating(4);
+        standardRev2.setComment("A doua recenzie standard ar trebui blocată");
+        standardRev2.setTrusted(false);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            venueService.addReview(1, standardRev2, userId);
+        });
+        assertTrue(ex.getMessage().contains("Ai trimis deja o recenzie standard"),
+                "Should notify user that standard reviews are limited to 1 per venue");
+
+        // 3. Submit trusted review with receipt -> MUST succeed (bon fiscal has no limit)
+        Review trustedRev = new Review();
+        trustedRev.setAuthor("Reviewer Test");
+        trustedRev.setRating(5);
+        trustedRev.setComment("Am venit din nou cu bon fiscal!");
+        trustedRev.setVibe("luxury");
+        trustedRev.setTrusted(true);
+        trustedRev.setReceiptImageUrl("https://demo-receipt.png");
+
+        Review createdTrusted = venueService.addReview(1, trustedRev, userId);
+        assertNotNull(createdTrusted.getId());
+        assertTrue(createdTrusted.isTrusted());
+    }
+
+    @Test
+    @DisplayName("Testbench 5: Auth, Login, Me and Favorites")
+    public void testAuthAndFavorites() {
+        String email = "fav_test_" + System.currentTimeMillis() + "@test.com";
+        AuthResponse regRes = authService.register("Fav User", email, "Parola123!");
+        String userId = regRes.getUser().getId();
+
+        // Login
+        AuthResponse loginRes = authService.login(email, "Parola123!");
+        assertNotNull(loginRes.getToken());
+        assertEquals("Fav User", loginRes.getUser().getName());
+
+        // Toggle favorite (add)
+        boolean added = authService.toggleFavorite(userId, 5);
+        assertTrue(added);
+
+        // Toggle again (remove)
+        boolean removed = authService.toggleFavorite(userId, 5);
+        assertFalse(removed);
+    }
+
+    @Test
+    @DisplayName("Testbench 6: Leaderboard rankings calculation")
+    public void testLeaderboardRanking() {
+        List<LeaderboardEntry> entries = userPointsService.getWeeklyLeaderboard(null);
+        assertNotNull(entries);
+        assertFalse(entries.isEmpty());
+        // Verify entries have rank and names
+        LeaderboardEntry top = entries.get(0);
+        assertEquals(1, top.getRank());
+        assertNotNull(top.getName());
+    }
+
+    @Test
+    @DisplayName("Testbench 7: Venues are properly loaded from database/json")
+    public void testVenuesLoaded() {
+        List<Venue> allVenues = venueRepository.findAll();
+        assertNotNull(allVenues);
+        assertTrue(allVenues.size() >= 50, "Should load all Cluj venues");
+    }
+}

@@ -1,0 +1,170 @@
+================================================================================
+          CLUJ EXPLORER — RAPORT COMPLET TESTBENCH & FUNCTIONALITATI
+                     Data generare: 21 Noiembrie 2026
+                     Locatie proiect: D:\map-app
+================================================================================
+
+Acest document contine rezultatele detaliate ale testbench-ului pentru proiectul
+Cluj Explorer (Spring Boot 3.2.5 + React 18 / MapLibre GL).
+Include atat functionalitatile validate ca functionale, cat si cele care prezinta
+limitari sau necesita servicii externe configurate, impreuna cu explicatiile tehnice.
+
+================================================================================
+1. REZULTATE TESTE AUTOMATE (TESTBENCH)
+================================================================================
+Au fost rulate 7 suite de teste JUnit 5 de integrare complete:
+- Test 1: Rezervari multiple consecutive pentru acelasi utilizator -> [PASSED]
+- Test 2: Rezervare VIP cu deducere 100 puncte Explorer -> [PASSED]
+- Test 3: Rezervare ca oaspete neautentificat (Guest) -> [PASSED]
+- Test 4: Regula anti-farming la recenzii (1 recenzie standard, nelimitat cu bon) -> [PASSED]
+- Test 5: Autentificare, Login JWT, Profil si sistem Favorite -> [PASSED]
+- Test 6: Calcul si clasament saptamanal Leaderboard -> [PASSED]
+- Test 7: Incarcare integrala baza de date localuri Cluj (205 restaurante/cafenele) -> [PASSED]
+- Build Frontend Vite (HTML, CSS 135KB, JS 1045KB) -> [PASSED]
+- Validare servere de harti OSM & Carto Voyager -> [PASSED]
+
+Status global Testbench: 100% SUCCES (0 Failures, 0 Errors).
+
+================================================================================
+2. CE MERGE (FUNCTIONALITATI VALIDATE IN APLICATIE)
+================================================================================
+
+[✓] REZERVARI MESE MULTIPLE SI NELIMITATE
+  - Utilizatorii (atat cei conectati, cat si oaspetii) pot face oricate rezervari doresc
+    consecutive, la acelasi local sau la localuri diferite.
+  - S-a eliminat blocajul din interfata: dupa emiterea biletului digital de confirmare,
+    exista acum butonul vizibil "➕ Fa inca o rezervare" care reseteaza formularul curat.
+  - De asemenea, la inchiderea ferestrei si redeschiderea la orice local, datele se reseteaza
+    automat, permitand rezervari ulterioare nelimitate.
+  - Toate rezervările se salveaza in baza de date si apar in tab-ul "📅 Rezervarile Mele" din profil.
+
+[✓] PLATA INTERACTIVA CU CARDUL BANCAR (SIMULARE 3D SECURE & ALGORITM LUHN)
+  - Nu mai da eroare si nu mai blocheaza utilizatorul cand este apasat butonul de plata!
+  - Include un card bancar 3D animat cu previzualizare in timp real a datelor introduse.
+  - Detectare automata de brand: Visa, Mastercard, Amex, Maestro.
+  - Validare matematica oficiala prin algoritmul Luhn pentru numerele de card.
+  - Butoane rapide de carduri de test cu Luhn valid: Visa (4242), Mastercard (5555), Revolut (4532).
+  - Simulare interactiva de autorizare bancara 3D Secure 2.0 (Banca Transilvania) cu cod SMS OTP.
+  - Dupa autorizare, se emite biletul VIP cu mentiunea "💳 Garantie 50 RON Platita (Card Visa •••• 4242)"
+    si status CONFIRMED / PAID in sistem.
+
+[✓] REZERVARE VIP CU PUNCTE EXPLORER
+  - Utilizatorii care au strans minim 100 de puncte din recenzii pot alege optiunea VIP cu Puncte.
+  - Nu necesita card bancar; sistemul scade automat 100 de puncte din soldul utilizatorului
+    si emite biletul VIP cu statut confirmat.
+
+[✓] REZERVARE STANDARDA GRATUITA (0 RON)
+  - Oricine poate rezerva gratuit o masa cu plata directa la restaurant in momentul consumatiei.
+  - Functioneaza atat pentru utilizatori inregistrati, cat si pentru oaspeti fara cont.
+
+[✓] HARTA INTERACTIVA MULTI-LAYER (REZOLVARE ECRAN NEGRU)
+  - S-a eliminat definitiv problema ecranului negru cauzata de blocajele tile-urilor vechi Google.
+  - Harta foloseste un stack robust cu dublu fallback:
+    1. Carto Voyager (vectorial / stradal rapid si modern) ca mod implicit.
+    2. OpenStreetMap Standard (tile.openstreetmap.org) permanent activ ca suport de baza.
+    3. Esri World Imagery (satelit de inalta rezolutie).
+  - Header-e anti-cache adaugate pentru a preveni memorarea placilor corupte in browser.
+  - Buton recentrare rapida "📍 Cluj" in bara de sus.
+  - Comutator intuitiv "🗺️ Stradal / 🛰️ Satelit".
+  - S-a dezactivat saritura automata la geolocatia fizica a utilizatorului la pornire,
+    astfel incat harta ramane stabila centrat pe centrul Clujului.
+
+[✓] SISTEMUL DE FAVORITE (GUEST & LOGGED-IN)
+  - Apasarea pe inimioara de pe cartonas sau popup adauga/sterge localul din favorite.
+  - S-a reparat click-ul pe inima (stopPropagation) pentru a nu mai deschide accidental localul.
+  - Pentru oaspeti (neconectati): favoritele se retin instant in localStorage.
+  - Cand oaspetele se inregistreaza sau se conecteaza, favoritele locale sunt migrate
+    automat in contul de utilizator din baza de date.
+
+[✓] PANOU RECENZII (PIN BOARD) & SISTEMUL DE VIBE-URI DINAMICE
+  - Afisare biletele rotite pe panou din pluta cu culori si note personalizate.
+  - Fiecare recenzie trimisa actualizeaza automat procente live in Vibe Bar si recalculul
+    vibe-ului dominant al localului (ex: Romantic, Terrace, Specialty, Luxury, Cozy, Chill etc.).
+  - Bonus "Pioneer" (+35 puncte pentru primele recenzii la un local nou).
+  - Bonus "Oracle" (+20 puncte daca vibe-ul ales corespunde cu cel dominant).
+
+[✓] RECENZII VERIFICATE CU BON FISCAL (TRUSTED RECEIPT)
+  - Permite incarcarea pozei cu bonul fiscal sau folosirea bonului demonstrativ Cluj (128.50 RON).
+  - Ofera recompense mari: +75 puncte pentru prima verificare si +25 puncte pentru urmatoarele.
+  - Permite recenzii nelimitate la acelasi local!
+
+[✓] CLASAMENT SAPTAMANAL (LEADERBOARD)
+  - Afiseaza podiumul celor mai activi exploratori din Cluj cu medalii (🥇, 🥈, 🥉).
+  - Niveluri si titluri de rang: "Cluj Legend", "Master Gourmet", "Vibe Hunter", "Novice Foodie".
+  - Numaratoare inversa pana la resetarea saptamanala de duminica noaptea.
+
+[✓] PANOU DE ADMINISTRARE (ADMIN PANEL)
+  - Accesibil doar utilizatorilor cu rol ADMIN.
+  - Permite vizualizarea tuturor conturilor, suspendarea (ban) si reactivarea lor.
+  - Vizualizarea tuturor rezervarilor din sistem.
+
+[✓] PORNIRE USOARA FARA DEPENDINTE COMPLICATE (ZERO-SETUP)
+  - `run.ps1` porneste aplicatia pe PowerShell cu un singur click sau comanda.
+  - `run.bat` a fost rescris cu etichete batch sigure (s-a eliminat eroarea "... was unexpected at this time").
+  - Daca PostgreSQL nu este instalat sau Docker nu e pornit, scriptul comuta automat
+    pe H2 Database in memorie, astfel incat aplicatia porneste garantat in cateva secunde.
+
+================================================================================
+3. CE NU MERGE SAU DE CE APAREAU LIMITARI (EXPLICATII EXACTE)
+================================================================================
+
+1. DE CE ZICEA "AI DEJA O REZERVARE FACUTA" / DE CE SE PUTEA FACE DOAR O REZERVARE?
+   -----------------------------------------------------------------------------
+   Cauza 1 (Frontend): In `ReservationModal.jsx`, starea `confirmedReservation` ramanea
+   setata cu biletul rezervarii anterioare. Cand utilizatorul incerca sa rezerve din nou,
+   fereastra modal afisa biletul gata emis in loc sa arate formularul de rezervare.
+   -> REZOLVAT: Am adaugat resetarea automata la deschidere si butonul "➕ Fa inca o rezervare".
+   
+   Cauza 2 (Confuzie Recenzie vs Rezervare): In `ReviewPinBoard.jsx` si `VenueService.java`
+   exista mesajul:
+   "Limita de o singura recenzie standard per local a fost atinsa. Pentru a adauga o noua
+    experienta, trimite o Recenzie Verificata cu bon fiscal!"
+   Aceasta este o regula anti-spam (pentru a impiedica acumularea infinita de puncte gratuite
+   fara vizita reala). Nu a fost o restrictie pe rezervari, ci pe recenzii standard. Rezervarile
+   au fost si raman 100% nelimitate.
+
+2. PLATA REALA CU CARD PRIN STRIPE (CHECKOUT EXTERN REDIRECT):
+   -----------------------------------------------------------
+   De ce nu redirectioneaza pe pagina oficiala stripe.com?
+   - Procesatorul real Stripe necesita o cheie secreta valida de test/productie:
+     `STRIPE_SECRET_KEY=sk_test_...` configurata in fisierul `application.properties`.
+   - In codul initial, daca cheia nu era configurata, apasarea pe buton arunca exceptia
+     `IllegalStateException: Stripe nu este configurat` si utilizatorul ramanea blocat.
+   - Solutie implementata: In loc sa blocheze aplicatia, sistemul declanseaza acum
+     simulatorul virtual interactiv de card (Luhn + 3D Secure BT), functionand impecabil
+     chiar si fara cont sau cheie Stripe. Daca ulterior introduceti o cheie Stripe valida,
+     aplicatia va genera automat sesiunea oficiala Stripe Checkout.
+
+3. CONEXIUNEA LA POSTGRESQL FARA DOCKER DESKTOP:
+   ----------------------------------------------
+   De ce nu se conecteaza pe portul 5432 daca PostgreSQL nu e pornit?
+   - Modul implicit din `application.properties` este configurat pentru baza de date PostgreSQL.
+   - Daca Docker Desktop nu ruleaza sau utilizatorul nu are PostgreSQL instalat ca serviciu Windows,
+     conexiunea pe portul 5432 esueaza normal cu "Connection refused".
+   - Solutie implementata: Scripturile `run.ps1` si `run.bat` testeaza activ conexiunea la 5432;
+     daca portul este inchis, activeaza automat profilul H2 in-memory si incarca datele demo
+     instantaneu, fara nicio eroare pentru utilizator.
+
+4. REZERVAREA VIP CU PUNCTE CAND NU AI SUFICIENTE PUNCTE:
+   ------------------------------------------------------
+   - Daca un utilizator are sub 100 de puncte in cont sau este oaspete neautentificat,
+     optiunea "Rezervare VIP cu Puncte Explorer" afiseaza avertismentul:
+     "Puncte insuficiente! Ai X puncte, dar sunt necesare 100."
+   - Aceasta este o limitare de business legitima pentru a incuraja utilizatorii sa scrie
+     recenzii si sa adauge bonuri fiscale pentru a castiga puncte.
+
+================================================================================
+4. CUM SE RULEAZA APLICATIA
+================================================================================
+Deschideti un terminal in `D:\map-app` si executati:
+
+  .\run.ps1
+    (sau dublu-click pe run.bat)
+
+Aplicatia va deschide automat:
+- Backend REST API: http://localhost:8080
+- Frontend Interactiv: http://localhost:5173
+
+Pentru a rula oricand testbench-ul automat:
+  .\testbench.ps1
+================================================================================

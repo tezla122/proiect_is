@@ -365,7 +365,7 @@ export default function App() {
           const breakdown = calculateVibeBreakdown(updatedVibeVotes, customVibes);
           const newDominant = breakdown.dominantVibe;
 
-          const updatedVenue = {
+          return {
             ...v,
             rating: newAvgRating,
             review: newReview.comment,
@@ -374,15 +374,59 @@ export default function App() {
             dominantVibe: newDominant,
             vibe: newDominant
           };
-
-          if (activePinBoardVenue && activePinBoardVenue.id === venueId) {
-            setActivePinBoardVenue(updatedVenue);
-          }
-
-          return updatedVenue;
         }
         return v;
       });
+    });
+
+    setActivePinBoardVenue((prev) => {
+      if (!prev || prev.id !== venueId) return prev;
+      const currentReviews = prev.reviews || [];
+      const updatedReviews = [newReview, ...currentReviews];
+      const newSum = updatedReviews.reduce((acc, r) => acc + (r.rating || 5), 0);
+      const newAvgRating = Math.round((newSum / updatedReviews.length) * 2) / 2;
+      const updatedVibeVotes = { ...(prev.vibeVotes || {}) };
+      const vibesToRecord = newReview.vibes && newReview.vibes.length > 0
+        ? newReview.vibes
+        : (newReview.vibe ? [newReview.vibe] : []);
+      vibesToRecord.forEach((vb) => {
+        if (vb) updatedVibeVotes[vb] = (updatedVibeVotes[vb] || 0) + 1;
+      });
+      const breakdown = calculateVibeBreakdown(updatedVibeVotes, customVibes);
+      return {
+        ...prev,
+        rating: newAvgRating,
+        review: newReview.comment,
+        reviews: updatedReviews,
+        vibeVotes: updatedVibeVotes,
+        dominantVibe: breakdown.dominantVibe,
+        vibe: breakdown.dominantVibe
+      };
+    });
+
+    setSelectedVenue((prev) => {
+      if (!prev || prev.id !== venueId) return prev;
+      const currentReviews = prev.reviews || [];
+      const updatedReviews = [newReview, ...currentReviews];
+      const newSum = updatedReviews.reduce((acc, r) => acc + (r.rating || 5), 0);
+      const newAvgRating = Math.round((newSum / updatedReviews.length) * 2) / 2;
+      const updatedVibeVotes = { ...(prev.vibeVotes || {}) };
+      const vibesToRecord = newReview.vibes && newReview.vibes.length > 0
+        ? newReview.vibes
+        : (newReview.vibe ? [newReview.vibe] : []);
+      vibesToRecord.forEach((vb) => {
+        if (vb) updatedVibeVotes[vb] = (updatedVibeVotes[vb] || 0) + 1;
+      });
+      const breakdown = calculateVibeBreakdown(updatedVibeVotes, customVibes);
+      return {
+        ...prev,
+        rating: newAvgRating,
+        review: newReview.comment,
+        reviews: updatedReviews,
+        vibeVotes: updatedVibeVotes,
+        dominantVibe: breakdown.dominantVibe,
+        vibe: breakdown.dominantVibe
+      };
     });
   };
 

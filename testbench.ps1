@@ -25,7 +25,7 @@ function Run-Step([string]$Name, [scriptblock]$Action) {
 }
 
 # 1. Verificare compilare Backend & Executare JUnit Tests
-Run-Step "Compilare Backend & Executare Teste JUnit (7 teste automate)" {
+Run-Step "Compilare Backend & Executare Teste JUnit (9 teste automate)" {
     & .\mvnw.cmd test
     if ($LASTEXITCODE -ne 0) {
         throw "Maven test a esuat cu codul de iesire $LASTEXITCODE"
@@ -40,16 +40,20 @@ Run-Step "Compilare & Build Frontend Vite (React 18)" {
     }
 }
 
-# 3. Verificare integritate Tile Server Maps (OSM, Carto, Esri)
-Run-Step "Verificare disponibilitate servere de harti (Carto Voyager & OSM)" {
-    $cartoUrl = "https://basemaps.cartocdn.com/rastertiles/voyager/15/18534/11463.png"
+# 3. Verificare integritate Tile Server Maps (Esri Street Map & World Imagery)
+Run-Step "Verificare disponibilitate servere de harti (Esri StreetMap, Esri Satellite & OSM)" {
+    $esriStreet = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/15/11463/18534"
+    $esriSat = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/11463/18534"
     $osmUrl = "https://tile.openstreetmap.org/15/18534/11463.png"
     
-    $req1 = Invoke-WebRequest -Uri $cartoUrl -Method Head -TimeoutSec 5 -UseBasicParsing -UserAgent "Mozilla/5.0"
-    if ($req1.StatusCode -ne 200) { throw "Carto Voyager indisponibil: $($req1.StatusCode)" }
+    $req1 = Invoke-WebRequest -Uri $esriStreet -Method Head -TimeoutSec 5 -UseBasicParsing -UserAgent "Mozilla/5.0"
+    if ($req1.StatusCode -ne 200) { throw "Esri Street Map indisponibil: $($req1.StatusCode)" }
 
-    $req2 = Invoke-WebRequest -Uri $osmUrl -Method Head -TimeoutSec 5 -UseBasicParsing -UserAgent "ClujExplorerTest/1.0"
-    if ($req2.StatusCode -ne 200) { throw "OpenStreetMap indisponibil: $($req2.StatusCode)" }
+    $req2 = Invoke-WebRequest -Uri $esriSat -Method Head -TimeoutSec 5 -UseBasicParsing -UserAgent "Mozilla/5.0"
+    if ($req2.StatusCode -ne 200) { throw "Esri World Imagery indisponibil: $($req2.StatusCode)" }
+
+    $req3 = Invoke-WebRequest -Uri $osmUrl -Method Head -TimeoutSec 5 -UseBasicParsing -UserAgent "ClujExplorerTest/1.0"
+    if ($req3.StatusCode -ne 200) { throw "OpenStreetMap indisponibil: $($req3.StatusCode)" }
 }
 
 # 4. Verificare fisiere critice proiect

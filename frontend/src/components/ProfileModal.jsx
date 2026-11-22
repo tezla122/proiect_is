@@ -98,7 +98,17 @@ export default function ProfileModal(props = {}) {
               <div className="profile-grid">
                 {userFavorites.map((v) => (
                   <div key={v.id} className="profile-venue-card">
-                    <img src={v.imageUrl} alt={v.name} className="profile-card-img" />
+                    <img
+                      src={v.imageUrl}
+                      alt={v.name}
+                      className="profile-card-img"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = v.type === 'cafe'
+                          ? 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800'
+                          : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800';
+                      }}
+                    />
                     <div className="profile-card-body">
                       <div className="profile-card-header">
                         <h4>{v.name}</h4>

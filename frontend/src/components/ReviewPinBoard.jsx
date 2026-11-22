@@ -35,10 +35,27 @@ function InteractiveHalfStarRating({ value, onChange }) {
     onChange(Math.max(1, starVal));
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      onChange(Math.min(5, value + 0.5));
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      onChange(Math.max(1, value - 0.5));
+    }
+  };
+
   return (
     <div className="interactive-star-picker-wrap">
       <div
         className="interactive-stars-row"
+        tabIndex={0}
+        role="slider"
+        aria-label="Alege rating-ul în trepte de jumătate de stea (folosește săgețile stânga/dreapta)"
+        aria-valuenow={value}
+        aria-valuemin={1}
+        aria-valuemax={5}
+        onKeyDown={handleKeyDown}
         onMouseLeave={() => setHoverVal(null)}
       >
         {[1, 2, 3, 4, 5].map((starIdx) => {

@@ -183,6 +183,10 @@ export default function ClujMap(props = {}) {
       window.removeEventListener('resize', handleResize);
       clearTimeout(t1);
       clearTimeout(t2);
+      if (activePopupRef.current) {
+        activePopupRef.current.remove();
+        activePopupRef.current = null;
+      }
       map.remove();
       mapRef.current = null;
     };
@@ -369,10 +373,15 @@ export default function ClujMap(props = {}) {
       </span>`
     ).join('') + (breakdown.otherPercent > 0 ? `<span class="popup-vibe-pill other">Altele <strong>${breakdown.otherPercent}%</strong></span>` : '');
 
+    const fallbackImage = venue.type === 'cafe'
+      ? 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800'
+      : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800';
+    const safeImageUrl = venue.imageUrl || fallbackImage;
+
     const popupNode = document.createElement('div');
     popupNode.className = 'rich-popup-card';
     popupNode.innerHTML = `
-      <div class="popup-image" style="background-image: url('${venue.imageUrl}');">
+      <div class="popup-image" style="background-image: url('${safeImageUrl}');">
         <span class="popup-badge" style="background-color: ${dominant.color}dd;">
           ${dominant.emoji} ${dominant.label} (${dominant.percent}%)
         </span>
@@ -434,11 +443,13 @@ export default function ClujMap(props = {}) {
 
     const favBtn = popupNode.querySelector(`#btn-fav-${venue.id}`);
     if (favBtn) {
+      let currentFav = isFav;
       favBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         onToggleFavorite(venue.id);
-        const nowFav = !isFav;
-        favBtn.innerHTML = nowFav ? '❤️' : '🤍';
+        currentFav = !currentFav;
+        favBtn.innerHTML = currentFav ? '❤️' : '🤍';
+        favBtn.classList.toggle('active', currentFav);
       });
     }
 

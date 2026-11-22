@@ -1,6 +1,6 @@
 ================================================================================
           CLUJ EXPLORER — RAPORT COMPLET TESTBENCH & FUNCTIONALITATI
-                     Data generare: 21 Noiembrie 2026
+                     Data generare: 22 Noiembrie 2026
                      Locatie proiect: D:\map-app
 ================================================================================
 
@@ -12,18 +12,20 @@ limitari sau necesita servicii externe configurate, impreuna cu explicatiile teh
 ================================================================================
 1. REZULTATE TESTE AUTOMATE (TESTBENCH)
 ================================================================================
-Au fost rulate 7 suite de teste JUnit 5 de integrare complete:
+Au fost rulate 9 suite de teste JUnit 5 de integrare complete:
 - Test 1: Rezervari multiple consecutive pentru acelasi utilizator -> [PASSED]
 - Test 2: Rezervare VIP cu deducere 100 puncte Explorer -> [PASSED]
 - Test 3: Rezervare ca oaspete neautentificat (Guest) -> [PASSED]
 - Test 4: Regula anti-farming la recenzii (1 recenzie standard, nelimitat cu bon) -> [PASSED]
 - Test 5: Autentificare, Login JWT, Profil si sistem Favorite -> [PASSED]
 - Test 6: Calcul si clasament saptamanal Leaderboard -> [PASSED]
-- Test 7: Incarcare integrala baza de date localuri Cluj (205 restaurante/cafenele) -> [PASSED]
-- Build Frontend Vite (HTML, CSS 135KB, JS 1045KB) -> [PASSED]
-- Validare servere de harti OSM & Carto Voyager -> [PASSED]
+- Test 7: Incarcare integrala baza de date localuri Cluj (restaurante/cafenele) -> [PASSED]
+- Test 8: Cerere eveniment personalizat (nunta, corporate, 50+ pers) -> [PASSED]
+- Test 9: Voturi upvote / downvote si scor de comunitate pe recenzii -> [PASSED]
+- Build Frontend Vite (HTML, CSS 160KB, JS 1068KB) -> [PASSED]
+- Validare servere de harti Esri StreetMap, Esri Satellite & OSM -> [PASSED]
 
-Status global Testbench: 100% SUCCES (0 Failures, 0 Errors).
+Status global Testbench: 100% SUCCES (4/4 PASSED, 0 Failures, 0 Errors).
 
 ================================================================================
 2. CE MERGE (FUNCTIONALITATI VALIDATE IN APLICATIE)
@@ -37,6 +39,16 @@ Status global Testbench: 100% SUCCES (0 Failures, 0 Errors).
   - De asemenea, la inchiderea ferestrei si redeschiderea la orice local, datele se reseteaza
     automat, permitand rezervari ulterioare nelimitate.
   - Toate rezervările se salveaza in baza de date si apar in tab-ul "📅 Rezervarile Mele" din profil.
+
+[✓] SOLICITARE PERSONALIZATA PENTRU EVENIMENTE SPECIALE & GRUPURI MARI
+  - Comutator direct in modalul de rezervare intre "Rezervare Masa (1-8 pers)" si
+    "Eveniment Privat / Grup Mare (Nunta, 10-100+ pers)".
+  - Suport pentru tipuri de eveniment: Nunta / Cununie, Botez, Corporate / Team Dinner,
+    Aniversare, Grup Mare (20-50+ pers) sau Alta Solicitare Speciala.
+  - Selectie numar estimat de oaspeti (cu butoane rapide 15, 25, 50, 75, 100 pers sau tastare libera pana la 500),
+    interval orar preferat, pachete de servicii bifabile (terasa integrala, meniu degustare, open bar,
+    DJ/sonorizare, proiector, tort propriu), estimare buget per persoana si camp generos pentru mesaje detaliate.
+  - La transmitere, se emite "CLUJ EVENT PASS" si managerul este notificat cu toate detaliile organizatorului.
 
 [✓] PLATA INTERACTIVA CU CARDUL BANCAR (SIMULARE 3D SECURE & ALGORITM LUHN)
   - Nu mai da eroare si nu mai blocheaza utilizatorul cand este apasat butonul de plata!
@@ -57,17 +69,33 @@ Status global Testbench: 100% SUCCES (0 Failures, 0 Errors).
   - Oricine poate rezerva gratuit o masa cu plata directa la restaurant in momentul consumatiei.
   - Functioneaza atat pentru utilizatori inregistrati, cat si pentru oaspeti fara cont.
 
-[✓] HARTA INTERACTIVA MULTI-LAYER (REZOLVARE ECRAN NEGRU)
-  - S-a eliminat definitiv problema ecranului negru cauzata de blocajele tile-urilor vechi Google.
-  - Harta foloseste un stack robust cu dublu fallback:
-    1. Carto Voyager (vectorial / stradal rapid si modern) ca mod implicit.
-    2. OpenStreetMap Standard (tile.openstreetmap.org) permanent activ ca suport de baza.
-    3. Esri World Imagery (satelit de inalta rezolutie).
-  - Header-e anti-cache adaugate pentru a preveni memorarea placilor corupte in browser.
-  - Buton recentrare rapida "📍 Cluj" in bara de sus.
-  - Comutator intuitiv "🗺️ Stradal / 🛰️ Satelit".
-  - S-a dezactivat saritura automata la geolocatia fizica a utilizatorului la pornire,
-    astfel incat harta ramane stabila centrat pe centrul Clujului.
+[✓] BARA DE VIBE-URI CU SCROLL ORIZONTAL & BUTOANE NAVIGARE (‹ ›)
+  - Meniul orizontal de vibe-uri are sageti elegante de navigare stanga (‹) si dreapta (›),
+    suport nativ pentru rotita mouse-ului (wheel scroll convertit pe orizontala) si bara subtire
+    vizibila de scroll, asigurand accesibilitate facila pe desktop si mobil.
+
+[✓] SISTEM MULTI-VIBE (PANA LA 3 VIBE-URI) & FILTRARE FLEXIBILA (OR / AND)
+  - Utilizatorul poate alege pana la 3 vibe-uri atunci cand lasa o recenzie.
+  - In bara laterala, utilizatorul poate selecta mai multe vibe-uri simultan, cu comutator
+    subtil intre modul "Oricare" (OR) si "Toate" (AND).
+
+[✓] FORMAT UNIFORM DE STELE ROTUNJITE LA JUMATATE (1, 1.5, 2, ..., 5.0)
+  - S-au eliminat fractiile ciudate (de tipul 2.1 sau 4.2). Toate ratingurile din aplicatie
+    sunt standardizate in trepte de 0.5 (1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5), atat la afisare,
+    cat si la selectorul interactiv de stele cu selectie jumatate/stea plina.
+
+[✓] VOTURI DE COMUNITATE (UPVOTE / DOWNVOTE) SI FEED UNIFICAT DE RECENZII
+  - Fiecare recenzie dispune de pastile compacte de upvote / downvote (▲ scor ▼).
+  - Comutator intre modul "📌 Bord" (biletele pe panou din pluta) si "📑 Lista" (feed modern tip Airbnb/Linear).
+  - Filtre rapide dupa stele (★5, ★4+), recenzii cu bon verificat sau vibe-uri specifice,
+    impreuna cu sortare dupa Populare, Recente si Rating.
+  - Badge discret "★ Recomandat de comunitate" pentru recenzia cu cel mai mare scor.
+
+[✓] HARTA INTERACTIVA MULTI-LAYER (ESRI WORLD STREET MAP & SATELLITE)
+  - Harta foloseste straturi de inalta definitie de la Esri fara watermark-uri cartografice.
+  - Mod Stradal de inalta claritate si Mod Satelit cu etichete de strazi.
+  - Imagini cu fallback automat pentru a preveni pictogramele de imagine lipsa (broken images).
+  - Buton recentrare rapida "📍 Cluj" si popup-uri optimizate cu actiuni directe (Rezerva, Pinboard, Favorite).
 
 [✓] SISTEMUL DE FAVORITE (GUEST & LOGGED-IN)
   - Apasarea pe inimioara de pe cartonas sau popup adauga/sterge localul din favorite.

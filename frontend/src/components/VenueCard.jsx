@@ -61,6 +61,12 @@ export default function VenueCard(props = {}) {
           alt={venue.name}
           className="venue-card-img"
           loading="lazy"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = venue.type === 'cafe'
+              ? 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800'
+              : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800';
+          }}
         />
         <div className="card-img-overlay">
           <div className="overlay-left-tags">

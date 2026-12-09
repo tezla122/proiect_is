@@ -11,6 +11,14 @@ final class ApiErrors {
     private ApiErrors() {
     }
 
+    static ResponseEntity<?> badRequest(String message) {
+        return error(HttpStatus.BAD_REQUEST, message);
+    }
+
+    static ResponseEntity<?> notFound(String message) {
+        return error(HttpStatus.NOT_FOUND, message);
+    }
+
     static ResponseEntity<?> unauthorized() {
         return unauthorized("Neautentificat");
     }

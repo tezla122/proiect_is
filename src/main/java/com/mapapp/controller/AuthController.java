@@ -6,7 +6,6 @@ import com.mapapp.model.UserDTO;
 import com.mapapp.model.Venue;
 import com.mapapp.service.AuthService;
 import com.mapapp.util.JwtUtil;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,9 +31,7 @@ public class AuthController {
             AuthResponse response = authService.register(request.getName(), request.getEmail(), request.getPassword());
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+            return ApiErrors.badRequest(e.getMessage());
         }
     }
 

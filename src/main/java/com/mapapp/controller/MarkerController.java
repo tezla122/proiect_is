@@ -31,12 +31,12 @@ public class MarkerController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, String>> deleteMarker(@PathVariable int id) {
+    public ResponseEntity<?> deleteMarker(@PathVariable int id) {
         boolean deleted = markerService.deleteMarker(id);
         if (deleted) {
             return ResponseEntity.ok(Map.of("status", "deleted", "id", String.valueOf(id)));
         } else {
-            return ResponseEntity.notFound().build();
+            return ApiErrors.notFound("Markerul nu a fost găsit.");
         }
     }
 }

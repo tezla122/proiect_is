@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -36,9 +35,7 @@ public class ReservationController {
             Map<String, Object> created = reservationService.createReservation(request, userId);
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
         } catch (IllegalArgumentException | IllegalStateException e) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+            return ApiErrors.badRequest(e.getMessage());
         }
     }
 
@@ -77,7 +74,7 @@ public class ReservationController {
         Optional<Reservation> found = reservationService.getReservationById(id)
                 .filter(r -> admin || userId.equals(r.getUserId()));
         return found.<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElse(ApiErrors.notFound("Rezervarea nu a fost găsită."));
     }
 
     @PostMapping("/{id}/cancel-pending")
@@ -86,13 +83,13 @@ public class ReservationController {
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         Optional<Reservation> found = reservationService.getReservationById(id);
         if (found.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            return ApiErrors.notFound("Rezervarea nu a fost găsită.");
         }
         String ownerId = found.get().getUserId();
         if (ownerId != null && !ownerId.isBlank()) {
             String userId = JwtUtil.extractUserId(authHeader);
             if (userId == null || !(userId.equals(ownerId) || authService.isActiveAdmin(userId))) {
-                return ResponseEntity.notFound().build();
+                return ApiErrors.notFound("Rezervarea nu a fost găsită.");
             }
         }
         reservationService.markPaymentCancelled(id);

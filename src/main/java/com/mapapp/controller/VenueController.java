@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -57,10 +56,10 @@ public class VenueController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Venue> getVenueById(@PathVariable int id) {
+    public ResponseEntity<?> getVenueById(@PathVariable int id) {
         return venueService.getVenueById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElse(ApiErrors.notFound("Localul nu a fost găsit."));
     }
 
     @GetMapping("/{id}/reviews")
@@ -85,13 +84,13 @@ public class VenueController {
         }
         String vibe = body.get("vibe");
         if (vibe == null || vibe.isBlank()) {
-            return ResponseEntity.badRequest().build();
+            return ApiErrors.badRequest("Vibe-ul este obligatoriu.");
         }
         try {
             Venue updated = venueService.recordVibeVote(id, vibe);
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
+            return ApiErrors.notFound("Localul nu a fost găsit.");
         }
     }
 
@@ -110,9 +109,7 @@ public class VenueController {
             Review created = venueService.addReview(id, review, userId);
             return ResponseEntity.ok(created);
         } catch (IllegalArgumentException e) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", e.getMessage());
-            return ResponseEntity.badRequest().body(err);
+            return ApiErrors.badRequest(e.getMessage());
         }
     }
 

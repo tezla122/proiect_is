@@ -3,13 +3,10 @@ package com.mapapp.controller;
 import com.mapapp.model.UserDTO;
 import com.mapapp.service.AuthService;
 import com.mapapp.util.JwtUtil;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -58,9 +55,7 @@ public class AdminController {
             UserDTO updated = authService.banUser(adminId, id);
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+            return ApiErrors.badRequest(e.getMessage());
         }
     }
 
@@ -76,9 +71,7 @@ public class AdminController {
             UserDTO updated = authService.restoreUser(id);
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+            return ApiErrors.badRequest(e.getMessage());
         }
     }
 }

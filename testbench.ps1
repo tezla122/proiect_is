@@ -25,7 +25,7 @@ function Run-Step([string]$Name, [scriptblock]$Action) {
 }
 
 # 1. Verificare compilare Backend & Executare JUnit Tests
-Run-Step "Compilare Backend & Executare Teste JUnit (13 teste automate incl. Hybrid RAG)" {
+Run-Step "Compilare Backend & Executare Teste JUnit (14 teste automate incl. Agentic Hybrid RAG)" {
     & .\mvnw.cmd test
     if ($LASTEXITCODE -ne 0) {
         throw "Maven test a esuat cu codul de iesire $LASTEXITCODE"

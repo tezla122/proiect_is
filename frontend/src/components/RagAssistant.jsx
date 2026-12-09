@@ -8,24 +8,78 @@ const STARTER_PROMPTS = [
   { icon: '🌇', label: 'Rooftop sau cocktail bar cu jazz', query: 'Unde pot merge la un rooftop cu priveliște sau cocktail bar cu muzică jazz?' }
 ];
 
+function renderInlineTokens(line) {
+  const tokens = line.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return tokens.map((tok, tIdx) => {
+    if (tok.startsWith('`') && tok.endsWith('`') && tok.length >= 2) {
+      return <code key={tIdx} className="rag-inline-code">{tok.slice(1, -1)}</code>;
+    }
+    if (tok.startsWith('**') && tok.endsWith('**') && tok.length >= 4) {
+      return <strong key={tIdx}>{tok.slice(2, -2)}</strong>;
+    }
+    if (tok.startsWith('*') && tok.endsWith('*') && tok.length >= 2) {
+      return <em key={tIdx}>{tok.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={tIdx}>{tok}</React.Fragment>;
+  });
+}
+
+function CodeBlock({ lang, code }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    }).catch(() => {});
+  };
+  return (
+    <div className="rag-code-wrap">
+      <div className="rag-code-header">
+        <span>{lang || 'code'}</span>
+        <button type="button" className="rag-code-copy" onClick={handleCopy}>
+          {copied ? '✓ Copiat' : 'Copiază'}
+        </button>
+      </div>
+      <pre className="rag-code-block"><code>{code}</code></pre>
+    </div>
+  );
+}
+
 function renderFormattedText(text) {
   if (!text) return null;
-  const paragraphs = text.split('\n').filter((p) => p.trim().length > 0);
-  return paragraphs.map((para, pIdx) => {
-    const tokens = para.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
-    return (
-      <p key={pIdx} className="rag-msg-paragraph">
-        {tokens.map((tok, tIdx) => {
-          if (tok.startsWith('**') && tok.endsWith('**')) {
-            return <strong key={tIdx}>{tok.slice(2, -2)}</strong>;
-          }
-          if (tok.startsWith('*') && tok.endsWith('*')) {
-            return <em key={tIdx}>{tok.slice(1, -1)}</em>;
-          }
-          return <React.Fragment key={tIdx}>{tok}</React.Fragment>;
-        })}
-      </p>
-    );
+  const segments = text.split(/(```[\w+-]*\n[\s\S]*?```)/g);
+  return segments.map((seg, sIdx) => {
+    if (seg.startsWith('```') && seg.endsWith('```')) {
+      const firstNewline = seg.indexOf('\n');
+      const lang = firstNewline > 3 ? seg.slice(3, firstNewline).trim() : '';
+      const code = (firstNewline >= 0 ? seg.slice(firstNewline + 1, -3) : seg.slice(3, -3)).replace(/\n$/, '');
+      return <CodeBlock key={`cb-${sIdx}`} lang={lang} code={code} />;
+    }
+
+    const lines = seg.split('\n').filter((l) => l.trim().length > 0);
+    return lines.map((line, lIdx) => {
+      const trimmed = line.trim();
+      if (/^#{1,4}\s+/.test(trimmed)) {
+        return (
+          <div key={`h-${sIdx}-${lIdx}`} className="rag-msg-heading">
+            {renderInlineTokens(trimmed.replace(/^#{1,4}\s+/, ''))}
+          </div>
+        );
+      }
+      if (/^[-*•]\s+/.test(trimmed)) {
+        return (
+          <div key={`li-${sIdx}-${lIdx}`} className="rag-msg-list-item">
+            <span className="rag-list-dot">•</span>
+            <span>{renderInlineTokens(trimmed.replace(/^[-*•]\s+/, ''))}</span>
+          </div>
+        );
+      }
+      return (
+        <p key={`p-${sIdx}-${lIdx}`} className="rag-msg-paragraph">
+          {renderInlineTokens(trimmed)}
+        </p>
+      );
+    });
   });
 }
 
@@ -50,7 +104,7 @@ export default function RagAssistant(props = {}) {
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Salut! Sunt **Cluj Vibe AI**, asistentul tău bazat pe **Hybrid RAG** (Vector TF-IDF + Ontologie Vibe + Recenzii reale). Spune-mi ce atmosferă cauți — *fancy, horror, gotic, rooftop, liniștit de lucrat* — sau un detaliu din recenzii și îți găsesc localul perfect!',
+      text: 'Salut! Sunt **Cluj Vibe AI**, asistentul tău **Gemini + Agentic Hybrid RAG**. Poți vorbi natural cu mine despre **orice** (întrebări generale, cod, idei) sau mă poți întreba de localurile din Cluj (*fancy, horror, gotic, rooftop, cafea de specialitate*) și caut live în cele 398 de localuri și 1000+ recenzii reale!',
       recommendations: [],
       suggestedFollowUps: []
     }
@@ -459,7 +513,9 @@ export default function RagAssistant(props = {}) {
                   <div className="rag-typing-dots">
                     <span /><span /><span />
                   </div>
-                  <span className="rag-loading-text">Caut vectorial prin localuri &amp; recenzii...</span>
+                  <span className="rag-loading-text">
+                    {ragStatus?.geminiConfigured ? 'Gemini gândește & verifică datele...' : 'Caut vectorial prin localuri & recenzii...'}
+                  </span>
                 </div>
               </div>
             )}
@@ -477,7 +533,7 @@ export default function RagAssistant(props = {}) {
               ref={inputRef}
               type="text"
               className="rag-input"
-              placeholder="Ex: restaurant horror, cină fancy 5★, cafea bună..."
+              placeholder="Întreabă-mă orice sau caută un local în Cluj (horror, fancy, cafea...)"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isLoading}

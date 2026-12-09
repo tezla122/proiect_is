@@ -426,4 +426,22 @@ public class ApplicationTestbenchTests {
             assertFalse(firstIds.contains(rec.getVenueId()), "Multi-turn 'altceva' must exclude previously shown venues");
         }
     }
+
+    @Test
+    @DisplayName("Testbench 14: RAG rejects off-topic technical & person queries without bogus venue cards")
+    public void testRagRejectsOffTopicQueriesWithoutBogusCards() {
+        RagModels.RagQueryRequest openglReq = new RagModels.RagQueryRequest();
+        openglReq.setQuery("imi dai si mie in opengl o implementare de point light pe 6 directii in 4.1");
+        RagModels.RagChatResponse openglResp = ragService.chat(openglReq);
+        assertEquals("CHITCHAT_CLARIFY", openglResp.getTrace().getIntent());
+        assertTrue(openglResp.getRecommendations().isEmpty(),
+                "Off-topic OpenGL question must never return bogus venue cards like Cantina Chimie");
+
+        RagModels.RagQueryRequest personReq = new RagModels.RagQueryRequest();
+        personReq.setQuery("il stii pe rotar dan?");
+        RagModels.RagChatResponse personResp = ragService.chat(personReq);
+        assertEquals("CHITCHAT_CLARIFY", personResp.getTrace().getIntent());
+        assertTrue(personResp.getRecommendations().isEmpty(),
+                "Person question must never return bogus venue cards matching first name 'Dan'");
+    }
 }

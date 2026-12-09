@@ -2,9 +2,9 @@ package com.mapapp.controller;
 
 import com.mapapp.model.Review;
 import com.mapapp.model.Venue;
+import com.mapapp.service.AuthService;
 import com.mapapp.service.VenueService;
 import com.mapapp.util.JwtUtil;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,9 +19,11 @@ import java.util.Map;
 public class VenueController {
 
     private final VenueService venueService;
+    private final AuthService authService;
 
-    public VenueController(VenueService venueService) {
+    public VenueController(VenueService venueService, AuthService authService) {
         this.venueService = venueService;
+        this.authService = authService;
     }
 
     @GetMapping
@@ -68,9 +70,19 @@ public class VenueController {
     }
 
     @PostMapping("/{id}/vibe-vote")
-    public ResponseEntity<Venue> voteVibe(
+    public ResponseEntity<?> voteVibe(
             @PathVariable int id,
-            @RequestBody Map<String, String> body) {
+            @RequestBody Map<String, String> body,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String userId = JwtUtil.extractUserId(authHeader);
+        if (userId == null) {
+            return ApiErrors.unauthorized("Trebuie să fii autentificat pentru a vota un vibe.");
+        }
+        try {
+            authService.requireActiveUser(userId);
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.forbidden(e.getMessage());
+        }
         String vibe = body.get("vibe");
         if (vibe == null || vibe.isBlank()) {
             return ResponseEntity.badRequest().build();
@@ -88,14 +100,10 @@ public class VenueController {
             @PathVariable int id,
             @RequestBody Review review,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
         String userId = JwtUtil.extractUserId(authHeader);
-        if (userId == null && review.getUserId() != null && !review.getUserId().isBlank()) {
-            userId = review.getUserId();
-        }
         if (userId == null) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", "Trebuie să fii autentificat pentru a lăsa o recenzie!");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(err);
+            return ApiErrors.unauthorized("Trebuie să fii autentificat pentru a lăsa o recenzie!");
         }
 
         try {

@@ -1,5 +1,10 @@
 package com.mapapp.model;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Review {
     private String id;
     private int venueId;
@@ -11,6 +16,8 @@ public class Review {
     private String noteColor;
     private int rotation;
     private String userId;
+    @JsonProperty("isTrusted")
+    @JsonAlias({"trusted", "isTrusted"})
     private boolean isTrusted = false;
     private String receiptImageUrl;
     private int pointsEarned = 0;

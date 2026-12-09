@@ -16,11 +16,13 @@ public class VenueService {
     private final VenueRepository venueRepository;
     private final UserRepository userRepository;
     private final UserPointsService userPointsService;
+    private final RagService ragService;
 
-    public VenueService(VenueRepository venueRepository, UserRepository userRepository, UserPointsService userPointsService) {
+    public VenueService(VenueRepository venueRepository, UserRepository userRepository, UserPointsService userPointsService, RagService ragService) {
         this.venueRepository = venueRepository;
         this.userRepository = userRepository;
         this.userPointsService = userPointsService;
+        this.ragService = ragService;
     }
 
     public List<Venue> getAllVenues() {
@@ -52,7 +54,9 @@ public class VenueService {
     }
 
     public Venue recordVibeVote(int venueId, String vibe) {
-        return venueRepository.recordVibeVote(venueId, vibe);
+        Venue updated = venueRepository.recordVibeVote(venueId, vibe);
+        ragService.reindexVenue(venueId);
+        return updated;
     }
 
     public Review addReview(int venueId, Review review, String userId) {
@@ -116,11 +120,14 @@ public class VenueService {
         }
         Review saved = venueRepository.addReview(venueId, review);
         userPointsService.addPoints(userId, totalPoints, isPioneer, isTrusted);
+        ragService.reindexVenue(venueId);
 
         return saved;
     }
 
     public Review recordReviewVote(int venueId, String reviewId, String type) {
-        return venueRepository.recordReviewVote(venueId, reviewId, type);
+        Review updated = venueRepository.recordReviewVote(venueId, reviewId, type);
+        ragService.reindexVenue(venueId);
+        return updated;
     }
 }

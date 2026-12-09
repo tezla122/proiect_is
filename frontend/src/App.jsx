@@ -10,7 +10,18 @@ import ReservationModal from './components/ReservationModal.jsx';
 import LeaderboardModal from './components/LeaderboardModal.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
 import PaymentReturnBanner from './components/PaymentReturnBanner.jsx';
+import RagAssistant from './components/RagAssistant.jsx';
+import CityInsightsModal from './components/CityInsightsModal.jsx';
 import { calculateVibeBreakdown } from './vibesConfig.js';
+
+const CLUJ_CENTER_LAT = 46.7690;
+const CLUJ_CENTER_LNG = 23.5898;
+
+function approxDistSq(v) {
+  const dLat = (v.lat || CLUJ_CENTER_LAT) - CLUJ_CENTER_LAT;
+  const dLng = (v.lng || CLUJ_CENTER_LNG) - CLUJ_CENTER_LNG;
+  return dLat * dLat + dLng * dLng;
+}
 
 export default function App() {
   const [allVenues, setAllVenues] = useState([]);
@@ -18,6 +29,8 @@ export default function App() {
   const [currentVibeFilters, setCurrentVibeFilters] = useState([]);
   const [vibeFilterMode, setVibeFilterMode] = useState('any'); // 'any' (măcar unul / OR) | 'all' (toate / AND)
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('featured');
+  const [minRatingFilter, setMinRatingFilter] = useState(0);
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [labelsVisible, setLabelsVisible] = useState(true);
@@ -71,6 +84,8 @@ export default function App() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
+  const [isInsightsOpen, setIsInsightsOpen] = useState(false);
+  const [isRagOpen, setIsRagOpen] = useState(false);
 
   // Pin Board Modal State
   const [activePinBoardVenue, setActivePinBoardVenue] = useState(null);
@@ -78,6 +93,29 @@ export default function App() {
 
   // Reservation Modal State
   const [reservationVenue, setReservationVenue] = useState(null);
+
+  // Global keyboard shortcuts: Ctrl+K / Cmd+K opens Vibe AI RAG; Escape closes active overlays
+  useEffect(() => {
+    const handleGlobalKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsRagOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (reservationVenue) setReservationVenue(null);
+        else if (activePinBoardVenue) setActivePinBoardVenue(null);
+        else if (isAuthModalOpen) setIsAuthModalOpen(false);
+        else if (isProfileModalOpen) setIsProfileModalOpen(false);
+        else if (isInsightsOpen) setIsInsightsOpen(false);
+        else if (isAdminPanelOpen) setIsAdminPanelOpen(false);
+        else if (isLeaderboardOpen) setIsLeaderboardOpen(false);
+        else if (isRagOpen) setIsRagOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => window.removeEventListener('keydown', handleGlobalKey);
+  }, [reservationVenue, activePinBoardVenue, isAuthModalOpen, isProfileModalOpen, isInsightsOpen, isAdminPanelOpen, isLeaderboardOpen, isRagOpen]);
 
   // 1. Verify Auth on mount
   useEffect(() => {
@@ -148,14 +186,19 @@ export default function App() {
     });
   };
 
-  // Filter & Search logic (Enhanced by Name, Street, Cuisine, and Multi-Vibes)
+  // Filter, Search & Sort logic (Enhanced by Name, Street, Cuisine, Multi-Vibes, Rating & Proximity)
   const filteredVenues = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
 
-    return allVenues.filter((v) => {
+    const list = allVenues.filter((v) => {
       // Type filter
       const matchType = currentFilter === 'all' || v.type === currentFilter;
       if (!matchType) return false;
+
+      // Minimum rating filter
+      if (minRatingFilter > 0 && (v.rating || 0) < minRatingFilter) {
+        return false;
+      }
 
       // Multi-Vibe filter (Supports OR/any and AND/all modes)
       if (currentVibeFilters.length > 0) {
@@ -178,7 +221,7 @@ export default function App() {
         }
       }
 
-      // Search query across all fields including vibe votes
+      // Search query across all fields including vibe votes & review comments
       if (!q) return true;
 
       const nameMatch = v.name && v.name.toLowerCase().includes(q);
@@ -188,10 +231,49 @@ export default function App() {
       const domMatch = v.dominantVibe && v.dominantVibe.toLowerCase().includes(q);
       const vibesMatch = Array.isArray(v.vibes) && v.vibes.some((vb) => vb.toLowerCase().includes(q));
       const votesMatch = v.vibeVotes && Object.keys(v.vibeVotes).some((vk) => vk.toLowerCase().includes(q));
+      const reviewMatch = v.review && v.review.toLowerCase().includes(q);
 
-      return nameMatch || streetMatch || cuisineMatch || vibeMatch || domMatch || vibesMatch || votesMatch;
+      return nameMatch || streetMatch || cuisineMatch || vibeMatch || domMatch || vibesMatch || votesMatch || reviewMatch;
     });
-  }, [allVenues, currentFilter, currentVibeFilters, vibeFilterMode, searchQuery]);
+
+    if (sortBy === 'rating_desc') {
+      return [...list].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    }
+    if (sortBy === 'votes_desc') {
+      return [...list].sort((a, b) => {
+        const va = Object.values(a.vibeVotes || {}).reduce((acc, n) => acc + n, 0);
+        const vb = Object.values(b.vibeVotes || {}).reduce((acc, n) => acc + n, 0);
+        return vb - va;
+      });
+    }
+    if (sortBy === 'center_dist') {
+      return [...list].sort((a, b) => approxDistSq(a) - approxDistSq(b));
+    }
+    return list;
+  }, [allVenues, currentFilter, currentVibeFilters, vibeFilterMode, searchQuery, sortBy, minRatingFilter]);
+
+  const handleSurpriseMe = () => {
+    const pool = filteredVenues.length > 0 ? filteredVenues : allVenues;
+    if (pool.length === 0) return;
+    const topPool = pool.filter((v) => (v.rating || 0) >= 4.5);
+    const source = topPool.length > 0 ? topPool : pool;
+    const pick = source[Math.floor(Math.random() * source.length)];
+    if (pick) setSelectedVenue(pick);
+  };
+
+  const handleApplyAiFilters = (trace) => {
+    if (!trace) return;
+    setCurrentFilter(trace.detectedType || 'all');
+    if (Array.isArray(trace.detectedVibes) && trace.detectedVibes.length > 0) {
+      setCurrentVibeFilters(trace.detectedVibes);
+      setVibeFilterMode('any');
+    }
+    if (trace.detectedMinRating) {
+      setMinRatingFilter(trace.detectedMinRating);
+    }
+    setSearchQuery('');
+    setIsSidebarCollapsed(false);
+  };
 
   // Toggle single or multiple vibe filters
   const handleToggleVibeFilter = (vibeKey) => {
@@ -484,6 +566,11 @@ export default function App() {
         onToggleVibeFilterMode={handleToggleVibeFilterMode}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+        minRatingFilter={minRatingFilter}
+        onMinRatingChange={setMinRatingFilter}
+        onSurpriseMe={handleSurpriseMe}
         onSelectVenue={handleSelectVenue}
         onOpenPinBoard={handleOpenPinBoard}
         onOpenReservation={handleOpenReservation}
@@ -508,6 +595,10 @@ export default function App() {
         onOpenProfile={() => setIsProfileModalOpen(true)}
         isLeaderboardOpen={isLeaderboardOpen}
         onToggleLeaderboard={() => setIsLeaderboardOpen((prev) => !prev)}
+        isInsightsOpen={isInsightsOpen}
+        onToggleInsights={() => setIsInsightsOpen((prev) => !prev)}
+        isRagOpen={isRagOpen}
+        onToggleRag={() => setIsRagOpen((prev) => !prev)}
         onOpenAdmin={() => setIsAdminPanelOpen(true)}
       />
 
@@ -518,6 +609,42 @@ export default function App() {
         activeVibeFilters={currentVibeFilters}
         onSelectVibeFilter={handleToggleVibeFilter}
         venues={allVenues}
+      />
+
+      {/* Cluj Vibe AI — Hybrid RAG Concierge Drawer */}
+      <RagAssistant
+        isOpen={isRagOpen}
+        onToggle={() => setIsRagOpen((prev) => !prev)}
+        onClose={() => setIsRagOpen(false)}
+        allVenues={allVenues}
+        customVibes={customVibes}
+        onSelectVenue={(v) => {
+          handleSelectVenue(v);
+        }}
+        onOpenPinBoard={handleOpenPinBoard}
+        onOpenReservation={handleOpenReservation}
+        onApplyAiFilters={handleApplyAiFilters}
+      />
+
+      {/* Cluj City Insights — Executive Analytics Dashboard */}
+      <CityInsightsModal
+        isOpen={isInsightsOpen}
+        onClose={() => setIsInsightsOpen(false)}
+        allVenues={allVenues}
+        customVibes={customVibes}
+        onSelectVenue={handleSelectVenue}
+        onFilterByVibe={(vb) => {
+          setCurrentVibeFilters([vb]);
+          setVibeFilterMode('any');
+          setCurrentFilter('all');
+          setSearchQuery('');
+        }}
+        onSearchStreet={(st) => {
+          setSearchQuery(st);
+          setCurrentVibeFilters([]);
+          setCurrentFilter('all');
+          setIsSidebarCollapsed(false);
+        }}
       />
 
       {/* Review Pin Board Modal */}

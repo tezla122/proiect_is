@@ -15,6 +15,10 @@ export default function TopNav(props = {}) {
     onOpenProfile = () => {},
     isLeaderboardOpen = false,
     onToggleLeaderboard = () => {},
+    isInsightsOpen = false,
+    onToggleInsights = () => {},
+    isRagOpen = false,
+    onToggleRag = () => {},
     onOpenAdmin = () => {}
   } = props || {};
   const favList = favoriteIds || currentUser?.favorites || [];
@@ -33,6 +37,24 @@ export default function TopNav(props = {}) {
       </button>
 
       <div className="top-nav-bar">
+        <button
+          className={`nav-pill-btn ai-nav-pill-btn ${isRagOpen ? 'active' : ''}`}
+          onClick={onToggleRag}
+          title="Deschide Cluj Vibe AI — Recomandări RAG (Ctrl+K)"
+        >
+          <span>✨</span>
+          <span>Vibe AI</span>
+        </button>
+
+        <button
+          className={`nav-pill-btn insights-pill-btn ${isInsightsOpen ? 'active' : ''}`}
+          onClick={onToggleInsights}
+          title="Analiză & Statistici Cluj City Insights"
+        >
+          <span>📊</span>
+          <span>Insights</span>
+        </button>
+
         <button
           className={`nav-pill-btn leaderboard-pill-btn ${isLeaderboardOpen ? 'active' : ''}`}
           onClick={onToggleLeaderboard}

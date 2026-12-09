@@ -23,9 +23,10 @@ Aplicație web interactivă pentru explorarea restaurantelor și cafenelelor din
 | **Leaderboard Săptămânal Cluj** | ✅ Implementat | Endpoint `GET /api/leaderboard`, podium 3D pentru Top 3 exploratori, contor countdown de resetare săptămânală, ranguri de onoare (*Novice Foodie 🌱, Vibe Hunter 🎯, Master Gourmet 💎, Cluj Legend 👑*). |
 | **Rezervare Masă & Cereri Evenimente Private** | ✅ Implementat | • **Rezervare Standard**: Gratuită, Garanție VIP via Card Bancar (cu simulare Luhn & 3D Secure 2.0) sau **VIP cu 100 Puncte Explorer**.<br>• **Eveniment Privat / Grup Mare (10 - 100+ pers)**: Nuntă, cununie, botez, corporate, aniversare sau contact custom cu servicii opționale (terasă privată, meniu prestabilit, open bar, sonorizare DJ, tort), transmis direct managerului localului cu tichet digital dedicat. |
 | **Autentificare & Profil Utilizator** | ✅ Implementat | Înregistrare / login JWT + **BCrypt**, conturi în **PostgreSQL** / **H2**, roluri (`USER`/`ADMIN`), ban check, portofel de puncte, favorite ❤️. Demo: `alex@cluj.ro` / `password123`. |
-| **Admin Site** | ✅ Implementat | Panou admin: listare utilizatori + **ban / restaurare**. Cont: `admin@cluj.ro` / `admin123`. |
+| **Admin Site (Centru de Comandă)** | ✅ Implementat | Panou admin multi-tab: **Utilizatori** (căutare, ban / restaurare, sold puncte), **Rezervări & Evenimente** (vizualizare live rezervări & cereri nunți/corporate) și **RAG Vector Store** (metrici + reindexare instant). Cont: `admin@cluj.ro` / `admin123`. |
 | **Docker + PostgreSQL + H2 Fallback** | ✅ Implementat | `run.bat` și `run.ps1` pornesc instant cu detectare automată Postgres și fallback automat pe H2 in-memory (zero instalări). `docker-compose.yml` inclus. |
-| **RAG pentru Vibe** | ⏳ În Planificare | Modul de Retrieval-Augmented Generation (LLM) pentru recomandări inteligente în limbaj natural. |
+| **RAG pentru Vibe (Cluj Vibe AI)** | ✅ Implementat | • **Hybrid Vector Retrieval**: Vector Store TF-IDF normalizat L2 + Cosine Similarity peste toate cele 398 localuri și recenziile comunității + ontologie bilingvă RO/EN (160+ expresii pentru *fancy, horror, gotic, misterios, rooftop, study, romantic* etc.) + extragere automată de constrângeri (tip, rating minim, bon verificat).<br>• **Generare Dual-Mode**: Integrare **Google Gemini API** (`GEMINI_API_KEY`) cu fallback automat pe **Local Grounded RAG Synthesizer** (funcționează 100% offline/fără cheie, 0 halucinații).<br>• **Reindexare Live & RAG X-Ray**: Reindexare automată la fiecare recenzie/vot nou + inspector transparent `🔬 RAG Trace` (latență ms, scor Cosine/Vibe/Review, tokeni, sincronizare filtre pe hartă + scurtătură `Ctrl+K`). |
+| **Cluj City Insights & Smart Discovery** | ✅ Implementat | Dashboard executiv **📊 City Insights** (pulsul vibe-urilor, histogramă rating-uri, străzi hotspot, top localuri), sortare multi-criteriu (*Relevanță, Rating ★, Cele mai votate, Aproape de centru*), filtru rapid `★ 4.5+`, buton **🎲 Surprinde-mă** și scurtături tastatură (`Ctrl+K`, `/`, `Esc`). |
 
 ---
 
@@ -53,7 +54,9 @@ map-app/
 │   │   │   ├── VibeSelector.jsx                # Combobox 40+ vibe-uri și propunere vibe nou
 │   │   │   ├── AuthModal.jsx                   # Autentificare și înregistrare JWT
 │   │   │   ├── ProfileModal.jsx                # Profil utilizator, portofel puncte și favorite
-│   │   │   └── ReservationModal.jsx            # Rezervare masă (gratuită, Stripe Checkout sau 100 pct Explorer)
+│   │   │   ├── ReservationModal.jsx            # Rezervare masă (gratuită, Stripe Checkout sau 100 pct Explorer)
+│   │   │   ├── RagAssistant.jsx                # ✨ Cluj Vibe AI — Chat RAG cu carduri interactive & RAG X-Ray Trace
+│   │   │   └── CityInsightsModal.jsx           # 📊 Dashboard Analytics Cluj (vibe-uri, rating-uri, străzi hotspot)
 │   │   ├── vibesConfig.js                      # Configurația celor 17 vibe-uri și a paletei de bilete
 │   │   ├── App.jsx                             # State management global React
 │   │   ├── main.jsx                            # Punct de intrare React
@@ -71,10 +74,12 @@ map-app/
 │   │   ├── VenueRepository.java                # Gestiune date și recenzii (thread-safe)
 │   │   └── MarkerRepository.java               # Gestiune markeri
 │   ├── service/                                # 3. SERVICE LAYER (Business Logic)
-│   │   ├── VenueService.java                   # Filtrare, căutare și adăugare recenzii
+│   │   ├── VenueService.java                   # Filtrare, căutare, recenzii + reindexare RAG live
+│   │   ├── RagService.java                     # Hybrid RAG (TF-IDF Cosine + Ontologie RO/EN + Gemini LLM)
 │   │   └── MarkerService.java                  # Serviciu markeri
 │   ├── controller/                             # 4. CONTROLLER LAYER (REST Endpoints)
 │   │   ├── VenueController.java                # /api/venues, /api/venues/{id}/reviews (GET, POST)
+│   │   ├── RagController.java                  # /api/rag/chat, /api/rag/status, /api/rag/reindex
 │   │   └── MarkerController.java               # /api/markers
 │   ├── config/
 │   │   └── CorsConfig.java                     # Configurare CORS pentru dev server

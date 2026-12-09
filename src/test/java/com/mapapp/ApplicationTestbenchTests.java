@@ -5,6 +5,7 @@ import com.mapapp.repository.ReservationRepository;
 import com.mapapp.repository.UserRepository;
 import com.mapapp.repository.VenueRepository;
 import com.mapapp.service.AuthService;
+import com.mapapp.service.RagService;
 import com.mapapp.service.ReservationService;
 import com.mapapp.service.UserPointsService;
 import com.mapapp.service.VenueService;
@@ -43,6 +44,9 @@ public class ApplicationTestbenchTests {
 
     @Autowired
     private UserPointsService userPointsService;
+
+    @Autowired
+    private RagService ragService;
 
     @Test
     @DisplayName("Testbench 1: Multiple reservations for the same user succeed without restrictions")
@@ -308,5 +312,79 @@ public class ApplicationTestbenchTests {
         Review cancelled = venueService.recordReviewVote(1, target.getId(), "cancel");
         assertNotNull(cancelled);
         assertEquals(initialUp, cancelled.getUpvotes());
+    }
+
+    @Test
+    @DisplayName("Testbench 10: Hybrid RAG retrieves fancy/luxury restaurants with explainable scores")
+    public void testRagFancyRetrieval() {
+        RagModels.RagQueryRequest req = new RagModels.RagQueryRequest();
+        req.setQuery("Vreau un restaurant fancy și romantic pentru o cină de aniversare peste 4.5 stele");
+        req.setTopK(4);
+
+        RagModels.RagChatResponse resp = ragService.chat(req);
+        assertNotNull(resp);
+        assertNotNull(resp.getAnswer());
+        assertFalse(resp.getAnswer().isBlank());
+        assertNotNull(resp.getTrace());
+        assertTrue(resp.getTrace().getDetectedVibes().contains("luxury"));
+        assertEquals("restaurant", resp.getTrace().getDetectedType());
+        assertEquals(4.5, resp.getTrace().getDetectedMinRating());
+        assertFalse(resp.getRecommendations().isEmpty());
+        // Top recommendations should all be restaurants with rating >= 4.5
+        for (RagModels.RagRecommendation rec : resp.getRecommendations()) {
+            assertEquals("restaurant", rec.getType());
+            assertTrue(rec.getRating() >= 4.5);
+            assertTrue(rec.getMatchPercent() >= 55);
+        }
+    }
+
+    @Test
+    @DisplayName("Testbench 11: Hybrid RAG retrieves horror/gothic/mysterious themed Cluj venues")
+    public void testRagHorrorGothicRetrieval() {
+        RagModels.RagQueryRequest req = new RagModels.RagQueryRequest();
+        req.setQuery("Caut ceva horror, scary sau gotic misterios în Cluj");
+        req.setTopK(4);
+
+        RagModels.RagChatResponse resp = ragService.chat(req);
+        assertNotNull(resp);
+        assertTrue(resp.getTrace().getDetectedVibes().contains("horror"));
+        assertTrue(resp.getTrace().getDetectedVibes().contains("gothic"));
+        assertFalse(resp.getRecommendations().isEmpty());
+
+        boolean foundDarkThemed = resp.getRecommendations().stream().anyMatch(r ->
+                r.getName().toLowerCase().contains("enigma")
+                        || r.getName().toLowerCase().contains("pira")
+                        || r.getName().toLowerCase().contains("citadel")
+                        || r.getName().toLowerCase().contains("bulgakov"));
+        assertTrue(foundDarkThemed, "RAG should surface dark/gothic/horror Cluj venues in top results");
+    }
+
+    @Test
+    @DisplayName("Testbench 12: Hybrid RAG live re-indexing picks up newly posted reviews immediately")
+    public void testRagLiveReindexAfterNewReview() {
+        String email = "rag_live_" + System.currentTimeMillis() + "@test.com";
+        AuthResponse reg = authService.register("RAG Tester", email, "Parola123!");
+        String userId = reg.getUser().getId();
+
+        String uniqueKeyword = "tiramisuquantum" + (System.currentTimeMillis() % 10000);
+        Review rev = new Review();
+        rev.setAuthor("RAG Tester");
+        rev.setRating(5.0);
+        rev.setVibe("luxury");
+        rev.setComment("Aici au cel mai spectaculos " + uniqueKeyword + " din tot Clujul!");
+        rev.setTrusted(true);
+        rev.setReceiptImageUrl("https://demo-receipt.png");
+        venueService.addReview(1, rev, userId);
+
+        RagModels.RagQueryRequest req = new RagModels.RagQueryRequest();
+        req.setQuery("Unde găsesc " + uniqueKeyword + " cu bon verificat?");
+        req.setTopK(3);
+
+        RagModels.RagChatResponse resp = ragService.chat(req);
+        assertNotNull(resp);
+        assertFalse(resp.getRecommendations().isEmpty());
+        assertEquals(1, resp.getRecommendations().get(0).getVenueId(),
+                "Live RAG re-index should immediately rank venue #1 first for the newly added review keyword");
+        assertTrue(resp.getTrace().isTrustedOnly());
     }
 }

@@ -16,6 +16,11 @@ export default function Sidebar(props = {}) {
     onToggleVibeFilterMode = () => {},
     searchQuery = '',
     onSearchChange = () => {},
+    sortBy = 'featured',
+    onSortChange = () => {},
+    minRatingFilter = 0,
+    onMinRatingChange = () => {},
+    onSurpriseMe = () => {},
     onSelectVenue = () => {},
     onOpenPinBoard = () => {},
     onOpenReservation = () => {},
@@ -30,6 +35,18 @@ export default function Sidebar(props = {}) {
   const [isVibeDropdownOpen, setIsVibeDropdownOpen] = useState(false);
   const [vibeSearchText, setVibeSearchText] = useState('');
   const chipsRowRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  React.useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const handleScrollChips = (direction) => {
     if (chipsRowRef.current) {
@@ -137,9 +154,10 @@ export default function Sidebar(props = {}) {
         <div className="search-input-wrap">
           <span className="search-icon">🔍</span>
           <input
+            ref={searchInputRef}
             type="text"
             className="search-input"
-            placeholder="Caută local, stradă, bucătărie sau vibe..."
+            placeholder="Caută local, stradă, bucătărie sau vibe... (/)"
             value={searchQuery}
             onChange={handleSearchInput}
           />
@@ -372,6 +390,7 @@ export default function Sidebar(props = {}) {
                 onFilterChange('all');
                 handleClearAllVibes();
                 onSearchChange('');
+                onMinRatingChange(0);
               }}
             >
               Resetează filtrele
@@ -379,8 +398,40 @@ export default function Sidebar(props = {}) {
           </div>
         ) : (
           <>
-            <div className="list-status-text">
-              Se afișează <strong>{displayedVenues.length}</strong> din <strong>{venues.length}</strong> localuri
+            <div className="sidebar-sort-toolbar">
+              <div className="list-status-text">
+                <strong>{displayedVenues.length}</strong> / <strong>{venues.length}</strong> localuri
+              </div>
+
+              <div className="sidebar-sort-actions">
+                <button
+                  type="button"
+                  className={`mini-filter-pill ${minRatingFilter >= 4.5 ? 'active' : ''}`}
+                  onClick={() => onMinRatingChange(minRatingFilter >= 4.5 ? 0 : 4.5)}
+                  title="Afișează doar localuri cu rating 4.5+"
+                >
+                  ★ 4.5+
+                </button>
+                <select
+                  className="sidebar-sort-select"
+                  value={sortBy}
+                  onChange={(e) => onSortChange(e.target.value)}
+                  aria-label="Sortează localurile"
+                >
+                  <option value="featured">Relevanță</option>
+                  <option value="rating_desc">Rating ★</option>
+                  <option value="votes_desc">Cele mai votate</option>
+                  <option value="center_dist">Aproape de centru</option>
+                </select>
+                <button
+                  type="button"
+                  className="mini-surprise-btn"
+                  onClick={onSurpriseMe}
+                  title="Alege aleator un local de top din lista filtrată!"
+                >
+                  🎲
+                </button>
+              </div>
             </div>
 
             {displayedVenues.map((v) => {

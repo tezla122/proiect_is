@@ -1,31 +1,34 @@
 ================================================================================
           CLUJ EXPLORER — RAPORT COMPLET TESTBENCH & FUNCTIONALITATI
-                     Data generare: 22 Noiembrie 2026
+                     Data generare: 9 Decembrie 2026
                      Locatie proiect: D:\map-app
 ================================================================================
 
 Acest document contine rezultatele detaliate ale testbench-ului pentru proiectul
-Cluj Explorer (Spring Boot 3.2.5 + React 18 / MapLibre GL).
+Cluj Explorer (Spring Boot 3.2.5 + React 18 / MapLibre GL + Hybrid RAG Engine).
 Include atat functionalitatile validate ca functionale, cat si cele care prezinta
 limitari sau necesita servicii externe configurate, impreuna cu explicatiile tehnice.
 
 ================================================================================
 1. REZULTATE TESTE AUTOMATE (TESTBENCH)
 ================================================================================
-Au fost rulate 9 suite de teste JUnit 5 de integrare complete:
+Au fost rulate 12 suite de teste JUnit 5 de integrare complete:
 - Test 1: Rezervari multiple consecutive pentru acelasi utilizator -> [PASSED]
 - Test 2: Rezervare VIP cu deducere 100 puncte Explorer -> [PASSED]
 - Test 3: Rezervare ca oaspete neautentificat (Guest) -> [PASSED]
 - Test 4: Regula anti-farming la recenzii (1 recenzie standard, nelimitat cu bon) -> [PASSED]
 - Test 5: Autentificare, Login JWT, Profil si sistem Favorite -> [PASSED]
 - Test 6: Calcul si clasament saptamanal Leaderboard -> [PASSED]
-- Test 7: Incarcare integrala baza de date localuri Cluj (restaurante/cafenele) -> [PASSED]
+- Test 7: Incarcare integrala baza de date localuri Cluj (398 localuri, 0 mojibake) -> [PASSED]
 - Test 8: Cerere eveniment personalizat (nunta, corporate, 50+ pers) -> [PASSED]
 - Test 9: Voturi upvote / downvote si scor de comunitate pe recenzii -> [PASSED]
-- Build Frontend Vite (HTML, CSS 160KB, JS 1068KB) -> [PASSED]
+- Test 10: Hybrid RAG Semantic Retrieval — query "fancy & romantic 4.5+" -> [PASSED]
+- Test 11: Hybrid RAG Semantic Retrieval — query "horror / scary / gotic" -> [PASSED]
+- Test 12: Hybrid RAG Live Re-indexing dupa adaugarea unei recenzii noi cu bon -> [PASSED]
+- Build Frontend Vite (51 module, HTML, CSS 178KB, JS 1096KB) -> [PASSED]
 - Validare servere de harti Esri StreetMap, Esri Satellite & OSM -> [PASSED]
 
-Status global Testbench: 100% SUCCES (4/4 PASSED, 0 Failures, 0 Errors).
+Status global Testbench: 100% SUCCES (4/4 PASSED, 12/12 JUnit, 0 Failures, 0 Errors).
 
 ================================================================================
 2. CE MERGE (FUNCTIONALITATI VALIDATE IN APLICATIE)

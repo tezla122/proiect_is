@@ -19,6 +19,7 @@ export const VIBES_CONFIG = {
   study:        { emoji: '📚', label: 'Study Spot',   category: 'ambiance', color: '#a855f7', desc: 'Liniște & Wi-Fi rapid' },
   petfriendly:  { emoji: '🐾', label: 'Pet Friendly', category: 'ambiance', color: '#f59e0b', desc: 'Căței bineveniți' },
   artsy:        { emoji: '🎨', label: 'Artsy',        category: 'ambiance', color: '#db2777', desc: 'Expoziții & cafenea culturală' },
+  lively:       { emoji: '✨', label: 'Lively',       category: 'nightlife', color: '#f97316', desc: 'Atmosferă vibrantă, socializare & energie' },
 
   // ── Nightlife & Evenimente ──
   party:        { emoji: '🪩', label: 'Party',        category: 'nightlife', color: '#8b5cf6', desc: 'Dans, cocktails & DJ' },

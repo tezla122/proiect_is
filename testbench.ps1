@@ -1,10 +1,10 @@
-﻿# ==============================================================================
-# Cluj Explorer — Automated Full-Stack Testbench
+# ==============================================================================
+# Cluj Explorer - Automated Full-Stack Testbench
 # Rulare: .\testbench.ps1
 # ==============================================================================
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "   CLUJ EXPLORER — TESTBENCH AUTOMAT DE FUNCTIONALITATE   " -ForegroundColor Cyan
+Write-Host "   CLUJ EXPLORER - TESTBENCH AUTOMAT DE FUNCTIONALITATE   " -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
 $script:TotalTests = 0
@@ -25,7 +25,7 @@ function Run-Step([string]$Name, [scriptblock]$Action) {
 }
 
 # 1. Verificare compilare Backend & Executare JUnit Tests
-Run-Step "Compilare Backend & Executare Teste JUnit (12 teste automate incl. Hybrid RAG)" {
+Run-Step "Compilare Backend & Executare Teste JUnit (13 teste automate incl. Hybrid RAG)" {
     & .\mvnw.cmd test
     if ($LASTEXITCODE -ne 0) {
         throw "Maven test a esuat cu codul de iesire $LASTEXITCODE"
@@ -45,7 +45,7 @@ Run-Step "Verificare disponibilitate servere de harti (Esri StreetMap, Esri Sate
     $esriStreet = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/15/11463/18534"
     $esriSat = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/11463/18534"
     $osmUrl = "https://tile.openstreetmap.org/15/18534/11463.png"
-    
+
     $req1 = Invoke-WebRequest -Uri $esriStreet -Method Head -TimeoutSec 5 -UseBasicParsing -UserAgent "Mozilla/5.0"
     if ($req1.StatusCode -ne 200) { throw "Esri Street Map indisponibil: $($req1.StatusCode)" }
 

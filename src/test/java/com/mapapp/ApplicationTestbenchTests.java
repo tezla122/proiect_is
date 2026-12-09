@@ -387,4 +387,43 @@ public class ApplicationTestbenchTests {
                 "Live RAG re-index should immediately rank venue #1 first for the newly added review keyword");
         assertTrue(resp.getTrace().isTrustedOnly());
     }
+
+    @Test
+    @DisplayName("Testbench 13: RAG conversational intent router handles banter/greetings and multi-turn alternatives")
+    public void testRagConversationalAndMultiTurn() {
+        // 1. Casual greeting ("cf ba") -> natural conversational reply, ZERO unsolicited venue cards
+        RagModels.RagQueryRequest greetReq = new RagModels.RagQueryRequest();
+        greetReq.setQuery("cf ba");
+        RagModels.RagChatResponse greetResp = ragService.chat(greetReq);
+        assertEquals("CHITCHAT_GREETING", greetResp.getTrace().getIntent());
+        assertTrue(greetResp.getRecommendations().isEmpty(), "Greeting should not spam random venue cards");
+
+        // 2. Multi-turn refinement ("altceva") remembers previous vibes and excludes previous venues
+        RagModels.RagQueryRequest firstReq = new RagModels.RagQueryRequest();
+        firstReq.setQuery("restaurant fancy");
+        firstReq.setTopK(2);
+        RagModels.RagChatResponse firstResp = ragService.chat(firstReq);
+        List<Integer> firstIds = firstResp.getRecommendations().stream()
+                .map(RagModels.RagRecommendation::getVenueId).toList();
+        assertFalse(firstIds.isEmpty());
+
+        RagModels.ChatTurn prevAssistant = new RagModels.ChatTurn();
+        prevAssistant.setRole("assistant");
+        prevAssistant.setText(firstResp.getAnswer());
+        prevAssistant.setRecommendedVenueIds(firstIds);
+        prevAssistant.setDetectedVibes(firstResp.getTrace().getDetectedVibes());
+        prevAssistant.setDetectedType(firstResp.getTrace().getDetectedType());
+
+        RagModels.RagQueryRequest altReq = new RagModels.RagQueryRequest();
+        altReq.setQuery("altceva");
+        altReq.setTopK(2);
+        altReq.setHistory(List.of(prevAssistant));
+
+        RagModels.RagChatResponse altResp = ragService.chat(altReq);
+        assertEquals("MULTI_TURN_REFINEMENT", altResp.getTrace().getIntent());
+        assertFalse(altResp.getRecommendations().isEmpty());
+        for (RagModels.RagRecommendation rec : altResp.getRecommendations()) {
+            assertFalse(firstIds.contains(rec.getVenueId()), "Multi-turn 'altceva' must exclude previously shown venues");
+        }
+    }
 }

@@ -6,10 +6,30 @@ import java.util.Map;
 
 public class RagModels {
 
+    public static class ChatTurn {
+        private String role; // "user" | "assistant"
+        private String text;
+        private List<Integer> recommendedVenueIds;
+        private List<String> detectedVibes;
+        private String detectedType;
+
+        public String getRole() { return role; }
+        public void setRole(String role) { this.role = role; }
+        public String getText() { return text; }
+        public void setText(String text) { this.text = text; }
+        public List<Integer> getRecommendedVenueIds() { return recommendedVenueIds; }
+        public void setRecommendedVenueIds(List<Integer> recommendedVenueIds) { this.recommendedVenueIds = recommendedVenueIds; }
+        public List<String> getDetectedVibes() { return detectedVibes; }
+        public void setDetectedVibes(List<String> detectedVibes) { this.detectedVibes = detectedVibes; }
+        public String getDetectedType() { return detectedType; }
+        public void setDetectedType(String detectedType) { this.detectedType = detectedType; }
+    }
+
     public static class RagQueryRequest {
         private String query;
         private Integer topK;
         private List<String> activeVibes;
+        private List<ChatTurn> history;
 
         public String getQuery() { return query; }
         public void setQuery(String query) { this.query = query; }
@@ -17,6 +37,8 @@ public class RagModels {
         public void setTopK(Integer topK) { this.topK = topK; }
         public List<String> getActiveVibes() { return activeVibes; }
         public void setActiveVibes(List<String> activeVibes) { this.activeVibes = activeVibes; }
+        public List<ChatTurn> getHistory() { return history; }
+        public void setHistory(List<ChatTurn> history) { this.history = history; }
     }
 
     public static class RagRecommendation {
@@ -85,6 +107,7 @@ public class RagModels {
 
     public static class RagTrace {
         private String engine;
+        private String intent;
         private boolean llmUsed;
         private int indexedVenues;
         private int indexedReviews;
@@ -98,6 +121,8 @@ public class RagModels {
 
         public String getEngine() { return engine; }
         public void setEngine(String engine) { this.engine = engine; }
+        public String getIntent() { return intent; }
+        public void setIntent(String intent) { this.intent = intent; }
         public boolean isLlmUsed() { return llmUsed; }
         public void setLlmUsed(boolean llmUsed) { this.llmUsed = llmUsed; }
         public int getIndexedVenues() { return indexedVenues; }

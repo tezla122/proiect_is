@@ -98,6 +98,17 @@ export default function RagAssistant(props = {}) {
     if (!query || isLoading) return;
 
     const userMsg = { id: 'u-' + Date.now(), role: 'user', text: query };
+    const recentHistory = messages
+      .filter((m) => m.id !== 'welcome')
+      .slice(-6)
+      .map((m) => ({
+        role: m.role,
+        text: m.text,
+        recommendedVenueIds: (m.recommendations || []).map((r) => r.venueId),
+        detectedVibes: m.trace?.detectedVibes || [],
+        detectedType: m.trace?.detectedType || null
+      }));
+
     setMessages((prev) => [...prev, userMsg]);
     if (customText === undefined) setInput('');
     setIsLoading(true);
@@ -106,7 +117,7 @@ export default function RagAssistant(props = {}) {
       const res = await fetch('/api/rag/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, topK: 4 })
+        body: JSON.stringify({ query, topK: 4, history: recentHistory })
       });
       if (!res.ok) throw new Error('Backend RAG indisponibil');
       const data = await res.json();
@@ -377,6 +388,9 @@ export default function RagAssistant(props = {}) {
                         {traceOpen && (
                           <div className="rag-trace-details">
                             <div className="trace-kv"><span>Engine:</span><strong>{msg.trace.engine}</strong></div>
+                            {msg.trace.intent && (
+                              <div className="trace-kv"><span>Intent:</span><code>{msg.trace.intent}</code></div>
+                            )}
                             <div className="trace-kv"><span>Corpus:</span><strong>{msg.trace.indexedVenues} localuri / {msg.trace.indexedReviews} recenzii</strong></div>
                             {msg.trace.extractedKeywords?.length > 0 && (
                               <div className="trace-kv"><span>Tokeni:</span><code>{msg.trace.extractedKeywords.join(', ')}</code></div>

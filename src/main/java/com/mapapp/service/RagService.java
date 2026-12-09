@@ -14,6 +14,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.Normalizer;
 import java.time.Duration;
 import java.util.*;
@@ -46,8 +50,13 @@ public class RagService {
     @Value("${gemini.api-key:}")
     private String geminiApiKey;
 
-    @Value("${gemini.model:gemini-2.0-flash}")
+    @Value("${gemini.model:gemini-3.5-flash-lite}")
     private String geminiModel;
+
+    @Value("${gemini.load-dotenv:true}")
+    private boolean loadDotEnv;
+
+    private volatile String lastActiveGeminiModel = "gemini-3.5-flash-lite";
 
     // Vector store state (thread-safe snapshot rebuilt on startup & reindex)
     private volatile Map<Integer, Map<String, Double>> docVectors = new ConcurrentHashMap<>();
@@ -103,7 +112,7 @@ public class RagService {
         VIBE_LABELS.put("terrific", "🤩 Terrific");
 
         VIBE_ONTOLOGY.put("luxury", List.of("luxury", "fancy", "lux", "fine dining", "finedining", "elegant", "rafinat", "scump", "premium", "michelin", "somelier", "degustare", "gala", "sofisticat", "glamour", "upscale", "classy"));
-        VIBE_ONTOLOGY.put("romantic", List.of("romantic", "romantica", "date", "intalnire", "iubit", "iubita", "cuplu", "aniversare", "lumanari", "intim", "intima", "cerere", "casatorie"));
+        VIBE_ONTOLOGY.put("romantic", List.of("romantic", "romantica", "date", "intalnire", "iubit", "iubita", "prietena", "cuplu", "aniversare", "lumanari", "intim", "intima", "cerere", "casatorie", "impacare", "surpriza"));
         VIBE_ONTOLOGY.put("horror", List.of("horror", "macabru", "halloween", "sange", "cranii", "bantuit", "bantuita", "infricosator", "groaza", "spooky", "creepy", "haunted", "vampir", "dracula", "temnita"));
         VIBE_ONTOLOGY.put("scary", List.of("scary", "creepy", "spooky", "infricosator", "fiori", "sperios", "bantuit", "horror", "temnita"));
         VIBE_ONTOLOGY.put("gothic", List.of("gothic", "gotic", "gotica", "dark", "intunecat", "intunecata", "steampunk", "candelabre", "pivnita", "caramida", "medieval", "castel", "noir"));
@@ -121,7 +130,7 @@ public class RagService {
         VIBE_ONTOLOGY.put("chill", List.of("chill", "relaxat", "lejer", "relaxant", "degajat", "hangout"));
         VIBE_ONTOLOGY.put("terrace", List.of("terrace", "terasa", "gradina", "aer liber", "afara", "curte", "vara", "outdoor", "biergarten"));
         VIBE_ONTOLOGY.put("aesthetic", List.of("aesthetic", "estetic", "instagram", "instagrammable", "poze", "design", "pastel", "fotogenic", "modern"));
-        VIBE_ONTOLOGY.put("fastcasual", List.of("fastcasual", "street food", "burger", "burgeri", "pizza", "shaorma", "rapid", "fast", "tacos", "kebab"));
+        VIBE_ONTOLOGY.put("fastcasual", List.of("fastcasual", "street food", "burger", "burgeri", "pizza", "shaorma", "rapid", "fast", "tacos", "kebab", "ieftin", "student", "buget"));
         VIBE_ONTOLOGY.put("healthy", List.of("healthy", "sanatos", "vegan", "vegetarian", "raw", "bio", "organic", "salata", "salate", "fit"));
         VIBE_ONTOLOGY.put("business", List.of("business", "afaceri", "sedinta", "meeting", "corporate", "echipa", "team"));
         VIBE_ONTOLOGY.put("family", List.of("family", "familie", "copii", "parinti", "spatios", "grup"));
@@ -139,6 +148,44 @@ public class RagService {
     }
 
     @PostConstruct
+    public void init() {
+        loadDotEnvIfEnabled();
+        reindexAll();
+    }
+
+    private void loadDotEnvIfEnabled() {
+        if (!loadDotEnv) return;
+        if (geminiApiKey != null && !geminiApiKey.isBlank()) {
+            lastActiveGeminiModel = geminiModel;
+            return;
+        }
+        Path envPath = Paths.get(".env");
+        if (!Files.exists(envPath)) return;
+        try {
+            for (String line : Files.readAllLines(envPath, StandardCharsets.UTF_8)) {
+                String trimmed = line.trim();
+                if (trimmed.isEmpty() || trimmed.startsWith("#")) continue;
+                int eq = trimmed.indexOf('=');
+                if (eq <= 0) continue;
+                String key = trimmed.substring(0, eq).trim();
+                String val = trimmed.substring(eq + 1).trim();
+                if ((val.startsWith("\"") && val.endsWith("\"")) || (val.startsWith("'") && val.endsWith("'"))) {
+                    val = val.substring(1, val.length() - 1);
+                }
+                if ("GEMINI_API_KEY".equals(key) && !val.isBlank()) {
+                    this.geminiApiKey = val;
+                } else if ("GEMINI_MODEL".equals(key) && !val.isBlank()) {
+                    this.geminiModel = val;
+                    this.lastActiveGeminiModel = val;
+                }
+            }
+            if (isGeminiConfigured()) {
+                System.out.println("[Cluj Vibe AI] Google Gemini LLM activat (" + geminiModel + ") din .env");
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public void reindexAll() {
         List<Venue> allVenues = venueRepository.findAll();
         Map<Integer, Map<String, Double>> termFreqs = new HashMap<>();
@@ -538,7 +585,7 @@ public class RagService {
         long latencyMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
 
         RagTrace trace = new RagTrace();
-        trace.setEngine(llmUsed ? ("Hybrid TF-IDF + Gemini (" + geminiModel + ")") : "Hybrid TF-IDF Cosine + Vibe Ontology (Local Grounded RAG)");
+        trace.setEngine(llmUsed ? ("Hybrid TF-IDF + Gemini (" + lastActiveGeminiModel + ")") : "Hybrid TF-IDF Cosine + Vibe Ontology (Local Grounded RAG)");
         trace.setIntent(intentLabel);
         trace.setLlmUsed(llmUsed);
         trace.setIndexedVenues(allVenues.size());
@@ -905,45 +952,74 @@ public class RagService {
 
     private String tryChitchatWithGemini(String rawQuery, List<ChatTurn> history) {
         StringBuilder prompt = new StringBuilder();
-        prompt.append("Ești Cluj Vibe AI, un asistent prietenos, relaxat și amuzant din Cluj-Napoca care ajută oamenii să descopere restaurante și cafenele pe baza vibe-urilor. ");
-        prompt.append("Răspunde natural și scurt (2-3 propoziții) în română, pe tonul utilizatorului, apoi întreabă-l ce chef / vibe are azi (ex: fancy, horror/misterios, rooftop, cafea bună).\n\n");
+        prompt.append("Ești Cluj Vibe AI, asistentul inteligent, prietenos și relaxat al aplicației Cluj Explorer din Cluj-Napoca. ");
+        prompt.append("Poți purta o conversație naturală, liberă și amuzantă în limba română pe tonul utilizatorului (maxim 3-4 propoziții). ");
+        prompt.append("Dacă are sens în context, menționează subtil că poți căuta din cele 398 de localuri și 1000+ recenzii reale din Cluj (ex: fancy, horror/gotic, rooftop, cafea de specialitate, studiu). Nu inventa nume de restaurante false.\n\n");
         if (history != null && !history.isEmpty()) {
+            prompt.append("Istoric conversație:\n");
             for (ChatTurn t : history) {
                 prompt.append(t.getRole()).append(": ").append(t.getText() != null ? t.getText() : "").append("\n");
             }
+            prompt.append("\n");
         }
         prompt.append("user: ").append(rawQuery);
-        return callGeminiPrompt(prompt.toString(), 0.7, 220);
+        return callGeminiPrompt(prompt.toString(), 0.75, 280);
     }
 
     private String callGeminiPrompt(String promptText, double temperature, int maxTokens) {
-        try {
-            Map<String, Object> part = Map.of("text", promptText);
-            Map<String, Object> content = Map.of("parts", List.of(part));
-            Map<String, Object> body = Map.of(
-                    "contents", List.of(content),
-                    "generationConfig", Map.of("temperature", temperature, "maxOutputTokens", maxTokens)
-            );
+        if (!isGeminiConfigured()) return null;
 
-            String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
-                    + geminiModel + ":generateContent?key=" + geminiApiKey;
+        LinkedHashSet<String> candidateModels = new LinkedHashSet<>();
+        if (geminiModel != null && !geminiModel.isBlank()) candidateModels.add(geminiModel.trim());
+        candidateModels.add("gemini-3.5-flash-lite");
+        candidateModels.add("gemini-3-flash-preview");
+        candidateModels.add("gemini-3.8-flash");
 
-            HttpRequest httpReq = HttpRequest.newBuilder()
-                    .uri(URI.create(endpoint))
-                    .header("Content-Type", "application/json")
-                    .timeout(Duration.ofSeconds(10))
-                    .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
-                    .build();
+        for (String model : candidateModels) {
+            try {
+                Map<String, Object> part = Map.of("text", promptText);
+                Map<String, Object> content = Map.of("role", "user", "parts", List.of(part));
+                Map<String, Object> body = Map.of(
+                        "contents", List.of(content),
+                        "generationConfig", Map.of("temperature", temperature, "maxOutputTokens", maxTokens)
+                );
 
-            HttpResponse<String> resp = httpClient.send(httpReq, HttpResponse.BodyHandlers.ofString());
-            if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
-                JsonNode root = objectMapper.readTree(resp.body());
-                JsonNode textNode = root.path("candidates").path(0).path("content").path("parts").path(0).path("text");
-                if (!textNode.isMissingNode() && !textNode.asText().isBlank()) {
-                    return textNode.asText().trim();
+                String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
+                        + model + ":generateContent?key=" + geminiApiKey;
+
+                HttpRequest httpReq = HttpRequest.newBuilder()
+                        .uri(URI.create(endpoint))
+                        .header("Content-Type", "application/json")
+                        .timeout(Duration.ofSeconds(12))
+                        .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
+                        .build();
+
+                HttpResponse<String> resp = httpClient.send(httpReq, HttpResponse.BodyHandlers.ofString());
+                if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                    JsonNode root = objectMapper.readTree(resp.body());
+                    JsonNode parts = root.path("candidates").path(0).path("content").path("parts");
+                    if (parts.isArray()) {
+                        StringBuilder sb = new StringBuilder();
+                        for (JsonNode p : parts) {
+                            if (p.path("thought").asBoolean(false)) continue;
+                            String txt = p.path("text").asText("");
+                            if (!txt.isBlank()) {
+                                if (!sb.isEmpty()) sb.append("\n");
+                                sb.append(txt.trim());
+                            }
+                        }
+                        if (!sb.isEmpty()) {
+                            this.lastActiveGeminiModel = model;
+                            return sb.toString();
+                        }
+                    }
+                } else if (resp.statusCode() == 401 || resp.statusCode() == 403) {
+                    // Auth issue: don't retry other models
+                    break;
                 }
+            } catch (Exception ignored) {
+                // Try next model in cascade
             }
-        } catch (Exception ignored) {
         }
         return null;
     }
@@ -951,7 +1027,7 @@ public class RagService {
     private RagChatResponse buildConversationalResponse(
             String text, String intent, boolean llmUsed, int indexedVenues, long startNs, List<String> followUps) {
         RagTrace trace = new RagTrace();
-        trace.setEngine(llmUsed ? ("Gemini LLM (" + geminiModel + ") + Intent Router") : "Conversational Intent Router (Local RAG)");
+        trace.setEngine(llmUsed ? ("Gemini LLM (" + lastActiveGeminiModel + ") + Intent Router") : "Conversational Intent Router (Local RAG)");
         trace.setIntent(intent);
         trace.setLlmUsed(llmUsed);
         trace.setIndexedVenues(indexedVenues);

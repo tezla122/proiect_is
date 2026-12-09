@@ -5,6 +5,13 @@ echo   Cluj Explorer - Spring Boot and React
 echo ============================================================
 echo.
 
+if exist ".env" (
+    for /f "usebackq eol=# tokens=1,* delims==" %%A in (".env") do (
+        if not "%%A"=="" set "%%A=%%B"
+    )
+    echo [INFO] Variabile locale incarcate din .env [inclusiv Gemini LLM].
+)
+
 for /f "tokens=5" %%a in ('netstat -aon ^| findstr /C:":8080 " ^| findstr /C:"LISTENING"') do (
     echo [INFO] Eliberare instanta anterioara de pe portul 8080 [PID: %%a]...
     taskkill /F /PID %%a >nul 2>&1

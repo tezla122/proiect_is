@@ -6,6 +6,19 @@ Write-Host "  Pornire Cluj Explorer (Spring Boot + React)" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
 
+if (Test-Path ".env") {
+    Get-Content ".env" | ForEach-Object {
+        if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$') {
+            $k = $matches[1]
+            $v = $matches[2].Trim().Trim('"').Trim("'")
+            [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+        }
+    }
+    if ($env:GEMINI_API_KEY) {
+        Write-Host "[INFO] Google Gemini LLM activat din .env ($($env:GEMINI_MODEL))." -ForegroundColor Magenta
+    }
+}
+
 $port8080Conns = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
 if ($port8080Conns) {
     foreach ($c in $port8080Conns) {

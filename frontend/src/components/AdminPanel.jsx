@@ -72,8 +72,13 @@ export default function AdminPanel(props = {}) {
   const handleReindexRag = async () => {
     setReindexing(true);
     try {
-      const res = await fetch('/api/rag/reindex', { method: 'POST' });
+      const token = localStorage.getItem('cluj_auth_token');
+      const res = await fetch('/api/rag/reindex', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` }
+      });
       if (res.ok) setRagStats(await res.json());
+      else setError('Nu s-a putut reindexa motorul RAG (acces interzis).');
     } catch {
       setError('Nu s-a putut reindexa motorul RAG.');
     } finally {

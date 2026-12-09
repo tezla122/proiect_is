@@ -18,7 +18,11 @@ export default function PaymentReturnBanner() {
       });
     } else if (payment === 'cancelled') {
       if (reservationId) {
-        fetch(`/api/reservations/${reservationId}/cancel-pending`, { method: 'POST' }).catch(() => {});
+        const token = localStorage.getItem('cluj_auth_token');
+        fetch(`/api/reservations/${reservationId}/cancel-pending`, {
+          method: 'POST',
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        }).catch(() => {});
       }
       setMessage({
         type: 'cancelled',

@@ -90,7 +90,12 @@ public class AuthController {
         if (userId == null) {
             return ResponseEntity.ok(Collections.emptyList());
         }
-        List<Venue> favorites = authService.getUserFavorites(userId);
-        return ResponseEntity.ok(favorites);
+        try {
+            List<Venue> favorites = authService.getUserFavorites(userId);
+            return ResponseEntity.ok(favorites);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
     }
 }

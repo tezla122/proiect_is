@@ -31,6 +31,14 @@ public class ReservationController {
             @RequestBody ReservationRequest request,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         String userId = JwtUtil.extractUserId(authHeader);
+        // Guests (no token) may book; a logged-in account must be active
+        if (userId != null) {
+            try {
+                authService.requireActiveUser(userId);
+            } catch (IllegalArgumentException e) {
+                return ApiErrors.forbidden(e.getMessage());
+            }
+        }
         try {
             Map<String, Object> created = reservationService.createReservation(request, userId);
             return ResponseEntity.status(HttpStatus.CREATED).body(created);

@@ -85,12 +85,12 @@ public class VenueController {
         if (vibe == null || vibe.isBlank()) {
             return ApiErrors.badRequest("Vibe-ul este obligatoriu.");
         }
-        try {
-            Venue updated = venueService.recordVibeVote(id, vibe);
-            return ResponseEntity.ok(updated);
-        } catch (IllegalArgumentException e) {
+        // Check here: the repository's "not found" exception reaches us wrapped by Spring (@Repository)
+        if (venueService.getVenueById(id).isEmpty()) {
             return ApiErrors.notFound("Localul nu a fost găsit.");
         }
+        Venue updated = venueService.recordVibeVote(id, vibe);
+        return ResponseEntity.ok(updated);
     }
 
     @PostMapping("/{id}/reviews")
@@ -102,6 +102,14 @@ public class VenueController {
         String userId = JwtUtil.extractUserId(authHeader);
         if (userId == null) {
             return ApiErrors.unauthorized("Trebuie să fii autentificat pentru a lăsa o recenzie!");
+        }
+        try {
+            authService.requireActiveUser(userId);
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.forbidden(e.getMessage());
+        }
+        if (venueService.getVenueById(id).isEmpty()) {
+            return ApiErrors.notFound("Localul nu a fost găsit.");
         }
 
         try {

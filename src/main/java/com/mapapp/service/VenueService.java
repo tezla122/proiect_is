@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Service
 public class VenueService {
@@ -54,8 +55,20 @@ public class VenueService {
         return venueRepository.getReviewsForVenue(venueId);
     }
 
+    // Same format the UI produces for built-in and custom vibes (VibeSelector: [a-z0-9] only).
+    // Anything else (spaces, "<", quotes...) is refused, so no markup is ever stored as a vibe.
+    private static final Pattern VIBE_KEY = Pattern.compile("[a-z0-9]{1,30}");
+
+    static String normalizeVibe(String raw) {
+        String key = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+        if (!VIBE_KEY.matcher(key).matches()) {
+            throw new IllegalArgumentException("Vibe invalid: folosește doar litere și cifre, maximum 30 de caractere.");
+        }
+        return key;
+    }
+
     public Venue recordVibeVote(int venueId, String vibe) {
-        Venue updated = venueRepository.recordVibeVote(venueId, vibe);
+        Venue updated = venueRepository.recordVibeVote(venueId, normalizeVibe(vibe));
         ragService.reindexVenue(venueId);
         return updated;
     }
@@ -73,6 +86,19 @@ public class VenueService {
 
         Venue venue = venueRepository.findById(venueId)
                 .orElseThrow(() -> new IllegalArgumentException("Localul nu a fost găsit."));
+
+        // Validate vibes before anything is recorded or any points are given
+        String targetVibe = (review.getVibe() == null || review.getVibe().isBlank())
+                ? "chill" : normalizeVibe(review.getVibe());
+        // One vote per distinct vibe, at most 3 per review (the client could send duplicates)
+        List<String> reviewVibes = review.getVibes() == null ? List.of() : review.getVibes().stream()
+                .filter(vb -> vb != null && !vb.isBlank())
+                .map(VenueService::normalizeVibe)
+                .distinct()
+                .limit(3)
+                .toList();
+        review.setVibe(targetVibe);
+        review.setVibes(reviewVibes.isEmpty() ? null : reviewVibes);
 
         List<Review> existingReviews = venueRepository.getReviewsForVenue(venueId);
 
@@ -97,7 +123,6 @@ public class VenueService {
         boolean isPioneer = existingReviews.size() <= 2;
         int pioneerBonus = isPioneer ? 35 : 0;
 
-        String targetVibe = review.getVibe() != null ? review.getVibe().toLowerCase().trim() : "chill";
         String currentDominant = venue.getDominantVibe() != null ? venue.getDominantVibe().toLowerCase().trim() : "";
         boolean isOracle = !currentDominant.isBlank() && currentDominant.equalsIgnoreCase(targetVibe);
         int oracleBonus = isOracle ? 20 : 0;
@@ -105,21 +130,14 @@ public class VenueService {
         int totalPoints = basePoints + pioneerBonus + oracleBonus;
 
         review.setUserId(userId);
-        if (review.getAuthor() == null || review.getAuthor().isBlank() || "Oaspete".equalsIgnoreCase(review.getAuthor())) {
-            review.setAuthor(user.getName());
-        }
+        // The author is always the account's name; the client can't post under another name
+        review.setAuthor(user.getName());
         review.setPointsEarned(totalPoints);
         review.setPioneerBonus(isPioneer);
         review.setOracleBonus(isOracle);
 
-        if (review.getVibes() != null && !review.getVibes().isEmpty()) {
-            // One vote per distinct vibe, at most 3 per review (the client could send duplicates)
-            review.getVibes().stream()
-                    .filter(vb -> vb != null && !vb.isBlank())
-                    .map(vb -> vb.toLowerCase().trim())
-                    .distinct()
-                    .limit(3)
-                    .forEach(vb -> venueRepository.recordVibeVote(venueId, vb));
+        if (!reviewVibes.isEmpty()) {
+            reviewVibes.forEach(vb -> venueRepository.recordVibeVote(venueId, vb));
         } else {
             venueRepository.recordVibeVote(venueId, targetVibe);
         }

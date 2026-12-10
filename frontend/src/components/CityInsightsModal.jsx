@@ -116,22 +116,10 @@ export default function CityInsightsModal(props = {}) {
           <div className="kpi-card">
             <span className="kpi-label">Localuri Indexate</span>
             <strong className="kpi-value">{insights.indexedVenues}</strong>
-            <span className="kpi-sub">🍽️ {insights.restaurantsCount} rest. • ☕ {insights.cafesCount} cafe</span>
           </div>
           <div className="kpi-card accent-cyan">
             <span className="kpi-label">Recenzii Comunitate</span>
             <strong className="kpi-value">{insights.indexedReviews}</strong>
-            <span className="kpi-sub">🛡️ {insights.trustedReviews} cu bon fiscal verificat</span>
-          </div>
-          <div className="kpi-card accent-purple">
-            <span className="kpi-label">Vocabular RAG Vector</span>
-            <strong className="kpi-value">{insights.vocabularySize}</strong>
-            <span className="kpi-sub">TF-IDF Cosine + Ontologie RO/EN</span>
-          </div>
-          <div className="kpi-card accent-emerald">
-            <span className="kpi-label">Motor AI Activ</span>
-            <strong className="kpi-value status-ok">● ONLINE</strong>
-            <span className="kpi-sub">{insights.geminiConfigured ? 'Gemini LLM + Hybrid RAG' : 'Local Grounded RAG'}</span>
           </div>
         </div>
 

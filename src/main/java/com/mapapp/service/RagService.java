@@ -1497,10 +1497,8 @@ public class RagService {
     }
 
     private RagChatResponse buildVenueDetailFollowUp(String normQuery, List<Integer> prevVenueIds, List<Venue> allVenues, long startNs) {
-        int idx = 0;
-        if (normQuery.contains("doilea") || normQuery.contains("doua") || normQuery.contains("2")) idx = 1;
-        else if (normQuery.contains("treilea") || normQuery.contains("treia") || normQuery.contains("3")) idx = 2;
-        else if (normQuery.contains("patrulea") || normQuery.contains("4") || normQuery.contains("ultim")) idx = prevVenueIds.size() - 1;
+        Integer ordinal = followUpIndex(normQuery, prevVenueIds.size());
+        int idx = ordinal != null ? ordinal : 0; // "mai multe despre el" without a position = the first one
         idx = Math.max(0, Math.min(prevVenueIds.size() - 1, idx));
 
         int targetId = prevVenueIds.get(idx);
@@ -1617,10 +1615,39 @@ public class RagService {
                 || n.equals("help") || n.equals("ajutor") || n.contains("esti ai") || n.contains("ai rag");
     }
 
+    // Whole words only: "prima" but not "primarie"/"primavara"; "a doua" (the second) but not
+    // "doua persoane"; a digit only as a position ("al 2-lea", "nr. 2", "#2" or just "2"), not "2 persoane".
+    // ...and not everyday phrases: "prima intalnire" (first date), "prima data", "a doua zi", "ultima ora"
+    private static final String NOT_A_POSITION = "(?!\\s+(?:intalnire|data|oara|zi|vizita|vreme|ora)\\b)";
+    private static final Pattern ORDINAL_FIRST = Pattern.compile("\\b(?:primul|prima|primului|primei)\\b" + NOT_A_POSITION);
+    private static final Pattern ORDINAL_SECOND = Pattern.compile("\\b(?:al doilea|doilea|a doua)\\b" + NOT_A_POSITION);
+    private static final Pattern ORDINAL_THIRD = Pattern.compile("\\b(?:al treilea|treilea|a treia)\\b");
+    private static final Pattern ORDINAL_FOURTH = Pattern.compile("\\b(?:al patrulea|patrulea|a patra)\\b");
+    private static final Pattern ORDINAL_LAST = Pattern.compile("\\b(?:ultimul|ultima|ultimului|ultimei)\\b" + NOT_A_POSITION);
+    private static final Pattern ORDINAL_DIGIT = Pattern.compile(
+            "(?:\\b(?:al|a|nr\\.?|numarul|locul)\\s*|#)([1-9])(?:\\s*-?\\s*(?:lea|a))?\\b|\\b([1-9])\\s*-?\\s*(?:lea|a)\\b|^\\s*([1-9])\\s*[.!?]?\\s*$");
+    private static final Pattern DETAIL_PHRASES = Pattern.compile(
+            "\\b(?:mai multe despre|detalii despre|ce recenzii are|compara|compara-le)\\b"
+            // "where is it?" only when the question ends there; "unde exista o cafenea" is a new search
+            + "|\\bunde (?:e|este|se afla)\\s*(?:el|ea|acesta|aceasta|asta|localul|locul|restaurantul|cafeneaua)?\\s*\\??\\s*$");
+
+    /** 0-based position the user points at in the previous list, or null if they don't name one. */
+    private Integer followUpIndex(String n, int listSize) {
+        Matcher digit = ORDINAL_DIGIT.matcher(n);
+        if (digit.find()) {
+            String d = digit.group(1) != null ? digit.group(1) : digit.group(2) != null ? digit.group(2) : digit.group(3);
+            return Integer.parseInt(d) - 1;
+        }
+        if (ORDINAL_LAST.matcher(n).find()) return Math.max(0, listSize - 1);
+        if (ORDINAL_SECOND.matcher(n).find()) return 1;
+        if (ORDINAL_THIRD.matcher(n).find()) return 2;
+        if (ORDINAL_FOURTH.matcher(n).find()) return 3;
+        if (ORDINAL_FIRST.matcher(n).find()) return 0;
+        return null;
+    }
+
     private boolean isDetailFollowUp(String n) {
-        return n.contains("primul") || n.contains("prima") || n.contains("doilea") || n.contains("treilea")
-                || n.contains("mai multe despre") || n.contains("detalii despre") || n.contains("ce recenzii are")
-                || n.contains("unde e") || n.contains("unde se afla") || n.contains("compara");
+        return followUpIndex(n, 1) != null || DETAIL_PHRASES.matcher(n).find();
     }
 
     private boolean isAlternativesFollowUp(String n) {

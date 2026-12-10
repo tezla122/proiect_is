@@ -533,6 +533,47 @@ public class ApiFixesTests {
         return ragService.chat(req).getTrace();
     }
 
+    /** Ask a follow-up after the assistant recommended venues 1, 2, 3 (Baracca, Roata, Samsara Foodhouse). */
+    private RagModels.RagChatResponse followUp(String query) {
+        RagModels.ChatTurn previous = new RagModels.ChatTurn();
+        previous.setRole("assistant");
+        previous.setText("Iată trei recomandări");
+        previous.setRecommendedVenueIds(List.of(1, 2, 3));
+        RagModels.RagQueryRequest req = new RagModels.RagQueryRequest();
+        req.setQuery(query);
+        req.setHistory(List.of(previous));
+        return ragService.chat(req);
+    }
+
+    private void assertFollowUpOpens(String query, int venueId) {
+        RagModels.RagChatResponse resp = followUp(query);
+        assertEquals("DETAIL_FOLLOWUP", resp.getTrace().getIntent(), "should be a follow-up: " + query);
+        String name = venueRepository.findById(venueId).orElseThrow().getName();
+        assertTrue(resp.getAnswer().contains(name), "'" + query + "' should open " + name);
+    }
+
+    @Test
+    @DisplayName("RAG follow-ups open the venue the user points at; other digits in the sentence don't matter")
+    public void ragFollowUpPicksTheRightVenue() {
+        assertFollowUpOpens("spune-mi mai multe despre primul, suntem 2 persoane", 1);
+        assertFollowUpOpens("mai multe despre al doilea", 2);
+        assertFollowUpOpens("detalii despre a 3-a", 3);
+        assertFollowUpOpens("2", 2);
+        assertFollowUpOpens("ce recenzii are ultimul?", 3);
+    }
+
+    @Test
+    @DisplayName("RAG: new searches that merely contain 'prima', 'unde e', 'a doua' are not treated as follow-ups")
+    public void ragNewSearchIsNotAFollowUp() {
+        for (String q : List.of(
+                "restaurant langa primarie",
+                "unde exista o cafenea cozy?",
+                "restaurant romantic pentru prima intalnire",
+                "cafenea buna, pot veni si a doua zi?")) {
+            assertNotEquals("DETAIL_FOLLOWUP", followUp(q).getTrace().getIntent(), "not a follow-up: " + q);
+        }
+    }
+
     @Test
     @DisplayName("RAG: 'laptop', 'carbonara', 'bonus' and 'peste 4 persoane' don't turn on filters")
     public void ragNoFalsePositiveFilters() {

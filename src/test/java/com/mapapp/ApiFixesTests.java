@@ -505,6 +505,25 @@ public class ApiFixesTests {
     }
 
     // ---------------------------------------------------------------------------------------
+    // Deposits without a Stripe key (demo): simulated, never PAID (S3)
+    // ---------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("Without a Stripe key, a deposit is stored as SIMULATED (never PAID) and the UI is told to use the demo form")
+    public void depositWithoutStripeIsSimulated() throws Exception {
+        mockMvc.perform(get("/api/payments/config"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stripeEnabled").value(false));
+
+        String body = reservationBody(java.time.LocalDate.now().plusDays(12), "20:00", "DEPOSIT_PAID")
+                .replace("}", ",\"cardBrand\":\"Visa\",\"cardLast4\":\"0000\"}");
+        mockMvc.perform(post("/api/reservations").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.reservation.paymentStatus").value("SIMULATED"))
+                .andExpect(jsonPath("$.checkoutUrl").doesNotExist());
+    }
+
+    // ---------------------------------------------------------------------------------------
     // RAG: filter keywords match whole words only
     // ---------------------------------------------------------------------------------------
 

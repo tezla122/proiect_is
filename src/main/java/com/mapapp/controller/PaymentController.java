@@ -27,6 +27,12 @@ public class PaymentController {
         this.reservationService = reservationService;
     }
 
+    /** Tells the UI whether deposits go through real Stripe Checkout or the demo card form. No secrets. */
+    @GetMapping("/config")
+    public ResponseEntity<?> config() {
+        return ResponseEntity.ok(Collections.singletonMap("stripeEnabled", stripeService.isConfigured()));
+    }
+
     @PostMapping("/webhook")
     public ResponseEntity<?> handleWebhook(
             @RequestBody String payload,

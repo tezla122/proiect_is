@@ -177,27 +177,29 @@ public class ReservationService {
             reservation.setPaymentType("DEPOSIT_PAID");
             reservation.setDepositAmount(50.0);
 
-            // If real Stripe is configured and no direct simulated card was passed:
-            if (stripeService.isConfigured() && (req.getCardLast4() == null || req.getCardLast4().isBlank())) {
+            // With Stripe configured, a deposit is ONLY ever paid through Stripe Checkout:
+            // card fields from the client are ignored, and a Stripe failure refuses the booking
+            // instead of marking it paid. The webhook later sets PAID / CONFIRMED.
+            if (stripeService.isConfigured()) {
                 reservation.setStatus("PENDING_PAYMENT");
                 reservation.setPaymentStatus("PENDING");
-                reservationRepository.save(reservation);
-
+                Session session;
                 try {
-                    Session session = stripeService.createCheckoutSession(reservation);
-                    reservation.setStripeCheckoutSessionId(session.getId());
-                    reservationRepository.save(reservation);
-                    response.put("reservation", reservation);
-                    response.put("checkoutUrl", session.getUrl());
-                    return response;
+                    session = stripeService.createCheckoutSession(reservation);
                 } catch (Exception e) {
-                    // fallback to verified simulated payment
+                    throw new IllegalStateException("Plata cu cardul nu a putut fi inițiată. Încearcă din nou sau alege altă opțiune.");
                 }
+                reservation.setStripeCheckoutSessionId(session.getId());
+                reservationRepository.save(reservation);
+                response.put("reservation", reservation);
+                response.put("checkoutUrl", session.getUrl());
+                return response;
             }
 
-            // Realist Card Verification & Luhn Simulation
+            // No Stripe key (local/demo): the card form in the UI is a simulation, so say so
+            // honestly instead of storing PAID. No money was taken.
             reservation.setStatus("CONFIRMED");
-            reservation.setPaymentStatus("PAID");
+            reservation.setPaymentStatus("SIMULATED");
             reservation.setCardBrand(req.getCardBrand() != null && !req.getCardBrand().isBlank() ? req.getCardBrand() : "Visa");
             reservation.setCardLast4(req.getCardLast4() != null && !req.getCardLast4().isBlank() ? req.getCardLast4() : "4242");
             reservationRepository.save(reservation);

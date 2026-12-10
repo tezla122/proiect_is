@@ -66,6 +66,15 @@ export default function ReservationModal(props = {}) {
   const [guestPhone, setGuestPhone] = useState('0721 000 000');
   const [paymentType, setPaymentType] = useState('FREE_RESERVATION');
 
+  // Real Stripe Checkout when the server has a Stripe key; otherwise the demo card form
+  const [stripeEnabled, setStripeEnabled] = useState(false);
+  useEffect(() => {
+    fetch('/api/payments/config')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((cfg) => setStripeEnabled(Boolean(cfg && cfg.stripeEnabled)))
+      .catch(() => setStripeEnabled(false));
+  }, []);
+
   // Custom Event / Large Group State
   const [eventType, setEventType] = useState('wedding');
   const [customPartySize, setCustomPartySize] = useState(50);
@@ -208,7 +217,12 @@ export default function ReservationModal(props = {}) {
     }
 
     if (paymentType === 'DEPOSIT_PAID') {
-      setStep('card_checkout');
+      if (stripeEnabled) {
+        // No card data here: the server creates a Stripe Checkout session and we redirect to it
+        executeReservationCreate(null, null, 'DEPOSIT_PAID', 'STANDARD');
+      } else {
+        setStep('card_checkout');
+      }
       return;
     }
 
@@ -342,6 +356,12 @@ export default function ReservationModal(props = {}) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Eroare la procesarea rezervării.');
 
+      // Real card payment: continue on Stripe's page; PaymentReturnBanner handles the way back
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+        return;
+      }
+
       const reservation = data.reservation || data;
       setConfirmedReservation(reservation);
       setStep('confirmed');
@@ -365,7 +385,8 @@ export default function ReservationModal(props = {}) {
   const isCustomEvent = confirmedReservation?.paymentType === 'CUSTOM_INQUIRY'
     || (confirmedReservation?.eventType && confirmedReservation.eventType !== 'STANDARD');
 
-  const isPaid = confirmedReservation?.paymentStatus === 'PAID'
+  const isSimulatedPayment = confirmedReservation?.paymentStatus === 'SIMULATED';
+  const isPaid = confirmedReservation?.paymentStatus === 'PAID' || isSimulatedPayment
     || (confirmedReservation?.paymentType === 'DEPOSIT_PAID' && confirmedReservation?.status === 'CONFIRMED');
   const isPoints = confirmedReservation?.paymentType === 'VIP_POINTS_REDEEMED'
     || confirmedReservation?.paymentStatus === 'POINTS';
@@ -463,7 +484,7 @@ export default function ReservationModal(props = {}) {
                       <span className="pay-status paid">⭐ VIP cu 100 Puncte Explorer</span>
                     ) : confirmedReservation.paymentType === 'DEPOSIT_PAID' ? (
                       <span className={`pay-status ${isPaid ? 'paid' : 'pending'}`}>
-                        💳 Garanție 50 RON Plătită ({confirmedReservation.cardBrand || 'Card'} •••• {confirmedReservation.cardLast4 || '4242'})
+                        💳 Garanție 50 RON {isSimulatedPayment ? 'Simulată (demo, nu s-a debitat nimic)' : 'Plătită'} ({confirmedReservation.cardBrand || 'Card'} •••• {confirmedReservation.cardLast4 || '4242'})
                       </span>
                     ) : (
                       <span className="pay-status free">✓ Rezervare Gratuită Standard</span>

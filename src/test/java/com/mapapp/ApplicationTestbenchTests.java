@@ -106,7 +106,8 @@ public class ApplicationTestbenchTests {
         assertNotNull(res3.get("reservation"));
         Reservation r3 = (Reservation) res3.get("reservation");
         assertEquals("CONFIRMED", r3.getStatus());
-        assertEquals("PAID", r3.getPaymentStatus());
+        // No Stripe key in tests: the demo card form is stored as SIMULATED, never as PAID
+        assertEquals("SIMULATED", r3.getPaymentStatus());
         assertEquals("Visa", r3.getCardBrand());
         assertEquals("4242", r3.getCardLast4());
 

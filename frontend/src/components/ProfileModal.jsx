@@ -52,8 +52,8 @@ export default function ProfileModal(props = {}) {
           <img src={currentUser.avatar} alt={currentUser.name} className="profile-avatar" />
           <div className="profile-hero-info">
             <h2>{currentUser.name}</h2>
-            <p className="profile-email">✉️ {currentUser.email}</p>
-            <span className="profile-badge">Membru Explorer • Cluj</span>
+            <p className="profile-email">{currentUser.email}</p>
+            <span className="profile-badge">Membru Explorer</span>
           </div>
         </div>
 
@@ -63,25 +63,25 @@ export default function ProfileModal(props = {}) {
             className={`profile-tab ${activeTab === 'favorites' ? 'active' : ''}`}
             onClick={() => setActiveTab('favorites')}
           >
-            ❤️ Favorite ({userFavorites.length})
+            Favorite ({userFavorites.length})
           </button>
           <button
             className={`profile-tab ${activeTab === 'reservations' ? 'active' : ''}`}
             onClick={() => setActiveTab('reservations')}
           >
-            📅 Rezervările Mele ({reservations.length})
+            Rezervările mele ({reservations.length})
           </button>
           <button
             className={`profile-tab ${activeTab === 'points' ? 'active' : ''}`}
             onClick={() => setActiveTab('points')}
           >
-            💎 Puncte &amp; Recompense ({currentUser.points || 0})
+            Puncte și recompense ({currentUser.points || 0})
           </button>
           <button
             className={`profile-tab ${activeTab === 'account' ? 'active' : ''}`}
             onClick={() => setActiveTab('account')}
           >
-            ⚙️ Cont
+            Cont
           </button>
         </div>
 
@@ -90,9 +90,7 @@ export default function ProfileModal(props = {}) {
           <div className="profile-content">
             {userFavorites.length === 0 ? (
               <div className="profile-empty-state">
-                <p className="empty-emoji">🤍</p>
                 <h3>Niciun local favorit încă</h3>
-                <p>Apasă pe inimioara de pe orice local sau pin de pe hartă pentru a-l adăuga aici.</p>
               </div>
             ) : (
               <div className="profile-grid">
@@ -120,8 +118,8 @@ export default function ProfileModal(props = {}) {
                           ❤️
                         </button>
                       </div>
-                      <p className="profile-card-sub">📍 {v.street}</p>
-                      <div className="profile-card-rating">★ {formatHalfRating(v.rating)} • {v.type === 'restaurant' ? '🍽️ Restaurant' : '☕ Cafenea'}</div>
+                      <p className="profile-card-sub">{v.street}</p>
+                      <div className="profile-card-rating">★ {formatHalfRating(v.rating)}, {v.type === 'restaurant' ? 'Restaurant' : 'Cafenea'}</div>
 
                       <div className="profile-card-actions">
                         <button
@@ -158,9 +156,7 @@ export default function ProfileModal(props = {}) {
               <div className="profile-loading">Se încarcă rezervările...</div>
             ) : reservations.length === 0 ? (
               <div className="profile-empty-state">
-                <p className="empty-emoji">📅</p>
                 <h3>Nu ai nicio rezervare activă</h3>
-                <p>Alege un restaurant de pe hartă și rezervă o masă în câteva secunde.</p>
               </div>
             ) : (
               <div className="reservations-list">
@@ -168,17 +164,17 @@ export default function ProfileModal(props = {}) {
                   <div key={r.id} className="reservation-card-ticket">
                     <div className="ticket-left">
                       <div className="ticket-code">{r.id}</div>
-                      <span className="ticket-status-pill">✓ CONFIRMAT</span>
+                      <span className="ticket-status-pill">Confirmat</span>
                       <h3>{r.venueName}</h3>
                       <div className="ticket-details">
-                        <span>🗓️ Data: <strong>{r.date}</strong></span>
-                        <span>⏰ Ora: <strong>{r.time}</strong></span>
-                        <span>👥 Oaspeți: <strong>{r.partySize} persoane</strong></span>
-                        <span>📍 Zonă: <strong>{r.seatingArea}</strong></span>
+                        <span>Data: <strong>{r.date}</strong></span>
+                        <span>Ora: <strong>{r.time}</strong></span>
+                        <span>Oaspeți: <strong>{r.partySize} persoane</strong></span>
+                        <span>Zonă: <strong>{r.seatingArea}</strong></span>
                       </div>
                       {r.paymentType === 'DEPOSIT_PAID' ? (
                         <div className="ticket-payment-badge paid">
-                          💳 Garanție Masă: <strong>{r.depositAmount} RON</strong>{' '}
+                          Garanție masă: <strong>{r.depositAmount} RON</strong>{' '}
                           {r.paymentStatus === 'PENDING'
                             ? '(plată Stripe în așteptare)'
                             : r.paymentStatus === 'FAILED'
@@ -187,11 +183,11 @@ export default function ProfileModal(props = {}) {
                         </div>
                       ) : r.paymentType === 'VIP_POINTS_REDEEMED' || r.paymentType === 'VIP_POINTS' ? (
                         <div className="ticket-payment-badge points">
-                          ⭐ Rezervare VIP: <strong>100 Puncte Explorer</strong> (Fără card bancar)
+                          Rezervare VIP: <strong>100 de puncte</strong> (fără card bancar)
                         </div>
                       ) : (
                         <div className="ticket-payment-badge free">
-                          ✓ Rezervare Standard (Fără plată în avans)
+                          Rezervare standard, fără plată în avans
                         </div>
                       )}
                     </div>
@@ -215,8 +211,8 @@ export default function ProfileModal(props = {}) {
           <div className="profile-content points-tab">
             <div className="points-overview-hero">
               <div className="points-hero-left">
-                <span className="pts-wallet-label">Portofel Puncte Explorer</span>
-                <div className="pts-big-val">💎 {currentUser.points || 0} <small>pct</small></div>
+                <span className="pts-wallet-label">Puncte</span>
+                <div className="pts-big-val">{currentUser.points || 0} <small>pct</small></div>
                 <div className="pts-rank-chip">{currentUser.rankBadge || 'Vibe Hunter 🎯'}</div>
               </div>
               <div className="points-hero-right">
@@ -227,7 +223,7 @@ export default function ProfileModal(props = {}) {
                     onOpenLeaderboard();
                   }}
                 >
-                  🏆 Vezi Leaderboard Săptămânal
+                  Vezi clasamentul săptămânal
                 </button>
               </div>
             </div>
@@ -238,47 +234,43 @@ export default function ProfileModal(props = {}) {
                 <div className="sc-val">+{currentUser.weeklyPoints || 0} pct</div>
               </div>
               <div className="stat-card">
-                <span className="sc-lbl">Recenzii Verificate</span>
-                <div className="sc-val">🧾 {currentUser.trustedReviewsCount || 0}</div>
+                <span className="sc-lbl">Recenzii verificate</span>
+                <div className="sc-val">{currentUser.trustedReviewsCount || 0}</div>
               </div>
               <div className="stat-card">
-                <span className="sc-lbl">Descoperiri Pioneer</span>
-                <div className="sc-val">🚀 {currentUser.pioneerReviewsCount || 0}</div>
+                <span className="sc-lbl">Descoperiri pioneer</span>
+                <div className="sc-val">{currentUser.pioneerReviewsCount || 0}</div>
               </div>
             </div>
 
             <div className="rewards-unlocked-section">
-              <h4>Recompense &amp; Beneficii deblocate</h4>
+              <h4>Recompense și beneficii</h4>
               <div className="benefits-list">
                 <div className="benefit-item unlocked">
-                  <span className="b-icon">⭐</span>
                   <div>
-                    <strong>Rezervare VIP la Masă cu Puncte</strong>
-                    <p>Folosește 100 de puncte pentru a garanta masa la orice restaurant fără date de card bancar.</p>
+                    <strong>Rezervare VIP cu puncte</strong>
+                    <p>Garantezi masa la orice restaurant cu 100 de puncte, fără card bancar.</p>
                   </div>
                 </div>
 
                 <div className="benefit-item unlocked">
-                  <span className="b-icon">🛡️</span>
                   <div>
-                    <strong>Badge Recenzent Verificat</strong>
-                    <p>Recenziile tale cu bon fiscal primesc ștampila oficială de încredere pe pin board.</p>
+                    <strong>Badge recenzent verificat</strong>
+                    <p>Recenziile cu bon fiscal primesc ștampila de încredere pe pin board.</p>
                   </div>
                 </div>
 
                 <div className={`benefit-item ${(currentUser.points || 0) >= 300 ? 'unlocked' : 'locked'}`}>
-                  <span className="b-icon">☕</span>
                   <div>
-                    <strong>Voucher 15% Cafea de Specialitate {(currentUser.points || 0) >= 300 ? '✓ Activ' : '(Necesită 300 pct)'}</strong>
-                    <p>Discount la cafenelele de specialitate partenere din Cluj (Olivo, Yume, Meron, Narcoffee).</p>
+                    <strong>Voucher 15% la cafea de specialitate {(currentUser.points || 0) >= 300 ? '(activ)' : '(necesită 300 pct)'}</strong>
+                    <p>Reducere la cafenelele partenere: Olivo, Yume, Meron, Narcoffee.</p>
                   </div>
                 </div>
 
                 <div className={`benefit-item ${(currentUser.points || 0) >= 500 ? 'unlocked' : 'locked'}`}>
-                  <span className="b-icon">👑</span>
                   <div>
-                    <strong>Cluj Secret Gourmet Club {(currentUser.points || 0) >= 500 ? '✓ Activ' : '(Necesită 500 pct)'}</strong>
-                    <p>Acces exclusiv la degustări de meniu privat și evenimente culinare cu chefii din Cluj.</p>
+                    <strong>Cluj Secret Gourmet Club {(currentUser.points || 0) >= 500 ? '(activ)' : '(necesită 500 pct)'}</strong>
+                    <p>Degustări private și evenimente culinare cu chefi din Cluj.</p>
                   </div>
                 </div>
               </div>
@@ -293,11 +285,11 @@ export default function ProfileModal(props = {}) {
               <h3>Informații cont</h3>
               <p><strong>Nume:</strong> {currentUser.name}</p>
               <p><strong>Email:</strong> {currentUser.email}</p>
-              <p><strong>ID Utilizator:</strong> <code>{currentUser.id}</code></p>
+              <p><strong>ID utilizator:</strong> <code>{currentUser.id}</code></p>
             </div>
 
             <button className="profile-logout-btn" onClick={onLogout}>
-              🚪 Deconectare din cont
+              Deconectare
             </button>
           </div>
         )}

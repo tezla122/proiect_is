@@ -93,9 +93,8 @@ export default function AuthModal(props = {}) {
         <button className="auth-close-btn" onClick={onClose}>✕</button>
 
         <div className="auth-header">
-          <div className="auth-icon-wrap">📍</div>
-          <h2>Cluj Explorer Pass</h2>
-          <p>Salvează restaurante favorite, scrie recenzii și rezervă mese</p>
+          <h2>Vibezzz Pass</h2>
+          <p>Salvează favorite, scrie recenzii și rezervă mese</p>
         </div>
 
         <div className="auth-tabs">
@@ -109,11 +108,11 @@ export default function AuthModal(props = {}) {
             className={`auth-tab ${mode === 'register' ? 'active' : ''}`}
             onClick={() => { setMode('register'); setError(''); }}
           >
-            Cont Nou
+            Cont nou
           </button>
         </div>
 
-        {error && <div className="auth-error-badge">⚠️ {error}</div>}
+        {error && <div className="auth-error-badge">{error}</div>}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           {mode === 'register' && (
@@ -161,7 +160,7 @@ export default function AuthModal(props = {}) {
         </div>
 
         <button type="button" className="demo-account-btn" onClick={handleDemoLogin} disabled={loading}>
-          🚀 Conectare rapidă cu Cont Demo (Alexandru Popescu)
+          Conectare cu cont demo (Alexandru Popescu)
         </button>
       </div>
     </div>

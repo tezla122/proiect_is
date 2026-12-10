@@ -104,7 +104,7 @@ export default function RagAssistant(props = {}) {
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Salut! Sunt **Cluj Vibe AI**, asistentul tău **Gemini + Agentic Hybrid RAG**. Poți vorbi natural cu mine despre **orice** (întrebări generale, cod, idei) sau mă poți întreba de localurile din Cluj (*fancy, horror, gotic, rooftop, cafea de specialitate*) și caut live în cele 398 de localuri și 1000+ recenzii reale!',
+      text: 'Întreabă-mă despre localurile din Cluj: fancy, horror, gotic, rooftop sau cafea de specialitate. Caut în localuri și recenzii.',
       recommendations: [],
       suggestedFollowUps: []
     }
@@ -223,8 +223,8 @@ export default function RagAssistant(props = {}) {
           id: 'a-' + Date.now(),
           role: 'assistant',
           text: recs.length > 0
-            ? `Am găsit **${recs.length} localuri** potrivite pentru căutarea ta (*mod offline fallback*).`
-            : 'Nu am reușit să contactez motorul RAG backend. Pornește serverul Spring Boot pentru căutare vectorială completă!',
+            ? `Am găsit **${recs.length} localuri** potrivite pentru căutarea ta (*offline*).`
+            : 'Nu am reușit să contactez motorul RAG backend. Pornește serverul Spring Boot pentru căutarea completă.',
           recommendations: recs,
           trace: null,
           suggestedFollowUps: []
@@ -247,29 +247,27 @@ export default function RagAssistant(props = {}) {
         type="button"
         className={`rag-fab-btn ${isOpen ? 'open' : ''}`}
         onClick={onToggle}
-        title="Deschide Cluj Vibe AI — Asistent RAG (Ctrl+K)"
+        title="Deschide Cluj Vibe AI (Ctrl+K)"
       >
-        <span className="rag-fab-sparkle">✨</span>
         <span className="rag-fab-label">Vibe AI</span>
         <span className="rag-fab-kbd">Ctrl+K</span>
       </button>
 
       {/* Slide-Over RAG Assistant Drawer */}
       {isOpen && (
-        <div className="rag-drawer-panel" role="dialog" aria-label="Cluj Vibe AI Asistent RAG">
+        <div className="rag-drawer-panel" role="dialog" aria-label="Cluj Vibe AI">
           {/* Header */}
           <div className="rag-drawer-header">
             <div className="rag-header-left">
-              <div className="rag-avatar-orb">✨</div>
+              <div className="rag-avatar-orb" aria-hidden="true" />
               <div>
                 <div className="rag-title-row">
                   <h3>Cluj Vibe AI</h3>
-                  <span className="rag-badge-live">RAG LIVE</span>
                 </div>
                 <p className="rag-subtitle">
                   {ragStatus
-                    ? `${ragStatus.indexedVenues} localuri • ${ragStatus.indexedReviews} recenzii • ${ragStatus.geminiConfigured ? 'Gemini LLM' : 'Vector Engine'}`
-                    : 'Hybrid TF-IDF Cosine + Vibe Ontology'}
+                    ? `${ragStatus.indexedVenues} localuri, ${ragStatus.indexedReviews} recenzii`
+                    : 'Recomandări localuri Cluj'}
                 </p>
               </div>
             </div>
@@ -337,7 +335,7 @@ export default function RagAssistant(props = {}) {
                           className="rag-apply-map-btn"
                           onClick={() => onApplyAiFilters(msg.trace)}
                         >
-                          🎯 Aplică pe hartă
+                          Aplică pe hartă
                         </button>
                       </div>
                     )}
@@ -392,7 +390,7 @@ export default function RagAssistant(props = {}) {
                                 <div className="rag-rec-quote">
                                   <span className="quote-text">&ldquo;{rec.highlightedQuote}&rdquo;</span>
                                   <span className="quote-author">
-                                    — {rec.highlightedAuthor}
+                                    {rec.highlightedAuthor}
                                     {rec.highlightedTrusted && <span className="quote-trusted">🛡️ Verificat</span>}
                                   </span>
                                 </div>
@@ -479,7 +477,7 @@ export default function RagAssistant(props = {}) {
                             className="rag-followup-chip"
                             onClick={() => handleSend(fu)}
                           >
-                            {fu} →
+                            {fu}
                           </button>
                         ))}
                       </div>
@@ -514,7 +512,7 @@ export default function RagAssistant(props = {}) {
                     <span /><span /><span />
                   </div>
                   <span className="rag-loading-text">
-                    {ragStatus?.geminiConfigured ? 'Gemini gândește & verifică datele...' : 'Caut vectorial prin localuri & recenzii...'}
+                    Se caută...
                   </span>
                 </div>
               </div>

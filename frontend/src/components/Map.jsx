@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { calculateVibeBreakdown, formatHalfRating } from '../vibesConfig.js';
@@ -9,8 +9,6 @@ import {
   formatOpeningHoursLabel,
   loadOpeningHoursOverrides
 } from '../utils/openingHours.js';
-import { buildZoneClusters, CLUSTER_ZOOM_THRESHOLD } from '../utils/zoneClusters.js';
-
 const esc = (value) =>
   String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -49,13 +47,9 @@ export default function ClujMap(props = {}) {
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef(new window.Map());
-  const clusterMarkersRef = useRef([]);
   const activePopupRef = useRef(null);
   const openPopupRef = useRef(null);
-  const [mapZoom, setMapZoom] = useState(INITIAL_ZOOM);
   const crawlActive = (crawlStopIds || []).length > 0;
-  const clustered = !crawlActive && mapZoom < CLUSTER_ZOOM_THRESHOLD;
-
   useEffect(() => {
     if (mapRef.current) return;
 
@@ -194,10 +188,6 @@ export default function ClujMap(props = {}) {
     };
     window.addEventListener('resize', handleResize);
 
-    const syncZoom = () => setMapZoom(map.getZoom());
-    map.on('zoom', syncZoom);
-    map.on('zoomend', syncZoom);
-
     map.on('load', () => {
       map.resize();
       if (!map.getSource(ROUTE_SOURCE)) {
@@ -229,7 +219,6 @@ export default function ClujMap(props = {}) {
           }
         });
       }
-      syncZoom();
     });
 
     const t1 = setTimeout(() => {
@@ -412,7 +401,7 @@ export default function ClujMap(props = {}) {
       const open = isVenueOpenNow(venue, openingHoursOverrides);
       const dimClosed = !crawlMode && openNowFilter && !open;
 
-      element.style.display = (!crawlMode && clustered) || !isVisible ? 'none' : 'block';
+      element.style.display = isVisible ? 'block' : 'none';
       element.classList.toggle('marker-closed', !!dimClosed);
       element.classList.toggle('marker-crawl-stop', inCrawl);
       element.style.opacity = dimClosed ? '0.32' : '1';
@@ -429,53 +418,7 @@ export default function ClujMap(props = {}) {
         }
       }
     });
-  }, [visibleVenues, openNowFilter, openingHoursOverrides, clustered, crawlStopIds]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    clusterMarkersRef.current.forEach((marker) => marker.remove());
-    clusterMarkersRef.current = [];
-
-    if (!map || !clustered || crawlActive) return;
-
-    const clusters = buildZoneClusters(visibleVenues || [], customVibes);
-    clusters.forEach((cluster) => {
-      if (cluster.count < 1) return;
-
-      const el = document.createElement('div');
-      el.className = 'zone-cluster-marker';
-      el.innerHTML = `
-        <div class="zone-cluster-bubble" style="--zone-color: ${esc(cluster.dominantColor)};">
-          <div class="zone-cluster-count">${cluster.count}</div>
-          <div class="zone-cluster-meta">
-            <strong>${esc(cluster.label)}</strong>
-            <span>${esc(cluster.dominantEmoji)} ${esc(cluster.dominantLabel)}</span>
-          </div>
-        </div>
-      `;
-
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        map.flyTo({
-          center: [cluster.lng, cluster.lat],
-          zoom: Math.max(CLUSTER_ZOOM_THRESHOLD + 0.4, 15.2),
-          duration: 750,
-          essential: true
-        });
-      });
-
-      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
-        .setLngLat([cluster.lng, cluster.lat])
-        .addTo(map);
-
-      clusterMarkersRef.current.push(marker);
-    });
-
-    return () => {
-      clusterMarkersRef.current.forEach((marker) => marker.remove());
-      clusterMarkersRef.current = [];
-    };
-  }, [clustered, crawlActive, visibleVenues, customVibes]);
+  }, [visibleVenues, openNowFilter, openingHoursOverrides, crawlStopIds]);
 
   useEffect(() => {
     if (!selectedVenue || !mapRef.current) return;
@@ -579,7 +522,7 @@ export default function ClujMap(props = {}) {
 
         <div class="popup-recent-review">
           <div class="recent-quote">&ldquo;${esc(latestReview.comment)}&rdquo;</div>
-          <div class="recent-author">— ${esc(latestReview.author)}</div>
+          <div class="recent-author">${esc(latestReview.author)}</div>
         </div>
 
         <div class="popup-actions">

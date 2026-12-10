@@ -34,35 +34,32 @@ export default function Sidebar(props = {}) {
   const [displayedCount, setDisplayedCount] = useState(40);
   const [isVibeDropdownOpen, setIsVibeDropdownOpen] = useState(false);
   const [vibeSearchText, setVibeSearchText] = useState('');
-  const chipsRowRef = useRef(null);
+  const vibeTriggerRef = useRef(null);
   const searchInputRef = useRef(null);
 
   React.useEffect(() => {
+    if (isCollapsed) return;
     const onKey = (e) => {
-      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+      if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA'
+      ) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [isCollapsed]);
 
-  const handleScrollChips = (direction) => {
-    if (chipsRowRef.current) {
-      chipsRowRef.current.scrollBy({ left: direction * 180, behavior: 'smooth' });
-    }
-  };
-
-  const handleWheelScroll = (e) => {
-    if (e.deltaY !== 0 && chipsRowRef.current) {
-      chipsRowRef.current.scrollLeft += e.deltaY;
-    }
+  const closeVibePicker = () => {
+    setIsVibeDropdownOpen(false);
+    vibeTriggerRef.current?.focus();
   };
 
   const displayedVenues = venues.slice(0, displayedCount);
 
-  // Active list of vibe filters
   const activeFilters = useMemo(() => {
     if (Array.isArray(currentVibeFilters) && currentVibeFilters.length > 0) {
       return currentVibeFilters;
@@ -73,20 +70,8 @@ export default function Sidebar(props = {}) {
     return [];
   }, [currentVibeFilters, currentVibeFilter]);
 
-  // Trending / Most popular vibes for quick access
-  const trendingVibes = [
-    'romantic',
-    'terrace',
-    'specialty',
-    'luxury',
-    'cozy',
-    'chill',
-    'terrific',
-    'party',
-    'fastcasual'
-  ];
+  const quickVibes = [...new Set([...activeFilters, 'romantic', 'terrace', 'cozy', 'specialty'])];
 
-  // List of all vibes for the filter popover
   const allVibesList = useMemo(() => {
     const list = [];
     Object.entries(VIBES_CONFIG).forEach(([key, val]) => {
@@ -101,9 +86,7 @@ export default function Sidebar(props = {}) {
   const filteredVibesInDropdown = useMemo(() => {
     const q = vibeSearchText.toLowerCase().trim();
     if (!q) return allVibesList;
-    return allVibesList.filter(
-      (v) => v.label.toLowerCase().includes(q) || v.id.toLowerCase().includes(q)
-    );
+    return allVibesList.filter((v) => v.label.toLowerCase().includes(q) || v.id.toLowerCase().includes(q));
   }, [allVibesList, vibeSearchText]);
 
   const handleFilterClick = (filter) => {
@@ -136,83 +119,130 @@ export default function Sidebar(props = {}) {
 
   const handleClearSearch = () => {
     onSearchChange('');
+    searchInputRef.current?.focus();
+  };
+
+  const resetAllFilters = () => {
+    onFilterChange('all');
+    handleClearAllVibes();
+    onSearchChange('');
+    onMinRatingChange(0);
   };
 
   return (
-    <div className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
-      <div className="search-box">
-        <div className="search-input-wrap">
-          <span className="search-icon">🔍</span>
-          <input
-            ref={searchInputRef}
-            type="text"
-            className="search-input"
-            placeholder="Caută local, stradă, bucătărie sau vibe... (/)"
-            value={searchQuery}
-            onChange={handleSearchInput}
-          />
-          {searchQuery && (
-            <button className="search-clear-btn" onClick={handleClearSearch} title="Șterge">
-              ✕
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Stats Bar */}
-      <div className="stats-bar">
-        <div className="stat">
-          <div className="num">{totalCounts.total}</div>
-          <div className="label">Total Localuri</div>
-        </div>
-        <div className="stat">
-          <div className="num">{totalCounts.restaurants}</div>
-          <div className="label">Restaurante</div>
-        </div>
-        <div className="stat">
-          <div className="num">{totalCounts.cafes}</div>
-          <div className="label">Cafenele</div>
-        </div>
-      </div>
-
-      {/* Main Filter Tabs (All / Rest / Cafe) */}
-      <div className="filter-tabs">
-        <button
-          className={`filter-tab ${currentFilter === 'all' ? 'active' : ''}`}
-          onClick={() => handleFilterClick('all')}
-        >
-          Toate ({totalCounts.total})
-        </button>
-        <button
-          className={`filter-tab ${currentFilter === 'restaurant' ? 'active' : ''}`}
-          onClick={() => handleFilterClick('restaurant')}
-        >
-          🍽️ Rest. ({totalCounts.restaurants})
-        </button>
-        <button
-          className={`filter-tab ${currentFilter === 'cafe' ? 'active' : ''}`}
-          onClick={() => handleFilterClick('cafe')}
-        >
-          ☕ Cafenele ({totalCounts.cafes})
-        </button>
-      </div>
-
-      {/* Sleek, Professional Vibe Filter Section */}
-      <div className="pro-vibe-filter-section">
-        <div className="pro-vibe-header">
-          <div className="pro-vibe-title-group">
-            <span className="pro-vibe-title">Atmosferă &amp; Vibe</span>
-            {activeFilters.length > 0 && (
-              <span className="pro-vibe-pill-count">{activeFilters.length}</span>
+    <aside
+      id="venue-panel"
+      className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}
+      aria-label="Localuri"
+      inert={isCollapsed ? '' : undefined}
+    >
+      <div className="sidebar-chrome">
+        <div className="search-box">
+          <div className="search-input-wrap">
+            <svg
+              className="search-icon"
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 4.5 4.5" strokeLinecap="round" />
+            </svg>
+            <input
+              ref={searchInputRef}
+              type="search"
+              className="search-input"
+              placeholder="Local, stradă, bucătărie sau vibe"
+              value={searchQuery}
+              onChange={handleSearchInput}
+              aria-label="Caută localuri"
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                className="search-clear-btn"
+                onClick={handleClearSearch}
+                title="Șterge"
+                aria-label="Șterge căutarea"
+              >
+                ×
+              </button>
+            ) : (
+              <kbd aria-hidden="true" className="search-shortcut">
+                /
+              </kbd>
             )}
           </div>
+        </div>
 
-          <div className="pro-vibe-controls">
-            {/* Subtle, minimalist match mode segmented toggle (only when 2+ vibes are active) */}
-            {activeFilters.length > 1 && (
-              <div className="pro-mode-segmented-control" title="Filtrează localurile după potrivirea vibe-urilor">
+        <div className="filter-tabs" role="group" aria-label="Tip de local">
+          {[
+            ['all', 'Toate', totalCounts.total],
+            ['restaurant', 'Restaurante', totalCounts.restaurants],
+            ['cafe', 'Cafenele', totalCounts.cafes]
+          ].map(([filter, label, count]) => (
+            <button
+              type="button"
+              key={filter}
+              className="filter-tab"
+              aria-pressed={currentFilter === filter}
+              onClick={() => handleFilterClick(filter)}
+            >
+              {label} <span className="filter-tab-count">{count}</span>
+            </button>
+          ))}
+        </div>
+
+        <section className="venue-filters" aria-labelledby="venue-filter-title">
+          <div className="venue-filter-head">
+            <h2 id="venue-filter-title">Atmosferă</h2>
+            <div className="venue-filter-head-actions">
+              {activeFilters.length > 0 && (
+                <button type="button" className="venue-filter-link" onClick={handleClearAllVibes}>
+                  Resetează
+                </button>
+              )}
+              <button
+                type="button"
+                ref={vibeTriggerRef}
+                className="venue-filter-link"
+                aria-expanded={isVibeDropdownOpen}
+                aria-controls="venue-vibe-picker"
+                onClick={() => setIsVibeDropdownOpen((open) => !open)}
+              >
+                Mai multe
+              </button>
+            </div>
+          </div>
+
+          <div className="venue-quick-vibes">
+            {quickVibes.map((key) => {
+              const cfg = getVibeConfig(key, customVibes);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className="venue-vibe-chip"
+                  aria-pressed={activeFilters.includes(key)}
+                  onClick={() => handleVibeToggle(key)}
+                >
+                  <span aria-hidden="true">{cfg.emoji}</span>
+                  {cfg.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeFilters.length > 1 && (
+            <div className="venue-match-controls">
+              <div className="pro-mode-segmented-control" role="group" aria-label="Potrivire vibe">
                 <button
                   type="button"
+                  aria-pressed={vibeFilterMode === 'any'}
                   className={`seg-pill ${vibeFilterMode === 'any' ? 'active' : ''}`}
                   onClick={() => vibeFilterMode !== 'any' && onToggleVibeFilterMode()}
                 >
@@ -220,185 +250,102 @@ export default function Sidebar(props = {}) {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={vibeFilterMode === 'all'}
                   className={`seg-pill ${vibeFilterMode === 'all' ? 'active' : ''}`}
                   onClick={() => vibeFilterMode !== 'all' && onToggleVibeFilterMode()}
                 >
                   Toate
                 </button>
               </div>
-            )}
+            </div>
+          )}
 
-            {activeFilters.length > 0 && (
-              <button
-                type="button"
-                className="pro-reset-link-btn"
-                onClick={handleClearAllVibes}
-                title="Șterge filtrele de vibe"
-              >
-                Resetează
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Horizontal Smooth Aesthetic Vibe Chips with Arrow Nav & Wheel Scroll */}
-        <div className="pro-vibe-chips-carousel">
-          <button
-            type="button"
-            className="vibe-scroll-nav-btn prev"
-            onClick={() => handleScrollChips(-1)}
-            title="Derulează stânga"
-          >
-            ‹
-          </button>
-
-          <div
-            ref={chipsRowRef}
-            className="pro-vibe-chips-row"
-            onWheel={handleWheelScroll}
-          >
-            <button
-              type="button"
-              className={`pro-vibe-chip ${activeFilters.length === 0 ? 'selected' : ''}`}
-              onClick={handleClearAllVibes}
+          {isVibeDropdownOpen && (
+            <div
+              className="venue-picker"
+              id="venue-vibe-picker"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  closeVibePicker();
+                }
+              }}
             >
-              ✨ Toate
-            </button>
-
-            {trendingVibes.map((key) => {
-              const cfg = getVibeConfig(key, customVibes);
-              const isSelected = activeFilters.includes(key);
-
-              return (
+              <div className="popover-search-wrap">
+                <input
+                  type="search"
+                  placeholder="Caută vibe"
+                  value={vibeSearchText}
+                  onChange={(e) => setVibeSearchText(e.target.value)}
+                  autoFocus
+                  aria-label="Caută vibe"
+                />
                 <button
-                  key={key}
+                  className="popover-close-btn"
                   type="button"
-                  className={`pro-vibe-chip ${isSelected ? 'selected' : ''}`}
-                  style={isSelected ? { borderColor: cfg.color, background: `${cfg.color}25` } : {}}
-                  onClick={() => handleVibeToggle(key)}
+                  onClick={closeVibePicker}
+                  aria-label="Închide"
                 >
-                  <span>{cfg.emoji}</span>
-                  <span>{cfg.label}</span>
-                  {isSelected && <span className="pro-chip-x">✕</span>}
+                  ×
                 </button>
-              );
-            })}
+              </div>
 
-            <button
-              type="button"
-              className={`pro-vibe-chip more-btn ${isVibeDropdownOpen ? 'active' : ''}`}
-              onClick={() => setIsVibeDropdownOpen(!isVibeDropdownOpen)}
-            >
-              <span>+ Mai multe</span>
-              <span className="dropdown-chevron">{isVibeDropdownOpen ? '▲' : '▾'}</span>
-            </button>
-          </div>
+              <div className="popover-vibe-grid">
+                {filteredVibesInDropdown.length === 0 && (
+                  <p className="venue-location">Niciun vibe găsit.</p>
+                )}
+                {filteredVibesInDropdown.map((v) => {
+                  const isSelected = activeFilters.includes(v.id);
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      className={`popover-vibe-item ${isSelected ? 'selected' : ''}`}
+                      style={isSelected ? { borderColor: v.color, background: `${v.color}20` } : {}}
+                      onClick={() => handleVibeToggle(v.id)}
+                    >
+                      <span className="pop-emoji">{v.emoji}</span>
+                      <span className="pop-label">{v.label}</span>
+                      {isSelected && <span className="pop-check">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
 
-          <button
-            type="button"
-            className="vibe-scroll-nav-btn next"
-            onClick={() => handleScrollChips(1)}
-            title="Derulează dreapta"
-          >
-            ›
-          </button>
-        </div>
-
-        {/* Dropdown Popover */}
-        {isVibeDropdownOpen && (
-          <div className="vibe-filter-popover pro-popover">
-            <div className="popover-search-wrap">
-              <input
-                type="text"
-                placeholder="Caută vibe (ex: romantic, cozy, chill, specialty)..."
-                value={vibeSearchText}
-                onChange={(e) => setVibeSearchText(e.target.value)}
-                autoFocus
-              />
-              <button
-                className="popover-close-btn"
-                onClick={() => setIsVibeDropdownOpen(false)}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="popover-controls-row">
-              <span className="popover-hint">Selectează unul sau mai multe vibe-uri:</span>
-              {activeFilters.length > 0 && (
-                <button
-                  type="button"
-                  className="popover-reset-link"
-                  onClick={handleClearAllVibes}
-                >
-                  Resetează ({activeFilters.length})
+              <div className="popover-footer-actions">
+                <button type="button" className="popover-done-btn" onClick={closeVibePicker}>
+                  Gata
                 </button>
-              )}
+              </div>
             </div>
-
-            <div className="popover-vibe-grid">
-              {filteredVibesInDropdown.map((v) => {
-                const isSelected = activeFilters.includes(v.id);
-                return (
-                  <button
-                    key={v.id}
-                    className={`popover-vibe-item ${isSelected ? 'selected' : ''}`}
-                    style={isSelected ? { borderColor: v.color, background: `${v.color}20` } : {}}
-                    onClick={() => handleVibeToggle(v.id)}
-                  >
-                    <span className="pop-emoji">{v.emoji}</span>
-                    <span className="pop-label">{v.label}</span>
-                    {isSelected && <span className="pop-check">✓</span>}
-                    {v.isCustom && <span className="pop-pending">⏳</span>}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="popover-footer-actions">
-              <button
-                type="button"
-                className="popover-done-btn"
-                onClick={() => setIsVibeDropdownOpen(false)}
-              >
-                Gata
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </section>
       </div>
 
-      {/* Venue List */}
       <div className="sidebar-content">
         {venues.length === 0 ? (
           <div className="empty-search">
-            <p className="empty-icon">🔍</p>
-            <p>Nu a fost găsit niciun local care să corespundă criteriilor.</p>
-            <button
-              className="reset-filters-btn"
-              onClick={() => {
-                onFilterChange('all');
-                handleClearAllVibes();
-                onSearchChange('');
-                onMinRatingChange(0);
-              }}
-            >
+            <p>Niciun local găsit.</p>
+            <button type="button" className="reset-filters-btn" onClick={resetAllFilters}>
               Resetează filtrele
             </button>
           </div>
         ) : (
           <>
             <div className="sidebar-sort-toolbar">
-              <div className="list-status-text">
-                <strong>{displayedVenues.length}</strong> / <strong>{venues.length}</strong> localuri
-              </div>
+              <h2 className="list-status-text">
+                {venues.length} {venues.length === 1 ? 'local' : 'localuri'}
+              </h2>
 
               <div className="sidebar-sort-actions">
                 <button
                   type="button"
                   className={`mini-filter-pill ${minRatingFilter >= 4.5 ? 'active' : ''}`}
+                  aria-label="Doar rating 4.5+"
+                  aria-pressed={minRatingFilter >= 4.5}
                   onClick={() => onMinRatingChange(minRatingFilter >= 4.5 ? 0 : 4.5)}
-                  title="Afișează doar localuri cu rating 4.5+"
+                  title="Doar rating 4.5+"
                 >
                   ★ 4.5+
                 </button>
@@ -409,7 +356,7 @@ export default function Sidebar(props = {}) {
                   aria-label="Sortează localurile"
                 >
                   <option value="featured">Relevanță</option>
-                  <option value="rating_desc">Rating ★</option>
+                  <option value="rating_desc">Rating</option>
                   <option value="votes_desc">Cele mai votate</option>
                   <option value="center_dist">Aproape de centru</option>
                 </select>
@@ -417,42 +364,58 @@ export default function Sidebar(props = {}) {
                   type="button"
                   className="mini-surprise-btn"
                   onClick={onSurpriseMe}
-                  title="Alege aleator un local de top din lista filtrată!"
+                  title="Alege un local la întâmplare"
+                  aria-label="Alege un local la întâmplare"
                 >
-                  🎲
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 6h3c4.5 0 7.5 12 12 12h3m-4-4 4 4-4 4M3 18h3c1.7 0 3.2-1.6 4.6-3.8M14 9.5C15.3 7.4 16.7 6 18 6h3m-4-4 4 4-4 4" />
+                  </svg>
                 </button>
               </div>
             </div>
 
-            {displayedVenues.map((v) => {
-              const favList = favoriteIds || currentUser?.favorites || [];
-              const isFav = favList.map(Number).includes(Number(v.id));
+            <div className="venue-results">
+              {displayedVenues.map((v) => {
+                const favList = favoriteIds || currentUser?.favorites || [];
+                const isFav = favList.map(Number).includes(Number(v.id));
 
-              return (
-                <VenueCard
-                  key={v.id}
-                  venue={v}
-                  onSelect={onSelectVenue}
-                  onOpenPinBoard={onOpenPinBoard}
-                  onOpenReservation={onOpenReservation}
-                  isFavorite={isFav}
-                  onToggleFavorite={onToggleFavorite}
-                  customVibes={customVibes}
-                />
-              );
-            })}
+                return (
+                  <VenueCard
+                    key={v.id}
+                    venue={v}
+                    onSelect={onSelectVenue}
+                    onOpenPinBoard={onOpenPinBoard}
+                    onOpenReservation={onOpenReservation}
+                    isFavorite={isFav}
+                    onToggleFavorite={onToggleFavorite}
+                    customVibes={customVibes}
+                  />
+                );
+              })}
 
-            {venues.length > displayedCount && (
-              <button
-                className="load-more-btn"
-                onClick={() => setDisplayedCount((prev) => prev + 40)}
-              >
-                Afișează încă 40 de localuri (mai sunt {venues.length - displayedCount})
-              </button>
-            )}
+              {venues.length > displayedCount && (
+                <button
+                  type="button"
+                  className="load-more-btn"
+                  onClick={() => setDisplayedCount((prev) => prev + 40)}
+                >
+                  Arată încă {Math.min(40, venues.length - displayedCount)}
+                </button>
+              )}
+            </div>
           </>
         )}
       </div>
-    </div>
+    </aside>
   );
 }

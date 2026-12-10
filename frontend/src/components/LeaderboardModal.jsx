@@ -69,21 +69,13 @@ export default function LeaderboardModal(props = {}) {
         {/* Header */}
         <div className="leaderboard-header">
           <div className="leaderboard-header-info">
-            <div className="leaderboard-tag-row">
-              <span className="live-pulse-dot" />
-              <span className="leaderboard-kicker">SEZON SĂPTĂMÂNAL LIVE • CLUJ EXPLORER</span>
-            </div>
-            <h2>🏆 Top Exploratori Cluj</h2>
-            <p className="leaderboard-subtitle">
-              Recenziile verificate cu bon fiscal, descoperirile pioneer și acuratețea vibe-urilor îți aduc puncte în clasament!
-            </p>
+            <h2>Top exploratori Cluj</h2>
           </div>
         </div>
 
         {/* Countdown & Navigation Bar */}
         <div className="leaderboard-reset-banner">
           <div className="reset-timer-block">
-            <span className="reset-icon">⏳</span>
             <span>Resetare clasament în: <strong>{leaderboardData?.resetsIn || '3 zile, 14 ore și 20 min'}</strong></span>
           </div>
 
@@ -92,13 +84,13 @@ export default function LeaderboardModal(props = {}) {
               className={`lb-tab-btn ${activeTab === 'weekly' ? 'active' : ''}`}
               onClick={() => setActiveTab('weekly')}
             >
-              Clasament Live
+              Clasament
             </button>
             <button
               className={`lb-tab-btn ${activeTab === 'rules' ? 'active' : ''}`}
               onClick={() => setActiveTab('rules')}
             >
-              Cum Funcționează 💡
+              Cum funcționează
             </button>
           </div>
         </div>
@@ -208,16 +200,16 @@ export default function LeaderboardModal(props = {}) {
                         <span className="stat-val highlight-cyan">+{currentUser.weeklyPoints || userEntry?.weeklyPoints || 0} pct</span>
                       </div>
                       <div className="strip-stat-item">
-                        <span className="stat-label">Sold Puncte</span>
-                        <span className="stat-val">💎 {currentUser.points || userEntry?.totalPoints || 0}</span>
+                        <span className="stat-label">Sold puncte</span>
+                        <span className="stat-val">{currentUser.points || userEntry?.totalPoints || 0}</span>
                       </div>
                     </div>
                   </div>
                 ) : (
                   <div className="lb-login-callout">
-                    <span>💡 Vrei să apari pe podium și să folosești punctele pentru rezervări VIP?</span>
+                    <span>Conectează-te ca să apari în clasament și să folosești punctele la rezervări.</span>
                     <button className="lb-login-btn" onClick={onOpenAuth}>
-                      Conectează-te acum
+                      Conectează-te
                     </button>
                   </div>
                 )}
@@ -229,47 +221,39 @@ export default function LeaderboardModal(props = {}) {
         {/* Tab 2: Rules & How Points Work */}
         {activeTab === 'rules' && (
           <div className="leaderboard-rules-body">
-            <h3>Cum funcționează sistemul de Puncte & Clasament?</h3>
-            <p className="rules-lead">
-              Comunitatea Cluj Explorer premiază exploratorii care descoperă și împărtășesc experiențe reale în cafenelele și restaurantele din Cluj-Napoca.
-            </p>
+            <h3>Puncte și clasament</h3>
 
             <div className="rules-grid">
               <div className="rule-card">
-                <div className="rule-icon">📝</div>
-                <h4>Recenzie Standard</h4>
-                <div className="rule-pts">+15 Puncte</div>
-                <p>O părere sinceră despre atmosferă și servire. <em>Limită: maxim 1 recenzie standard per local pentru a preveni spam-ul.</em></p>
+                <h4>Recenzie standard</h4>
+                <div className="rule-pts">+15 puncte</div>
+                <p>Maxim o recenzie standard per local.</p>
               </div>
 
               <div className="rule-card highlight-gold">
-                <div className="rule-icon">🧾</div>
-                <h4>Recenzie Verificată (Trusted)</h4>
-                <div className="rule-pts">+75 Pct (Prima) / +25 Pct (Ulterioare)</div>
-                <p>Încarcă poza cu bonul fiscal sau nota de plată. Confirmată de sistem, are ștampilă oficială și <strong>este nelimitată</strong> (fiecare vizită nouă e răsplătită!).</p>
+                <h4>Recenzie verificată</h4>
+                <div className="rule-pts">+75 pct (prima) / +25 pct (următoarele)</div>
+                <p>Încarcă bonul fiscal sau nota de plată. Recenziile verificate sunt nelimitate, fiecare vizită nouă primește puncte.</p>
               </div>
 
               <div className="rule-card">
-                <div className="rule-icon">🚀</div>
                 <h4>Bonus Pioneer Explorer</h4>
-                <div className="rule-pts">+35 Puncte Extra</div>
-                <p>Acordat automat dacă ești printre primii 3 exploratori care lasă o recenzie la un local nou pe hartă!</p>
+                <div className="rule-pts">+35 puncte extra</div>
+                <p>Pentru primii 3 exploratori care lasă o recenzie la un local nou de pe hartă.</p>
               </div>
 
               <div className="rule-card">
-                <div className="rule-icon">🔮</div>
                 <h4>Bonus Vibe Oracle</h4>
-                <div className="rule-pts">+20 Puncte Extra</div>
-                <p>Dacă vibe-ul selectat de tine este cel dominant la local (sau votezi vibe-ul care devine dominant), primești bonusul de precizie!</p>
+                <div className="rule-pts">+20 puncte extra</div>
+                <p>Primești bonusul dacă vibe-ul ales de tine devine dominant la local.</p>
               </div>
             </div>
 
             <div className="rewards-spend-banner">
-              <div className="rewards-spend-icon">⭐</div>
               <div>
-                <h4>Ce poți face cu punctele adunate?</h4>
+                <h4>Ce poți face cu punctele</h4>
                 <p>
-                  Folosește <strong>100 de Puncte</strong> la orice rezervare pentru a debloca statutul VIP (cea mai bună masă la geam/terasă garantată) <strong>fără card bancar</strong> și fără taxe de depozit!
+                  Cu <strong>100 de puncte</strong> deblochezi statutul VIP la orice rezervare, <strong>fără card bancar</strong> și fără taxă de depozit.
                 </p>
               </div>
             </div>
@@ -283,7 +267,7 @@ export default function LeaderboardModal(props = {}) {
 function getDefaultLeaderboard(currentUser) {
   const currentId = currentUser?.id || 'user-demo-1';
   return {
-    title: 'Top Explorers Cluj — Clasament Săptămânal',
+    title: 'Top exploratori Cluj, clasament săptămânal',
     resetsIn: '3 zile, 14 ore și 20 min',
     entries: [
       {

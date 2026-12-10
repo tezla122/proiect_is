@@ -106,19 +106,17 @@ export default function CityInsightsModal(props = {}) {
 
         {/* Header */}
         <div className="insights-header">
-          <div className="insights-kicker">CLUJ-NAPOCA CULINARY TELEMETRY &amp; RAG ANALYTICS</div>
-          <h2>📊 Cluj City Insights</h2>
-          <p>Analiză în timp real a atmosferei, recenziilor verificate și indexului vectorial RAG pe toate localurile din oraș.</p>
+          <h2>Cluj City Insights</h2>
         </div>
 
         {/* KPI Cards */}
         <div className="insights-kpi-grid">
           <div className="kpi-card">
-            <span className="kpi-label">Localuri Indexate</span>
+            <span className="kpi-label">Localuri indexate</span>
             <strong className="kpi-value">{insights.indexedVenues}</strong>
           </div>
           <div className="kpi-card accent-cyan">
-            <span className="kpi-label">Recenzii Comunitate</span>
+            <span className="kpi-label">Recenzii comunitate</span>
             <strong className="kpi-value">{insights.indexedReviews}</strong>
           </div>
         </div>
@@ -128,8 +126,7 @@ export default function CityInsightsModal(props = {}) {
           {/* Left: Top Vibe Distribution */}
           <div className="insights-panel">
             <div className="panel-head">
-              <h3>🎨 Pulsul Vibe-urilor din Cluj</h3>
-              <span className="panel-hint">Click pe un vibe pentru filtrare hartă</span>
+              <h3>Vibe-uri în Cluj</h3>
             </div>
             <div className="vibe-bars-chart">
               {(insights.topVibes || []).map((item) => {
@@ -166,7 +163,7 @@ export default function CityInsightsModal(props = {}) {
           <div className="insights-right-stack">
             <div className="insights-panel">
               <div className="panel-head">
-                <h3>⭐ Distribuția Rating-urilor (Trepte 0.5)</h3>
+                <h3>Distribuția rating-urilor</h3>
               </div>
               <div className="rating-histogram">
                 {ratingEntries.map(([bucket, count]) => {
@@ -186,8 +183,7 @@ export default function CityInsightsModal(props = {}) {
 
             <div className="insights-panel">
               <div className="panel-head">
-                <h3>📍 Străzi &amp; Zone Hotspot</h3>
-                <span className="panel-hint">Click pentru explorare</span>
+                <h3>Străzi populare</h3>
               </div>
               <div className="hotspot-chips">
                 {(insights.topStreets || []).map((st) => (
@@ -200,7 +196,7 @@ export default function CityInsightsModal(props = {}) {
                       onClose();
                     }}
                   >
-                    <span>📍 {st.street}</span>
+                    <span>{st.street}</span>
                     <span className="hotspot-count">{st.count}</span>
                   </button>
                 ))}
@@ -212,8 +208,7 @@ export default function CityInsightsModal(props = {}) {
         {/* Bottom: Top Rated Cluj Gems */}
         <div className="insights-panel gems-panel">
           <div className="panel-head">
-            <h3>👑 Top Localuri Apreciate în Cluj</h3>
-            <span className="panel-hint">Click pentru zbor direct pe hartă</span>
+            <h3>Cele mai apreciate localuri</h3>
           </div>
           <div className="insights-gems-grid">
             {(insights.topGems || []).map((g) => {
@@ -243,7 +238,7 @@ export default function CityInsightsModal(props = {}) {
                   />
                   <div className="gem-body">
                     <div className="gem-name">{g.name}</div>
-                    <div className="gem-sub">📍 {g.street || 'Cluj-Napoca'}</div>
+                    <div className="gem-sub">{g.street || 'Cluj-Napoca'}</div>
                     <div className="gem-footer">
                       <span className="gem-stars">{formatHalfStars(g.rating)} {formatHalfRating(g.rating)}</span>
                       <span className="gem-vibe" style={{ color: cfg.color, borderColor: `${cfg.color}55` }}>

@@ -368,8 +368,11 @@ export default function App() {
       localStorage.removeItem('cluj_guest_favorites');
       setGuestFavorites([]);
       const token = localStorage.getItem('cluj_auth_token');
+      // The endpoint TOGGLES, so only send the guest favorites the account doesn't have yet;
+      // sending the account's own favorites would remove them on the server.
+      const toAdd = Array.from(new Set(guestFavorites.map(Number))).filter((fId) => !userFavs.includes(fId));
       if (token) {
-        merged.forEach((fId) => {
+        toAdd.forEach((fId) => {
           fetch(`/api/auth/favorites/${fId}`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${token}` }

@@ -48,6 +48,7 @@ public class ApiFixesTests {
     @Autowired private VenueRepository venueRepository;
     @Autowired private VenueService venueService;
     @Autowired private RagService ragService;
+    @Autowired private com.mapapp.service.UserPointsService userPointsService;
 
     private String registerAndGetBearer(String name) {
         String email = name.toLowerCase() + "_" + System.nanoTime() + "@test.com";
@@ -391,6 +392,31 @@ public class ApiFixesTests {
         r.setVibe("chill");
         r.setReceiptImageUrl("https://demo-receipt.png");
         assertNull(venueService.addReview(41, r, userId).getReceiptImageUrl());
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Weekly leaderboard reset (B3)
+    // ---------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("Weekly points from an earlier week count as 0, and new points start a fresh week")
+    public void weeklyPointsResetEachWeek() {
+        String userId = userIdOf(registerAndGetBearer("LastWeek"));
+        User u = userRepository.findById(userId).orElseThrow();
+        u.setPoints(500);
+        u.setWeeklyPoints(300);
+        u.setWeeklyPointsWeek("2000-01-03"); // a Monday long ago
+        userRepository.save(u);
+
+        int weeklyOnBoard = userPointsService.getWeeklyLeaderboard(null).stream()
+                .filter(e -> e.getUserId().equals(userId)).findFirst().orElseThrow().getWeeklyPoints();
+        assertEquals(0, weeklyOnBoard, "last week's points don't count this week");
+
+        userPointsService.addPoints(userId, 15, false, false);
+        User after = userRepository.findById(userId).orElseThrow();
+        assertEquals(15, after.getWeeklyPoints(), "new week starts from 0, not from 300");
+        assertEquals(515, after.getPoints(), "total points are never reset");
+        assertEquals(User.currentWeekKey(), after.getWeeklyPointsWeek());
     }
 
     // ---------------------------------------------------------------------------------------

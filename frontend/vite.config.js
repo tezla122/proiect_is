@@ -2,12 +2,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
-// https://vitejs.dev/config/
+const isVercel = process.env.VERCEL === '1';
+
 export default defineConfig({
   plugins: [react()],
   build: {
-    outDir: path.resolve(__dirname, '../src/main/resources/static'),
-    emptyOutDir: false
+    outDir: isVercel
+      ? 'dist'
+      : path.resolve(__dirname, '../src/main/resources/static'),
+    emptyOutDir: isVercel
   },
   server: {
     port: 5173,

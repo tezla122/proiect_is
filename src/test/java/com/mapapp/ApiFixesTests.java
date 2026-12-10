@@ -1,0 +1,371 @@
+package com.mapapp;
+
+import com.mapapp.model.RagModels;
+import com.mapapp.model.Review;
+import com.mapapp.model.User;
+import com.mapapp.repository.UserRepository;
+import com.mapapp.repository.VenueRepository;
+import com.mapapp.service.AuthService;
+import com.mapapp.service.RagService;
+import com.mapapp.service.VenueService;
+import com.mapapp.util.JwtUtil;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Regression tests for the fixes on branch fix/auth-access-control (other than plain access
+ * control, which lives in AuthAccessControlTests): unified error format, review votes,
+ * status codes, vibe counting/validation, VIP points over HTTP, RAG filter detection.
+ *
+ * All tests share one in-memory VenueRepository, so each test registers its own users and
+ * compares counts before/after instead of assuming absolute values.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+public class ApiFixesTests {
+
+    @Autowired private MockMvc mockMvc;
+    @Autowired private AuthService authService;
+    @Autowired private UserRepository userRepository;
+    @Autowired private VenueRepository venueRepository;
+    @Autowired private VenueService venueService;
+    @Autowired private RagService ragService;
+
+    private String registerAndGetBearer(String name) {
+        String email = name.toLowerCase() + "_" + System.nanoTime() + "@test.com";
+        return "Bearer " + authService.register(name, email, "Parola123!").getToken();
+    }
+
+    private String userIdOf(String bearer) {
+        return JwtUtil.extractUserId(bearer);
+    }
+
+    private void ban(String bearer) {
+        User u = userRepository.findById(userIdOf(bearer)).orElseThrow();
+        u.setBanned(true);
+        userRepository.save(u);
+    }
+
+    private Map<String, Integer> vibeVotes(int venueId) {
+        Map<String, Integer> votes = venueRepository.findById(venueId).orElseThrow().getVibeVotes();
+        return votes == null ? new HashMap<>() : new HashMap<>(votes);
+    }
+
+    private int pointsOf(String userId) {
+        return userRepository.findById(userId).orElseThrow().getPoints();
+    }
+
+    private static final String RESERVATION_BODY = "{\"venueId\":1,\"venueName\":\"Test\",\"guestName\":\"Test\","
+            + "\"guestEmail\":\"t@test.com\",\"guestPhone\":\"0700000000\",\"date\":\"2027-01-10\","
+            + "\"time\":\"19:00\",\"partySize\":2,\"paymentType\":\"%s\"}";
+
+    // ---------------------------------------------------------------------------------------
+    // Unified error format: ApiErrors + GlobalExceptionHandler
+    // ---------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("Errors raised by Spring itself use the {\"error\": ...} format, not Spring's default body")
+    public void springErrorsUseUnifiedFormat() throws Exception {
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{bad"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").isString())
+                .andExpect(jsonPath("$.timestamp").doesNotExist());
+
+        mockMvc.perform(get("/api/venues/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").isString());
+
+        mockMvc.perform(get("/api/this-route-does-not-exist"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").isString());
+
+        mockMvc.perform(delete("/api/venues"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.error").isString());
+
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.TEXT_PLAIN).content("x"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.error").isString());
+    }
+
+    @Test
+    @DisplayName("404s from controllers carry a Romanian error message")
+    public void notFoundHasErrorBody() throws Exception {
+        mockMvc.perform(get("/api/venues/999999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Localul nu a fost găsit."));
+    }
+
+    @Test
+    @DisplayName("The unused /api/markers endpoints are gone")
+    public void markersApiRemoved() throws Exception {
+        mockMvc.perform(get("/api/markers")).andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/markers").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"x\"}"))
+                .andExpect(status().is4xxClientError());
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Review votes: auth required, one vote per user per review
+    // ---------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("Review voting requires a token")
+    public void reviewVoteRequiresAuth() throws Exception {
+        String reviewId = venueRepository.getReviewsForVenue(1).get(0).getId();
+        mockMvc.perform(post("/api/venues/1/reviews/" + reviewId + "/vote").param("type", "up"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").isString());
+    }
+
+    @Test
+    @DisplayName("Each user has one vote per review: spam is ignored, switching and cancelling keep counts right")
+    public void reviewVoteIsOnePerUser() throws Exception {
+        Review review = venueRepository.getReviewsForVenue(3).get(0);
+        String url = "/api/venues/3/reviews/" + review.getId() + "/vote";
+        int up0 = review.getUpvotes();
+        int down0 = review.getDownvotes();
+        String alice = registerAndGetBearer("Alice");
+        String bob = registerAndGetBearer("Bob");
+
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(post(url).param("type", "up").header("Authorization", alice)).andExpect(status().isOk());
+        }
+        assertEquals(up0 + 1, review.getUpvotes(), "5 upvotes from one user count once");
+
+        mockMvc.perform(post(url).param("type", "down").header("Authorization", alice))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.upvotes").value(up0))
+                .andExpect(jsonPath("$.downvotes").value(down0 + 1));
+
+        mockMvc.perform(post(url).param("type", "down").header("Authorization", bob)).andExpect(status().isOk());
+        assertEquals(down0 + 2, review.getDownvotes(), "a second user's vote counts separately");
+
+        mockMvc.perform(post(url).param("type", "cancel").header("Authorization", alice)).andExpect(status().isOk());
+        mockMvc.perform(post(url).param("type", "cancel").header("Authorization", bob)).andExpect(status().isOk());
+        assertEquals(up0, review.getUpvotes());
+        assertEquals(down0, review.getDownvotes());
+    }
+
+    @Test
+    @DisplayName("Invalid vote type is 400, a missing review is 404")
+    public void reviewVoteValidation() throws Exception {
+        String token = registerAndGetBearer("Checker");
+        String reviewId = venueRepository.getReviewsForVenue(1).get(0).getId();
+
+        mockMvc.perform(post("/api/venues/1/reviews/" + reviewId + "/vote").param("type", "sideways")
+                        .header("Authorization", token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").isString());
+
+        mockMvc.perform(post("/api/venues/1/reviews/no-such-review/vote").param("type", "up")
+                        .header("Authorization", token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Recenzia nu a fost găsită."));
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Status codes: 404 for missing venues, 403 for banned users
+    // ---------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("Vibe vote and review on a missing venue return 404 (not 400/500)")
+    public void missingVenueIsNotFound() throws Exception {
+        String token = registerAndGetBearer("Lost");
+        mockMvc.perform(post("/api/venues/999999/vibe-vote").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"vibe\":\"cozy\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Localul nu a fost găsit."));
+
+        mockMvc.perform(post("/api/venues/999999/reviews").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"comment\":\"x\",\"rating\":5,\"vibe\":\"cozy\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Localul nu a fost găsit."));
+    }
+
+    @Test
+    @DisplayName("A banned user gets 403 when posting a review or a reservation; guests can still book")
+    public void bannedUserGetsForbiddenOnWrites() throws Exception {
+        String banned = registerAndGetBearer("Banned");
+        ban(banned);
+
+        mockMvc.perform(post("/api/venues/4/reviews").header("Authorization", banned)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"comment\":\"x\",\"rating\":5,\"vibe\":\"cozy\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("Contul tău a fost suspendat."));
+
+        mockMvc.perform(post("/api/reservations").header("Authorization", banned)
+                        .contentType(MediaType.APPLICATION_JSON).content(RESERVATION_BODY.formatted("FREE_RESERVATION")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/reservations")
+                        .contentType(MediaType.APPLICATION_JSON).content(RESERVATION_BODY.formatted("FREE_RESERVATION")))
+                .andExpect(status().isCreated());
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Reviews: vibes counted once, validated; author forced to the account name
+    // ---------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("A review adds exactly one vote per distinct vibe (no double count, duplicates ignored)")
+    public void reviewVibesCountedOnce() {
+        String userId = userIdOf(registerAndGetBearer("Viber"));
+        Map<String, Integer> before = vibeVotes(12);
+
+        Review r = new Review();
+        r.setComment("Foarte bun");
+        r.setRating(5);
+        r.setVibe("cozy");
+        r.setVibes(List.of("cozy", "Cozy ", "romantic"));
+        venueService.addReview(12, r, userId);
+
+        Map<String, Integer> after = vibeVotes(12);
+        assertEquals(before.getOrDefault("cozy", 0) + 1, after.get("cozy"));
+        assertEquals(before.getOrDefault("romantic", 0) + 1, after.get("romantic"));
+    }
+
+    @Test
+    @DisplayName("At most 3 vibes per review are counted")
+    public void reviewVibesCappedAtThree() {
+        String userId = userIdOf(registerAndGetBearer("Many"));
+        Map<String, Integer> before = vibeVotes(13);
+        List<String> vibes = List.of("cozy", "romantic", "chill", "study", "terrace");
+
+        Review r = new Review();
+        r.setComment("Multe vibe-uri");
+        r.setRating(4);
+        r.setVibe("cozy");
+        r.setVibes(vibes);
+        venueService.addReview(13, r, userId);
+
+        Map<String, Integer> after = vibeVotes(13);
+        int added = vibes.stream().mapToInt(v -> after.getOrDefault(v, 0) - before.getOrDefault(v, 0)).sum();
+        assertEquals(3, added);
+    }
+
+    @Test
+    @DisplayName("Vibes with markup are refused before anything is recorded or any points are given")
+    public void invalidVibeIsRejectedWithoutSideEffects() throws Exception {
+        String token = registerAndGetBearer("Attacker");
+        int pointsBefore = pointsOf(userIdOf(token));
+        Map<String, Integer> before = vibeVotes(14);
+
+        String body = "{\"comment\":\"ok\",\"rating\":5,\"vibe\":\"cozy\","
+                + "\"vibes\":[\"cozy\",\"<img src=x onerror=alert(1)>\"]}";
+        mockMvc.perform(post("/api/venues/14/reviews").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").isString());
+
+        mockMvc.perform(post("/api/venues/14/vibe-vote").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"vibe\":\"<script>\"}"))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(before, vibeVotes(14), "no vibe vote was recorded, not even the valid 'cozy'");
+        assertEquals(pointsBefore, pointsOf(userIdOf(token)), "no points were given");
+    }
+
+    @Test
+    @DisplayName("Custom vibes in the UI format (a-z0-9) are still accepted")
+    public void customVibeAccepted() throws Exception {
+        mockMvc.perform(post("/api/venues/15/vibe-vote").header("Authorization", registerAndGetBearer("Custom"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"vibe\":\"rooftop\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("A review's author is always the account's name, whatever the client sends")
+    public void reviewAuthorIsForced() throws Exception {
+        String email = "realname_" + System.nanoTime() + "@test.com";
+        String token = "Bearer " + authService.register("Nume Real", email, "Parola123!").getToken();
+
+        mockMvc.perform(post("/api/venues/16/reviews").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"x\",\"rating\":5,\"vibe\":\"cozy\",\"author\":\"Admin Cluj Explorer\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.author").value("Nume Real"));
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // VIP reservation with points, over HTTP (the UI now sends VIP_POINTS)
+    // ---------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("VIP_POINTS over HTTP deducts 100 points; guests are refused")
+    public void vipPointsOverHttp() throws Exception {
+        String token = registerAndGetBearer("Vip");
+        User u = userRepository.findById(userIdOf(token)).orElseThrow();
+        u.setPoints(150);
+        userRepository.save(u);
+
+        mockMvc.perform(post("/api/reservations").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(RESERVATION_BODY.formatted("VIP_POINTS")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.reservation.paymentType").value("VIP_POINTS_REDEEMED"));
+        assertEquals(50, pointsOf(userIdOf(token)));
+
+        mockMvc.perform(post("/api/reservations").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(RESERVATION_BODY.formatted("VIP_POINTS")))
+                .andExpect(status().isBadRequest());
+        assertEquals(50, pointsOf(userIdOf(token)));
+
+        mockMvc.perform(post("/api/reservations")
+                        .contentType(MediaType.APPLICATION_JSON).content(RESERVATION_BODY.formatted("VIP_POINTS")))
+                .andExpect(status().isBadRequest());
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // RAG: filter keywords match whole words only
+    // ---------------------------------------------------------------------------------------
+
+    private RagModels.RagTrace trace(String query) {
+        RagModels.RagQueryRequest req = new RagModels.RagQueryRequest();
+        req.setQuery(query);
+        return ragService.chat(req).getTrace();
+    }
+
+    @Test
+    @DisplayName("RAG: 'laptop', 'carbonara', 'bonus' and 'peste 4 persoane' don't turn on filters")
+    public void ragNoFalsePositiveFilters() {
+        for (String q : List.of(
+                "cafenea linistita unde pot lucra pe laptop",
+                "unde mananc o carbonara buna",
+                "restaurant cu bonus de fidelitate",
+                "masa pentru peste 4 persoane",
+                "loc pentru grup de peste 5 oameni")) {
+            RagModels.RagTrace t = trace(q);
+            assertNull(t.getDetectedMinRating(), "no rating filter for: " + q);
+            assertFalse(t.isTrustedOnly(), "no trusted-only filter for: " + q);
+        }
+    }
+
+    @Test
+    @DisplayName("RAG: real filter phrases still turn the filters on")
+    public void ragRealFiltersStillDetected() {
+        assertEquals(4.5, trace("top cafenele cozy").getDetectedMinRating());
+        assertEquals(4.5, trace("cea mai buna pizza din oras").getDetectedMinRating());
+        assertEquals(4.5, trace("restaurant peste 4.5").getDetectedMinRating());
+        assertEquals(4.0, trace("cafenea minim 4 stele").getDetectedMinRating());
+        assertEquals(4.0, trace("restaurante 4+ romantice").getDetectedMinRating());
+        assertTrue(trace("doar recenzii cu bon fiscal").isTrustedOnly());
+        assertTrue(trace("localuri verificate cu bonuri").isTrustedOnly());
+    }
+}

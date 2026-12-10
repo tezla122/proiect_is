@@ -304,12 +304,12 @@ public class ApplicationTestbenchTests {
         int initialUp = target.getUpvotes();
 
         // Upvote
-        Review upvoted = venueService.recordReviewVote(1, target.getId(), "up");
+        Review upvoted = venueService.recordReviewVote(1, target.getId(), "user-seed-radu", "up");
         assertNotNull(upvoted);
         assertEquals(initialUp + 1, upvoted.getUpvotes());
 
         // Cancel upvote
-        Review cancelled = venueService.recordReviewVote(1, target.getId(), "cancel");
+        Review cancelled = venueService.recordReviewVote(1, target.getId(), "user-seed-radu", "cancel");
         assertNotNull(cancelled);
         assertEquals(initialUp, cancelled.getUpvotes());
     }

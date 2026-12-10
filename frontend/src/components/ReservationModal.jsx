@@ -35,6 +35,14 @@ function detectCardBrand(numStr) {
   return { brand: 'Card', logo: 'CARD', bg: 'linear-gradient(135deg, #1e293b, #334155)' };
 }
 
+// Today's date in the user's time zone (yyyy-MM-dd). toISOString() is UTC, which in Romania
+// is still "yesterday" just after midnight, and the server refuses past dates.
+const localToday = () => {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
 export default function ReservationModal(props = {}) {
   const {
     isOpen = false,
@@ -48,7 +56,7 @@ export default function ReservationModal(props = {}) {
   const [reservationMode, setReservationMode] = useState('table');
 
   // Form core state (Table Mode)
-  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => localToday());
   const [time, setTime] = useState('19:30');
   const [partySize, setPartySize] = useState(2);
   const [seatingArea, setSeatingArea] = useState('Interior');
@@ -673,7 +681,7 @@ export default function ReservationModal(props = {}) {
                 <input
                   type="date"
                   value={date}
-                  min={new Date().toISOString().split('T')[0]}
+                  min={localToday()}
                   onChange={(e) => setDate(e.target.value)}
                   required
                 />
@@ -837,7 +845,7 @@ export default function ReservationModal(props = {}) {
                 <input
                   type="date"
                   value={date}
-                  min={new Date().toISOString().split('T')[0]}
+                  min={localToday()}
                   onChange={(e) => setDate(e.target.value)}
                   required
                 />

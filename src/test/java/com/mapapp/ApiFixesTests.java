@@ -75,8 +75,16 @@ public class ApiFixesTests {
     }
 
     private static final String RESERVATION_BODY = "{\"venueId\":1,\"venueName\":\"Test\",\"guestName\":\"Test\","
-            + "\"guestEmail\":\"t@test.com\",\"guestPhone\":\"0700000000\",\"date\":\"2027-01-10\","
+            + "\"guestEmail\":\"t@test.com\",\"guestPhone\":\"0700000000\",\"date\":\""
+            + java.time.LocalDate.now().plusDays(30) + "\","
             + "\"time\":\"19:00\",\"partySize\":2,\"paymentType\":\"%s\"}";
+
+    /** A free reservation request for the given date/time (and payment type). */
+    private static String reservationBody(Object date, String time, String paymentType) {
+        return "{\"venueId\":1,\"venueName\":\"Test\",\"guestName\":\"Test\",\"guestEmail\":\"t@test.com\","
+                + "\"guestPhone\":\"0700000000\",\"date\":\"" + date + "\",\"time\":\"" + time + "\","
+                + "\"partySize\":2,\"paymentType\":\"" + paymentType + "\"}";
+    }
 
     // ---------------------------------------------------------------------------------------
     // Unified error format: ApiErrors + GlobalExceptionHandler
@@ -445,6 +453,55 @@ public class ApiFixesTests {
         mockMvc.perform(post("/api/reservations")
                         .contentType(MediaType.APPLICATION_JSON).content(RESERVATION_BODY.formatted("VIP_POINTS")))
                 .andExpect(status().isBadRequest());
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Reservations: date/time validation and ids (B16)
+    // ---------------------------------------------------------------------------------------
+
+    private void expectReservationRefused(String body, String messagePart) throws Exception {
+        String json = mockMvc.perform(post("/api/reservations").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(json.contains(messagePart), "expected '" + messagePart + "' in " + json);
+    }
+
+    @Test
+    @DisplayName("Reservations refuse past dates, bad formats, dates over a year ahead, and times already passed today")
+    public void reservationDateAndTimeValidation() throws Exception {
+        java.time.LocalDate today = java.time.LocalDate.now();
+
+        expectReservationRefused(reservationBody(today.minusDays(1), "19:00", "FREE_RESERVATION"), "din trecut");
+        expectReservationRefused(reservationBody("mâine", "19:00", "FREE_RESERVATION"), "Data rezervării nu este validă");
+        expectReservationRefused(reservationBody(today.plusDays(400), "19:00", "FREE_RESERVATION"), "cel mult un an");
+        expectReservationRefused(reservationBody(today.plusDays(1), "seara", "FREE_RESERVATION"), "Ora rezervării nu este validă");
+        if (java.time.LocalTime.now().isAfter(java.time.LocalTime.of(0, 1))) {
+            expectReservationRefused(reservationBody(today, "00:00", "FREE_RESERVATION"), "a trecut deja");
+        }
+
+        // Valid: later today is fine, and event inquiries keep their free-text time frame
+        mockMvc.perform(post("/api/reservations").contentType(MediaType.APPLICATION_JSON)
+                        .content(reservationBody(today.plusDays(1), "19:30", "FREE_RESERVATION")))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/reservations").contentType(MediaType.APPLICATION_JSON)
+                        .content(reservationBody(today.plusDays(20), "Seară (18:00 - 23:00)", "CUSTOM_INQUIRY")))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("Reservation ids are RES-CLUJ- plus 6 random characters (no more 4-digit ids)")
+    public void reservationIdFormat() throws Exception {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (int i = 0; i < 5; i++) {
+            String json = mockMvc.perform(post("/api/reservations").contentType(MediaType.APPLICATION_JSON)
+                            .content(RESERVATION_BODY.formatted("FREE_RESERVATION")))
+                    .andExpect(status().isCreated())
+                    .andReturn().getResponse().getContentAsString();
+            String id = new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).path("reservation").path("id").asText();
+            assertTrue(id.matches("RES-CLUJ-[A-HJ-NP-Z2-9]{6}"), "unexpected id " + id);
+            ids.add(id);
+        }
+        assertEquals(5, ids.size(), "ids are unique");
     }
 
     // ---------------------------------------------------------------------------------------

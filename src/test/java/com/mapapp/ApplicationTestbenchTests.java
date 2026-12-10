@@ -63,7 +63,7 @@ public class ApplicationTestbenchTests {
         req1.setVenueName("Baracca");
         req1.setGuestName("Tester Multi");
         req1.setGuestPhone("0721111111");
-        req1.setDate("2026-12-01");
+        req1.setDate(java.time.LocalDate.now().plusDays(1).toString());
         req1.setTime("19:00");
         req1.setPartySize(2);
         req1.setPaymentType("FREE_RESERVATION");
@@ -79,7 +79,7 @@ public class ApplicationTestbenchTests {
         req2.setVenueName("Klausen Burger");
         req2.setGuestName("Tester Multi");
         req2.setGuestPhone("0721111111");
-        req2.setDate("2026-12-02");
+        req2.setDate(java.time.LocalDate.now().plusDays(2).toString());
         req2.setTime("20:00");
         req2.setPartySize(4);
         req2.setPaymentType("FREE_RESERVATION");
@@ -95,7 +95,7 @@ public class ApplicationTestbenchTests {
         req3.setVenueName("Baracca");
         req3.setGuestName("Tester Multi");
         req3.setGuestPhone("0721111111");
-        req3.setDate("2026-12-03");
+        req3.setDate(java.time.LocalDate.now().plusDays(3).toString());
         req3.setTime("21:00");
         req3.setPartySize(2);
         req3.setPaymentType("DEPOSIT_PAID");
@@ -133,7 +133,7 @@ public class ApplicationTestbenchTests {
         vipReq.setVenueName("Roots Urban Tastery");
         vipReq.setGuestName("VIP User");
         vipReq.setGuestPhone("0722222222");
-        vipReq.setDate("2026-12-05");
+        vipReq.setDate(java.time.LocalDate.now().plusDays(5).toString());
         vipReq.setTime("18:30");
         vipReq.setPartySize(2);
         vipReq.setPaymentType("VIP_POINTS");
@@ -161,7 +161,7 @@ public class ApplicationTestbenchTests {
         req.setVenueName("Samsara Foodhouse");
         req.setGuestName("Guest User");
         req.setGuestPhone("0733333333");
-        req.setDate("2026-12-10");
+        req.setDate(java.time.LocalDate.now().plusDays(10).toString());
         req.setTime("13:00");
         req.setPartySize(3);
         req.setPaymentType("FREE_RESERVATION");
@@ -270,7 +270,7 @@ public class ApplicationTestbenchTests {
         req.setGuestName("Maria Ionescu");
         req.setGuestPhone("0744111222");
         req.setGuestEmail("maria@eveniment.ro");
-        req.setDate("2026-12-15");
+        req.setDate(java.time.LocalDate.now().plusDays(15).toString());
         req.setTime("Seară (18:00 - 23:00)");
         req.setPartySize(50);
         req.setPaymentType("CUSTOM_INQUIRY");

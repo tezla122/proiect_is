@@ -33,6 +33,61 @@ public class ReservationService {
         this.userPointsService = userPointsService;
     }
 
+    // No 0/O/1/I so codes are easy to read out loud; 32^6 ≈ 1 billion combinations
+    private static final String ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final int ID_LENGTH = 6;
+    private static final int ID_MAX_ATTEMPTS = 10;
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
+    static final int MAX_DAYS_AHEAD = 365;
+
+    /** Random, hard-to-guess id; gives up after a few collisions instead of looping forever. */
+    private String newReservationId() {
+        for (int attempt = 0; attempt < ID_MAX_ATTEMPTS; attempt++) {
+            StringBuilder sb = new StringBuilder("RES-CLUJ-");
+            for (int i = 0; i < ID_LENGTH; i++) {
+                sb.append(ID_ALPHABET.charAt(RANDOM.nextInt(ID_ALPHABET.length())));
+            }
+            String id = sb.toString();
+            if (!reservationRepository.existsById(id)) {
+                return id;
+            }
+        }
+        throw new IllegalStateException("Nu s-a putut genera un cod de rezervare. Încearcă din nou.");
+    }
+
+    /**
+     * Date must be a real yyyy-MM-dd date, not in the past and at most a year ahead.
+     * Standard bookings need an HH:mm time that hasn't passed yet today; event inquiries
+     * send a free-text time frame ("Seară (18:00 - 23:00)"), so only their date is checked.
+     */
+    private void validateDateAndTime(String dateText, String timeText, boolean isInquiry) {
+        java.time.LocalDate date;
+        try {
+            date = java.time.LocalDate.parse(dateText.trim());
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new IllegalArgumentException("Data rezervării nu este validă (format așteptat: AAAA-LL-ZZ).");
+        }
+        java.time.LocalDate today = java.time.LocalDate.now();
+        if (date.isBefore(today)) {
+            throw new IllegalArgumentException("Nu poți face o rezervare pentru o dată din trecut.");
+        }
+        if (date.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
+            throw new IllegalArgumentException("Rezervările se pot face cu cel mult un an înainte.");
+        }
+        if (isInquiry) {
+            return;
+        }
+        java.time.LocalTime time;
+        try {
+            time = java.time.LocalTime.parse(timeText.trim(), java.time.format.DateTimeFormatter.ofPattern("H:mm"));
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new IllegalArgumentException("Ora rezervării nu este validă (format așteptat: HH:mm).");
+        }
+        if (date.equals(today) && time.isBefore(java.time.LocalTime.now())) {
+            throw new IllegalArgumentException("Ora aleasă a trecut deja. Alege o oră mai târzie sau altă zi.");
+        }
+    }
+
     @Transactional
     public Map<String, Object> createReservation(ReservationRequest req, String userId) {
         if (userId != null) {
@@ -68,10 +123,8 @@ public class ReservationService {
             throw new IllegalArgumentException("Tip de plată invalid.");
         }
 
-        String id;
-        do {
-            id = "RES-CLUJ-" + String.format("%04d", new Random().nextInt(10000));
-        } while (reservationRepository.existsById(id));
+        validateDateAndTime(req.getDate(), req.getTime(), isCustomInquiry);
+        String id = newReservationId();
 
         Reservation reservation = new Reservation();
         reservation.setId(id);

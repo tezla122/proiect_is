@@ -370,8 +370,7 @@ public class RagService {
         String detectedType = extractType(normQuery);
         String excludedType = extractExcludedType(normQuery);
         Double detectedMinRating = extractMinRating(normQuery);
-        boolean trustedOnly = normQuery.contains("bon") || normQuery.contains("verificat")
-                || normQuery.contains("trusted") || normQuery.contains("chitanta");
+        boolean trustedOnly = asksTrustedOnly(normQuery);
         List<String> keywords = tokenize(normQuery);
 
         boolean hasVenueSignals = !detectedVibes.isEmpty() || !excludedVibes.isEmpty()
@@ -1053,7 +1052,7 @@ public class RagService {
                     boolean discoveryMode = args.path("discovery_mode").asBoolean(false);
                     boolean excludePrevious = args.path("exclude_previous").asBoolean(false);
                     boolean trustedOnly = args.path("trusted_only").asBoolean(false)
-                            || normToolQ.contains("bon") || normToolQ.contains("verificat");
+                            || asksTrustedOnly(normToolQ);
 
                     List<String> toolVibes = new ArrayList<>();
                     JsonNode vibesNode = args.path("vibes");
@@ -1735,20 +1734,32 @@ public class RagService {
         return null;
     }
 
+    // Whole words only: "bon"/"bonuri" (receipt) but not "carbonara"/"bonus"; "top" but not "laptop"/"stop".
+    private static final Pattern TRUSTED_ONLY_WORDS = Pattern.compile(
+            "\\b(?:bon(?:ul|uri|urile|ului)?|verificat\\w*|trusted|chitant\\w*)\\b");
+    private static final Pattern TOP_WORDS = Pattern.compile("\\b(?:top|(?:cel|cea|cele|cei) mai bun\\w*)\\b");
+    // A number followed by one of these is a quantity ("peste 4 persoane"), not a rating
+    private static final String NOT_A_RATING =
+            "(?!\\s*(?:persoan\\w*|oameni|lei|ron|euro|eur|minute|min|ore|h|km|m|metri|ani)\\b)";
+
+    private boolean asksTrustedOnly(String normQuery) {
+        return TRUSTED_ONLY_WORDS.matcher(normQuery).find();
+    }
+
     private Double extractMinRating(String normQuery) {
-        Matcher m = Pattern.compile("(?:peste|minim|min|>=|stele|rating|nota)\\s*([1-5](?:[\\.,]5)?)").matcher(normQuery);
+        Matcher m = Pattern.compile("(?:\\b(?:peste|minim|min|stele|rating|nota)|>=)\\s*([1-5](?:[\\.,]5)?)(?![\\d.,])" + NOT_A_RATING).matcher(normQuery);
         if (m.find()) {
             try {
                 return Double.parseDouble(m.group(1).replace(',', '.'));
             } catch (NumberFormatException ignored) {}
         }
-        Matcher m2 = Pattern.compile("([1-5](?:[\\.,]5)?)\\s*(?:\\+|stele|★)").matcher(normQuery);
+        Matcher m2 = Pattern.compile("(?<![\\d.,])([1-5](?:[\\.,]5)?)\\s*(?:\\+|stele|★)").matcher(normQuery);
         if (m2.find()) {
             try {
                 return Double.parseDouble(m2.group(1).replace(',', '.'));
             } catch (NumberFormatException ignored) {}
         }
-        if (normQuery.contains("cel mai bun") || normQuery.contains("top") || normQuery.contains("5 stele")) {
+        if (TOP_WORDS.matcher(normQuery).find() || normQuery.contains("5 stele")) {
             return 4.5;
         }
         return null;

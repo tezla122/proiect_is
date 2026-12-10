@@ -140,16 +140,6 @@ export default function Sidebar(props = {}) {
 
   return (
     <div className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
-      {/* Header */}
-      <div className="sidebar-header">
-        <div className="header-brand-row">
-          <h1>📍 Cluj Explorer</h1>
-          <span className="live-status-dot" title="Localuri actualizate">• Live</span>
-        </div>
-        <p>Restaurante, Cafenele &amp; Vibe-uri cu Procentaj Live</p>
-      </div>
-
-      {/* Unified Search Bar */}
       <div className="search-box">
         <div className="search-input-wrap">
           <span className="search-icon">🔍</span>

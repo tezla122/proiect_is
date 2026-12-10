@@ -12,7 +12,9 @@ import AdminPanel from './components/AdminPanel.jsx';
 import PaymentReturnBanner from './components/PaymentReturnBanner.jsx';
 import RagAssistant from './components/RagAssistant.jsx';
 import CityInsightsModal from './components/CityInsightsModal.jsx';
+import VibeCrawlPanel from './components/VibeCrawlPanel.jsx';
 import { calculateVibeBreakdown } from './vibesConfig.js';
+import { loadOpeningHoursOverrides } from './utils/openingHours.js';
 
 const CLUJ_CENTER_LAT = 46.7690;
 const CLUJ_CENTER_LNG = 23.5898;
@@ -86,6 +88,10 @@ export default function App() {
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [isInsightsOpen, setIsInsightsOpen] = useState(false);
   const [isRagOpen, setIsRagOpen] = useState(false);
+  const [isVibeCrawlOpen, setIsVibeCrawlOpen] = useState(false);
+  const [openNowFilter, setOpenNowFilter] = useState(false);
+  const [openingHoursOverrides, setOpeningHoursOverrides] = useState(() => loadOpeningHoursOverrides());
+  const [crawlRoute, setCrawlRoute] = useState(null);
 
   // Pin Board Modal State
   const [activePinBoardVenue, setActivePinBoardVenue] = useState(null);
@@ -110,12 +116,13 @@ export default function App() {
         else if (isInsightsOpen) setIsInsightsOpen(false);
         else if (isAdminPanelOpen) setIsAdminPanelOpen(false);
         else if (isLeaderboardOpen) setIsLeaderboardOpen(false);
+        else if (isVibeCrawlOpen) setIsVibeCrawlOpen(false);
         else if (isRagOpen) setIsRagOpen(false);
       }
     };
     window.addEventListener('keydown', handleGlobalKey);
     return () => window.removeEventListener('keydown', handleGlobalKey);
-  }, [reservationVenue, activePinBoardVenue, isAuthModalOpen, isProfileModalOpen, isInsightsOpen, isAdminPanelOpen, isLeaderboardOpen, isRagOpen]);
+  }, [reservationVenue, activePinBoardVenue, isAuthModalOpen, isProfileModalOpen, isInsightsOpen, isAdminPanelOpen, isLeaderboardOpen, isVibeCrawlOpen, isRagOpen]);
 
   // 1. Verify Auth on mount
   useEffect(() => {
@@ -572,6 +579,11 @@ export default function App() {
         favoriteIds={activeFavoriteIds}
         onToggleFavorite={handleToggleFavorite}
         customVibes={customVibes}
+        openNowFilter={openNowFilter}
+        openingHoursOverrides={openingHoursOverrides}
+        onOpeningHoursChange={setOpeningHoursOverrides}
+        crawlRoute={crawlRoute}
+        crawlStopIds={(crawlRoute?.stops || []).map((s) => s.venue.id)}
       />
 
       <Sidebar
@@ -620,6 +632,22 @@ export default function App() {
         isRagOpen={isRagOpen}
         onToggleRag={() => setIsRagOpen((prev) => !prev)}
         onOpenAdmin={() => setIsAdminPanelOpen(true)}
+        openNowFilter={openNowFilter}
+        onToggleOpenNow={() => setOpenNowFilter((prev) => !prev)}
+        isVibeCrawlOpen={isVibeCrawlOpen}
+        onToggleVibeCrawl={() => setIsVibeCrawlOpen((prev) => !prev)}
+      />
+
+      <VibeCrawlPanel
+        isOpen={isVibeCrawlOpen}
+        onClose={() => setIsVibeCrawlOpen(false)}
+        venues={filteredVenues.length > 0 ? filteredVenues : allVenues}
+        customVibes={customVibes}
+        openNowOnly={openNowFilter}
+        onCrawlReady={setCrawlRoute}
+        onClearCrawl={() => setCrawlRoute(null)}
+        onSelectVenue={handleSelectVenue}
+        onHoursUpdated={setOpeningHoursOverrides}
       />
 
       <PaymentReturnBanner />

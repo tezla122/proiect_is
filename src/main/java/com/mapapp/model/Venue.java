@@ -1,5 +1,8 @@
 package com.mapapp.model;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -18,6 +21,9 @@ public class Venue {
     private String street;
     private String cuisine;
     private String imageUrl;
+    @JsonProperty("openingHours")
+    @JsonAlias({"opening_hours"})
+    private String openingHours;
     private List<Review> reviews = new ArrayList<>();
 
     public Venue() {
@@ -162,6 +168,14 @@ public class Venue {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public String getOpeningHours() {
+        return openingHours;
+    }
+
+    public void setOpeningHours(String openingHours) {
+        this.openingHours = openingHours;
     }
 
     public List<Review> getReviews() {

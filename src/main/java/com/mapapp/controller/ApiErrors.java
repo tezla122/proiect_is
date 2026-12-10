@@ -31,7 +31,7 @@ final class ApiErrors {
         return error(HttpStatus.FORBIDDEN, message);
     }
 
-    private static ResponseEntity<?> error(@NonNull HttpStatus status, String message) {
+    static ResponseEntity<?> error(@NonNull HttpStatus status, String message) {
         return ResponseEntity.status(status).body(Collections.singletonMap("error", message));
     }
 }

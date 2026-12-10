@@ -389,18 +389,33 @@ export default function App() {
   };
 
   // Add review handler (Dynamically updates percentage breakdown, dominant vibe & explorer points!)
-  const handleAddReview = async (venueId, newReview) => {
+  // Waits for the server: if it refuses the review (limit reached, duplicate, banned...),
+  // throws its message so the board can show it, and nothing is added locally.
+  // On success, local state uses the review the server saved (real points, id, author).
+  const handleAddReview = async (venueId, draftReview) => {
     const token = localStorage.getItem('cluj_auth_token');
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
+    let res = null;
     try {
-      fetch(`/api/venues/${venueId}/reviews`, {
+      res = await fetch(`/api/venues/${venueId}/reviews`, {
         method: 'POST',
         headers,
-        body: JSON.stringify(newReview)
-      }).catch(() => {});
-    } catch {}
+        body: JSON.stringify(draftReview)
+      });
+    } catch {
+      // Server unreachable: keep the offline demo behaviour (local-only review)
+    }
+
+    let newReview = draftReview;
+    if (res) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Recenzia nu a putut fi salvată. Încearcă din nou.');
+      }
+      newReview = { ...draftReview, ...data };
+    }
 
     // Credit points to local user state
     if (currentUser) {
@@ -510,6 +525,8 @@ export default function App() {
         vibe: breakdown.dominantVibe
       };
     });
+
+    return newReview;
   };
 
   const handleReservationSuccess = (reservation) => {

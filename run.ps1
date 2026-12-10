@@ -27,6 +27,21 @@ if ($port8080Conns) {
     }
 }
 
+# Build the React UI into src/main/resources/static (not committed to git; always fresh)
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+    Write-Host "[EROARE] Node.js / npm nu este instalat. Instaleaza Node.js 18+ de pe https://nodejs.org si ruleaza din nou." -ForegroundColor Red
+    exit 1
+}
+if (-not (Test-Path "frontend/node_modules")) {
+    Write-Host "[INFO] Instalare dependinte frontend (prima rulare)..." -ForegroundColor Cyan
+    & npm --prefix frontend install
+    if ($LASTEXITCODE -ne 0) { Write-Host "[EROARE] npm install a esuat." -ForegroundColor Red; exit 1 }
+}
+Write-Host "[INFO] Build frontend (Vite)..." -ForegroundColor Cyan
+Remove-Item -Recurse -Force "src/main/resources/static/assets" -ErrorAction SilentlyContinue
+& npm --prefix frontend run build
+if ($LASTEXITCODE -ne 0) { Write-Host "[EROARE] Build-ul frontend a esuat." -ForegroundColor Red; exit 1 }
+
 $postgresActive = Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue
 
 if ($postgresActive) {

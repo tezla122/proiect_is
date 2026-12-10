@@ -67,6 +67,28 @@ public class VenueService {
         return key;
     }
 
+    // Trusted ("receipt") reviews give the most points, so the server limits them itself:
+    // one receipt = one visit, and only a few visits a day count.
+    public static final int MAX_TRUSTED_PER_VENUE_PER_DAY = 20;
+    public static final int MAX_TRUSTED_PER_DAY = 40;
+    private static final long DAY_MS = 24L * 60 * 60 * 1000;
+
+    private void checkTrustedReviewAllowed(Review review, String userId, int venueId) {
+        String receipt = review.getReceiptImageUrl();
+        boolean hasReceipt = receipt != null && (receipt.startsWith("data:image/")
+                || receipt.startsWith("https://") || receipt.startsWith("http://"));
+        if (!hasReceipt) {
+            throw new IllegalArgumentException("Recenzia verificată necesită o poză a bonului fiscal.");
+        }
+        long since = System.currentTimeMillis() - DAY_MS;
+        if (venueRepository.countTrustedReviewsSince(userId, since, venueId) >= MAX_TRUSTED_PER_VENUE_PER_DAY) {
+            throw new IllegalArgumentException("Ai atins limita de " + MAX_TRUSTED_PER_VENUE_PER_DAY + " recenzii verificate la acest local în 24 de ore. Revino după următoarea vizită!");
+        }
+        if (venueRepository.countTrustedReviewsSince(userId, since, null) >= MAX_TRUSTED_PER_DAY) {
+            throw new IllegalArgumentException("Ai atins limita de " + MAX_TRUSTED_PER_DAY + " recenzii verificate în 24 de ore. Încearcă din nou mâine.");
+        }
+    }
+
     public Venue recordVibeVote(int venueId, String vibe) {
         Venue updated = venueRepository.recordVibeVote(venueId, normalizeVibe(vibe));
         ragService.reindexVenue(venueId);
@@ -109,6 +131,9 @@ public class VenueService {
             if (alreadyHasNormalReview) {
                 throw new IllegalArgumentException("Ai trimis deja o recenzie standard la acest local. Pentru a adăuga o nouă experiență, trimite o Recenzie Verificată cu bon fiscal!");
             }
+            review.setReceiptImageUrl(null); // only trusted reviews carry a receipt
+        } else {
+            checkTrustedReviewAllowed(review, userId, venueId);
         }
 
         int basePoints;

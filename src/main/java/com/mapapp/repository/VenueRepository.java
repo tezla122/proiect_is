@@ -172,6 +172,15 @@ public class VenueRepository {
                 .collect(Collectors.toList());
     }
 
+    /** Trusted reviews by this user saved at or after sinceMillis; venueId null = across all venues. */
+    public long countTrustedReviewsSince(String userId, long sinceMillis, Integer venueId) {
+        return venueReviews.entrySet().stream()
+                .filter(e -> venueId == null || e.getKey().equals(venueId))
+                .flatMap(e -> e.getValue().stream())
+                .filter(r -> r.isTrusted() && userId.equals(r.getUserId()) && r.getCreatedAt() >= sinceMillis)
+                .count();
+    }
+
     public List<Review> getReviewsForVenue(int venueId) {
         return venueReviews.getOrDefault(venueId, Collections.emptyList());
     }
@@ -197,6 +206,7 @@ public class VenueRepository {
             newReview.setId(UUID.randomUUID().toString());
         }
         newReview.setVenueId(venueId);
+        newReview.setCreatedAt(System.currentTimeMillis());
         if (newReview.getDate() == null || newReview.getDate().isBlank()) {
             newReview.setDate("Azi");
         }

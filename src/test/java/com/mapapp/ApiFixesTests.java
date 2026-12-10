@@ -305,6 +305,95 @@ public class ApiFixesTests {
     }
 
     // ---------------------------------------------------------------------------------------
+    // Trusted ("receipt") reviews: receipt required, limited per venue and per day (S5)
+    // ---------------------------------------------------------------------------------------
+
+    private Review trustedReview(String receipt) {
+        Review r = new Review();
+        r.setComment("Am fost din nou");
+        r.setRating(5);
+        r.setVibe("cozy");
+        r.setTrusted(true);
+        r.setReceiptImageUrl(receipt);
+        return r;
+    }
+
+    @Test
+    @DisplayName("A trusted review without a receipt image is refused and gives no points")
+    public void trustedReviewNeedsReceipt() {
+        String userId = userIdOf(registerAndGetBearer("NoReceipt"));
+        int pointsBefore = pointsOf(userId);
+
+        for (String bad : new String[]{null, "", "nu am bon", "javascript:alert(1)"}) {
+            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                    () -> venueService.addReview(20, trustedReview(bad), userId));
+            assertEquals("Recenzia verificată necesită o poză a bonului fiscal.", ex.getMessage());
+        }
+        assertEquals(pointsBefore, pointsOf(userId));
+
+        // an uploaded photo (data URL) and the UI's demo receipt link are both accepted
+        venueService.addReview(20, trustedReview("data:image/png;base64,iVBORw0KGgo="), userId);
+        venueService.addReview(21, trustedReview("https://images.unsplash.com/photo-1554415707-9e49017aed81"), userId);
+    }
+
+    @Test
+    @DisplayName("Trusted reviews are capped per venue per day and per day in total")
+    public void trustedReviewsAreRateLimited() {
+        String receipt = "https://demo-receipt.png";
+        int perVenue = VenueService.MAX_TRUSTED_PER_VENUE_PER_DAY;
+        int perDay = VenueService.MAX_TRUSTED_PER_DAY;
+
+        // Per venue: fill the cap at one venue, the next one there is refused
+        String farmer = userIdOf(registerAndGetBearer("Farmer"));
+        for (int i = 0; i < perVenue; i++) {
+            venueService.addReview(30, trustedReview(receipt), farmer);
+        }
+        IllegalArgumentException sameVenue = assertThrows(IllegalArgumentException.class,
+                () -> venueService.addReview(30, trustedReview(receipt), farmer));
+        assertTrue(sameVenue.getMessage().contains("acest local"));
+
+        // Per day: a fresh user spreads reviews over many venues until the daily cap
+        String spreader = userIdOf(registerAndGetBearer("Spreader"));
+        for (int i = 0; i < perDay; i++) {
+            venueService.addReview(100 + i, trustedReview(receipt), spreader);
+        }
+        int pointsAtCap = pointsOf(spreader);
+        IllegalArgumentException daily = assertThrows(IllegalArgumentException.class,
+                () -> venueService.addReview(100 + perDay, trustedReview(receipt), spreader));
+        assertTrue(daily.getMessage().contains("limita de " + perDay));
+        assertEquals(pointsAtCap, pointsOf(spreader), "the refused review gave no points");
+    }
+
+    @Test
+    @DisplayName("Over HTTP, a client can't backdate a review to dodge the daily limit")
+    public void createdAtCannotBeSetByClient() throws Exception {
+        String token = registerAndGetBearer("Backdater");
+        String body = "{\"comment\":\"x\",\"rating\":5,\"vibe\":\"cozy\",\"isTrusted\":true,"
+                + "\"receiptImageUrl\":\"https://demo-receipt.png\",\"createdAt\":1}";
+        long before = System.currentTimeMillis();
+
+        String json = mockMvc.perform(post("/api/venues/40/reviews").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        long createdAt = new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).path("createdAt").asLong();
+        assertTrue(createdAt >= before, "createdAt is set by the server, the client's value 1 is ignored");
+    }
+
+    @Test
+    @DisplayName("A standard review never stores a receipt")
+    public void standardReviewDropsReceipt() {
+        String userId = userIdOf(registerAndGetBearer("Plain"));
+        Review r = new Review();
+        r.setComment("Normal");
+        r.setRating(4);
+        r.setVibe("chill");
+        r.setReceiptImageUrl("https://demo-receipt.png");
+        assertNull(venueService.addReview(41, r, userId).getReceiptImageUrl());
+    }
+
+    // ---------------------------------------------------------------------------------------
     // VIP reservation with points, over HTTP (the UI now sends VIP_POINTS)
     // ---------------------------------------------------------------------------------------
 

@@ -175,7 +175,7 @@ public class ApplicationTestbenchTests {
     }
 
     @Test
-    @DisplayName("Testbench 4: Anti-farming review rule enforces 1 standard review per venue, but unlimited trusted receipt reviews")
+    @DisplayName("Testbench 4: Anti-farming review rule enforces 1 standard review per venue; a trusted receipt review is still allowed")
     public void testReviewAntiFarmingRule() {
         String email = "reviewer_" + System.currentTimeMillis() + "@test.com";
         AuthResponse authRes = authService.register("Reviewer Test", email, "Parola123!");

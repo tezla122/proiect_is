@@ -53,7 +53,8 @@ export default function ClujMap(props = {}) {
   const activePopupRef = useRef(null);
   const openPopupRef = useRef(null);
   const [mapZoom, setMapZoom] = useState(INITIAL_ZOOM);
-  const clustered = mapZoom < CLUSTER_ZOOM_THRESHOLD;
+  const crawlActive = (crawlStopIds || []).length > 0;
+  const clustered = !crawlActive && mapZoom < CLUSTER_ZOOM_THRESHOLD;
 
   useEffect(() => {
     if (mapRef.current) return;
@@ -321,7 +322,12 @@ export default function ClujMap(props = {}) {
           const bounds = new maplibregl.LngLatBounds();
           crawlRoute.feature.geometry.coordinates.forEach((c) => bounds.extend(c));
           if (!bounds.isEmpty()) {
-            map.fitBounds(bounds, { padding: 80, maxZoom: 16.5, duration: 900 });
+            map.fitBounds(bounds, {
+              padding: { top: 100, bottom: 100, left: 80, right: 420 },
+              maxZoom: 16.2,
+              duration: 900,
+              essential: true
+            });
           }
         } catch {}
       } else {
@@ -398,14 +404,15 @@ export default function ClujMap(props = {}) {
   useEffect(() => {
     const visibleIds = new Set((visibleVenues || []).map((v) => v.id));
     const crawlIds = new Set((crawlStopIds || []).map(Number));
+    const crawlMode = crawlIds.size > 0;
 
     markersRef.current.forEach(({ element, venue }, id) => {
-      const isVisible = visibleIds.has(id);
-      const open = isVenueOpenNow(venue, openingHoursOverrides);
-      const dimClosed = openNowFilter && !open;
       const inCrawl = crawlIds.has(Number(id));
+      const isVisible = crawlMode ? inCrawl : visibleIds.has(id);
+      const open = isVenueOpenNow(venue, openingHoursOverrides);
+      const dimClosed = !crawlMode && openNowFilter && !open;
 
-      element.style.display = clustered || !isVisible ? 'none' : 'block';
+      element.style.display = (!crawlMode && clustered) || !isVisible ? 'none' : 'block';
       element.classList.toggle('marker-closed', !!dimClosed);
       element.classList.toggle('marker-crawl-stop', inCrawl);
       element.style.opacity = dimClosed ? '0.32' : '1';
@@ -429,7 +436,7 @@ export default function ClujMap(props = {}) {
     clusterMarkersRef.current.forEach((marker) => marker.remove());
     clusterMarkersRef.current = [];
 
-    if (!map || !clustered) return;
+    if (!map || !clustered || crawlActive) return;
 
     const clusters = buildZoneClusters(visibleVenues || [], customVibes);
     clusters.forEach((cluster) => {
@@ -468,26 +475,28 @@ export default function ClujMap(props = {}) {
       clusterMarkersRef.current.forEach((marker) => marker.remove());
       clusterMarkersRef.current = [];
     };
-  }, [clustered, visibleVenues, customVibes]);
+  }, [clustered, crawlActive, visibleVenues, customVibes]);
 
   useEffect(() => {
     if (!selectedVenue || !mapRef.current) return;
 
-    mapRef.current.flyTo({
-      center: [selectedVenue.lng, selectedVenue.lat],
-      zoom: 18.2,
-      pitch: 0,
-      bearing: 0,
-      duration: 800,
-      essential: true
-    });
+    if (!crawlActive) {
+      mapRef.current.flyTo({
+        center: [selectedVenue.lng, selectedVenue.lat],
+        zoom: 18.2,
+        pitch: 0,
+        bearing: 0,
+        duration: 800,
+        essential: true
+      });
+    }
 
     const timer = setTimeout(() => {
       if (openPopupRef.current) openPopupRef.current(selectedVenue);
-    }, 850);
+    }, crawlActive ? 200 : 850);
 
     return () => clearTimeout(timer);
-  }, [selectedVenue]);
+  }, [selectedVenue, crawlActive]);
 
   const openPopup = (venue) => {
     const map = mapRef.current;

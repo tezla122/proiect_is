@@ -1326,11 +1326,13 @@ public class RagService {
                 genCfg.put("maxOutputTokens", maxTokens);
 
                 String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
-                        + model + ":generateContent?key=" + geminiApiKey;
+                        + model + ":generateContent";
 
+                // Key goes in a header, not the URL: URLs end up in logs, proxies and error messages
                 HttpRequest httpReq = HttpRequest.newBuilder()
                         .uri(URI.create(endpoint))
                         .header("Content-Type", "application/json")
+                        .header("x-goog-api-key", geminiApiKey)
                         .timeout(Duration.ofSeconds(20))
                         .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
                         .build();

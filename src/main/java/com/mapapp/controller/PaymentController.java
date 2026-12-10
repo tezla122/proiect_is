@@ -8,12 +8,10 @@ import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
 import com.stripe.model.StripeObject;
 import com.stripe.model.checkout.Session;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payments")
@@ -29,16 +27,21 @@ public class PaymentController {
         this.reservationService = reservationService;
     }
 
+    /** Tells the UI whether deposits go through real Stripe Checkout or the demo card form. No secrets. */
+    @GetMapping("/config")
+    public ResponseEntity<?> config() {
+        return ResponseEntity.ok(Collections.singletonMap("stripeEnabled", stripeService.isConfigured()));
+    }
+
     @PostMapping("/webhook")
-    public ResponseEntity<Map<String, String>> handleWebhook(
+    public ResponseEntity<?> handleWebhook(
             @RequestBody String payload,
             @RequestHeader(value = "Stripe-Signature", required = false) String sigHeader) {
         Event event;
         try {
             event = stripeService.constructEvent(payload, sigHeader);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Collections.singletonMap("error", "Invalid webhook: " + e.getMessage()));
+            return ApiErrors.badRequest("Webhook invalid: " + e.getMessage());
         }
 
         if ("checkout.session.completed".equals(event.getType())) {

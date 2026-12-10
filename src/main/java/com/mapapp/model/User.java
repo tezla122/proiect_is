@@ -37,6 +37,9 @@ public class User {
 
     private int points = 0;
     private int weeklyPoints = 0;
+    // Monday (yyyy-MM-dd) of the week weeklyPoints belongs to. Points from an older week count as 0,
+    // so the weekly leaderboard resets on its own, even if the app was down at midnight.
+    private String weeklyPointsWeek;
     private int pioneerReviewsCount = 0;
     private int trustedReviewsCount = 0;
     private String rankBadge = "Novice Foodie 🌱";
@@ -56,6 +59,7 @@ public class User {
         this.banned = false;
         this.points = 0;
         this.weeklyPoints = 0;
+        this.weeklyPointsWeek = currentWeekKey();
         this.pioneerReviewsCount = 0;
         this.trustedReviewsCount = 0;
         this.rankBadge = "Novice Foodie 🌱";
@@ -106,8 +110,24 @@ public class User {
         this.rankBadge = computeRankBadge(this.points);
     }
 
-    public int getWeeklyPoints() { return weeklyPoints; }
-    public void setWeeklyPoints(int weeklyPoints) { this.weeklyPoints = weeklyPoints; }
+    /** Points earned this week; 0 if the stored points belong to an earlier week. */
+    public int getWeeklyPoints() {
+        return currentWeekKey().equals(weeklyPointsWeek) ? weeklyPoints : 0;
+    }
+    public void setWeeklyPoints(int weeklyPoints) {
+        this.weeklyPoints = weeklyPoints;
+        this.weeklyPointsWeek = currentWeekKey();
+    }
+
+    public String getWeeklyPointsWeek() { return weeklyPointsWeek; }
+    public void setWeeklyPointsWeek(String weeklyPointsWeek) { this.weeklyPointsWeek = weeklyPointsWeek; }
+
+    /** The Monday that starts the current week (server time), the same boundary as the leaderboard countdown. */
+    public static String currentWeekKey() {
+        return java.time.LocalDate.now()
+                .with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+                .toString();
+    }
 
     public int getPioneerReviewsCount() { return pioneerReviewsCount; }
     public void setPioneerReviewsCount(int pioneerReviewsCount) { this.pioneerReviewsCount = pioneerReviewsCount; }
@@ -129,7 +149,8 @@ public class User {
 
     public void addPoints(int earned, boolean isPioneer, boolean isTrusted) {
         this.points += earned;
-        this.weeklyPoints += earned;
+        // getWeeklyPoints() is 0 when the stored week is over, so a new week starts from 0
+        setWeeklyPoints(getWeeklyPoints() + earned);
         if (isPioneer) this.pioneerReviewsCount++;
         if (isTrusted) this.trustedReviewsCount++;
         this.rankBadge = computeRankBadge(this.points);

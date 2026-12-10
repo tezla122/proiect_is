@@ -370,8 +370,7 @@ public class RagService {
         String detectedType = extractType(normQuery);
         String excludedType = extractExcludedType(normQuery);
         Double detectedMinRating = extractMinRating(normQuery);
-        boolean trustedOnly = normQuery.contains("bon") || normQuery.contains("verificat")
-                || normQuery.contains("trusted") || normQuery.contains("chitanta");
+        boolean trustedOnly = asksTrustedOnly(normQuery);
         List<String> keywords = tokenize(normQuery);
 
         boolean hasVenueSignals = !detectedVibes.isEmpty() || !excludedVibes.isEmpty()
@@ -1053,7 +1052,7 @@ public class RagService {
                     boolean discoveryMode = args.path("discovery_mode").asBoolean(false);
                     boolean excludePrevious = args.path("exclude_previous").asBoolean(false);
                     boolean trustedOnly = args.path("trusted_only").asBoolean(false)
-                            || normToolQ.contains("bon") || normToolQ.contains("verificat");
+                            || asksTrustedOnly(normToolQ);
 
                     List<String> toolVibes = new ArrayList<>();
                     JsonNode vibesNode = args.path("vibes");
@@ -1327,11 +1326,13 @@ public class RagService {
                 genCfg.put("maxOutputTokens", maxTokens);
 
                 String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
-                        + model + ":generateContent?key=" + geminiApiKey;
+                        + model + ":generateContent";
 
+                // Key goes in a header, not the URL: URLs end up in logs, proxies and error messages
                 HttpRequest httpReq = HttpRequest.newBuilder()
                         .uri(URI.create(endpoint))
                         .header("Content-Type", "application/json")
+                        .header("x-goog-api-key", geminiApiKey)
                         .timeout(Duration.ofSeconds(20))
                         .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
                         .build();
@@ -1496,10 +1497,8 @@ public class RagService {
     }
 
     private RagChatResponse buildVenueDetailFollowUp(String normQuery, List<Integer> prevVenueIds, List<Venue> allVenues, long startNs) {
-        int idx = 0;
-        if (normQuery.contains("doilea") || normQuery.contains("doua") || normQuery.contains("2")) idx = 1;
-        else if (normQuery.contains("treilea") || normQuery.contains("treia") || normQuery.contains("3")) idx = 2;
-        else if (normQuery.contains("patrulea") || normQuery.contains("4") || normQuery.contains("ultim")) idx = prevVenueIds.size() - 1;
+        Integer ordinal = followUpIndex(normQuery, prevVenueIds.size());
+        int idx = ordinal != null ? ordinal : 0; // "mai multe despre el" without a position = the first one
         idx = Math.max(0, Math.min(prevVenueIds.size() - 1, idx));
 
         int targetId = prevVenueIds.get(idx);
@@ -1616,10 +1615,39 @@ public class RagService {
                 || n.equals("help") || n.equals("ajutor") || n.contains("esti ai") || n.contains("ai rag");
     }
 
+    // Whole words only: "prima" but not "primarie"/"primavara"; "a doua" (the second) but not
+    // "doua persoane"; a digit only as a position ("al 2-lea", "nr. 2", "#2" or just "2"), not "2 persoane".
+    // ...and not everyday phrases: "prima intalnire" (first date), "prima data", "a doua zi", "ultima ora"
+    private static final String NOT_A_POSITION = "(?!\\s+(?:intalnire|data|oara|zi|vizita|vreme|ora)\\b)";
+    private static final Pattern ORDINAL_FIRST = Pattern.compile("\\b(?:primul|prima|primului|primei)\\b" + NOT_A_POSITION);
+    private static final Pattern ORDINAL_SECOND = Pattern.compile("\\b(?:al doilea|doilea|a doua)\\b" + NOT_A_POSITION);
+    private static final Pattern ORDINAL_THIRD = Pattern.compile("\\b(?:al treilea|treilea|a treia)\\b");
+    private static final Pattern ORDINAL_FOURTH = Pattern.compile("\\b(?:al patrulea|patrulea|a patra)\\b");
+    private static final Pattern ORDINAL_LAST = Pattern.compile("\\b(?:ultimul|ultima|ultimului|ultimei)\\b" + NOT_A_POSITION);
+    private static final Pattern ORDINAL_DIGIT = Pattern.compile(
+            "(?:\\b(?:al|a|nr\\.?|numarul|locul)\\s*|#)([1-9])(?:\\s*-?\\s*(?:lea|a))?\\b|\\b([1-9])\\s*-?\\s*(?:lea|a)\\b|^\\s*([1-9])\\s*[.!?]?\\s*$");
+    private static final Pattern DETAIL_PHRASES = Pattern.compile(
+            "\\b(?:mai multe despre|detalii despre|ce recenzii are|compara|compara-le)\\b"
+            // "where is it?" only when the question ends there; "unde exista o cafenea" is a new search
+            + "|\\bunde (?:e|este|se afla)\\s*(?:el|ea|acesta|aceasta|asta|localul|locul|restaurantul|cafeneaua)?\\s*\\??\\s*$");
+
+    /** 0-based position the user points at in the previous list, or null if they don't name one. */
+    private Integer followUpIndex(String n, int listSize) {
+        Matcher digit = ORDINAL_DIGIT.matcher(n);
+        if (digit.find()) {
+            String d = digit.group(1) != null ? digit.group(1) : digit.group(2) != null ? digit.group(2) : digit.group(3);
+            return Integer.parseInt(d) - 1;
+        }
+        if (ORDINAL_LAST.matcher(n).find()) return Math.max(0, listSize - 1);
+        if (ORDINAL_SECOND.matcher(n).find()) return 1;
+        if (ORDINAL_THIRD.matcher(n).find()) return 2;
+        if (ORDINAL_FOURTH.matcher(n).find()) return 3;
+        if (ORDINAL_FIRST.matcher(n).find()) return 0;
+        return null;
+    }
+
     private boolean isDetailFollowUp(String n) {
-        return n.contains("primul") || n.contains("prima") || n.contains("doilea") || n.contains("treilea")
-                || n.contains("mai multe despre") || n.contains("detalii despre") || n.contains("ce recenzii are")
-                || n.contains("unde e") || n.contains("unde se afla") || n.contains("compara");
+        return followUpIndex(n, 1) != null || DETAIL_PHRASES.matcher(n).find();
     }
 
     private boolean isAlternativesFollowUp(String n) {
@@ -1735,20 +1763,32 @@ public class RagService {
         return null;
     }
 
+    // Whole words only: "bon"/"bonuri" (receipt) but not "carbonara"/"bonus"; "top" but not "laptop"/"stop".
+    private static final Pattern TRUSTED_ONLY_WORDS = Pattern.compile(
+            "\\b(?:bon(?:ul|uri|urile|ului)?|verificat\\w*|trusted|chitant\\w*)\\b");
+    private static final Pattern TOP_WORDS = Pattern.compile("\\b(?:top|(?:cel|cea|cele|cei) mai bun\\w*)\\b");
+    // A number followed by one of these is a quantity ("peste 4 persoane"), not a rating
+    private static final String NOT_A_RATING =
+            "(?!\\s*(?:persoan\\w*|oameni|lei|ron|euro|eur|minute|min|ore|h|km|m|metri|ani)\\b)";
+
+    private boolean asksTrustedOnly(String normQuery) {
+        return TRUSTED_ONLY_WORDS.matcher(normQuery).find();
+    }
+
     private Double extractMinRating(String normQuery) {
-        Matcher m = Pattern.compile("(?:peste|minim|min|>=|stele|rating|nota)\\s*([1-5](?:[\\.,]5)?)").matcher(normQuery);
+        Matcher m = Pattern.compile("(?:\\b(?:peste|minim|min|stele|rating|nota)|>=)\\s*([1-5](?:[\\.,]5)?)(?![\\d.,])" + NOT_A_RATING).matcher(normQuery);
         if (m.find()) {
             try {
                 return Double.parseDouble(m.group(1).replace(',', '.'));
             } catch (NumberFormatException ignored) {}
         }
-        Matcher m2 = Pattern.compile("([1-5](?:[\\.,]5)?)\\s*(?:\\+|stele|★)").matcher(normQuery);
+        Matcher m2 = Pattern.compile("(?<![\\d.,])([1-5](?:[\\.,]5)?)\\s*(?:\\+|stele|★)").matcher(normQuery);
         if (m2.find()) {
             try {
                 return Double.parseDouble(m2.group(1).replace(',', '.'));
             } catch (NumberFormatException ignored) {}
         }
-        if (normQuery.contains("cel mai bun") || normQuery.contains("top") || normQuery.contains("5 stele")) {
+        if (TOP_WORDS.matcher(normQuery).find() || normQuery.contains("5 stele")) {
             return 4.5;
         }
         return null;

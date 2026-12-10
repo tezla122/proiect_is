@@ -63,7 +63,7 @@ public class ApplicationTestbenchTests {
         req1.setVenueName("Baracca");
         req1.setGuestName("Tester Multi");
         req1.setGuestPhone("0721111111");
-        req1.setDate("2026-12-01");
+        req1.setDate(java.time.LocalDate.now().plusDays(1).toString());
         req1.setTime("19:00");
         req1.setPartySize(2);
         req1.setPaymentType("FREE_RESERVATION");
@@ -79,7 +79,7 @@ public class ApplicationTestbenchTests {
         req2.setVenueName("Klausen Burger");
         req2.setGuestName("Tester Multi");
         req2.setGuestPhone("0721111111");
-        req2.setDate("2026-12-02");
+        req2.setDate(java.time.LocalDate.now().plusDays(2).toString());
         req2.setTime("20:00");
         req2.setPartySize(4);
         req2.setPaymentType("FREE_RESERVATION");
@@ -95,7 +95,7 @@ public class ApplicationTestbenchTests {
         req3.setVenueName("Baracca");
         req3.setGuestName("Tester Multi");
         req3.setGuestPhone("0721111111");
-        req3.setDate("2026-12-03");
+        req3.setDate(java.time.LocalDate.now().plusDays(3).toString());
         req3.setTime("21:00");
         req3.setPartySize(2);
         req3.setPaymentType("DEPOSIT_PAID");
@@ -106,7 +106,8 @@ public class ApplicationTestbenchTests {
         assertNotNull(res3.get("reservation"));
         Reservation r3 = (Reservation) res3.get("reservation");
         assertEquals("CONFIRMED", r3.getStatus());
-        assertEquals("PAID", r3.getPaymentStatus());
+        // No Stripe key in tests: the demo card form is stored as SIMULATED, never as PAID
+        assertEquals("SIMULATED", r3.getPaymentStatus());
         assertEquals("Visa", r3.getCardBrand());
         assertEquals("4242", r3.getCardLast4());
 
@@ -133,7 +134,7 @@ public class ApplicationTestbenchTests {
         vipReq.setVenueName("Roots Urban Tastery");
         vipReq.setGuestName("VIP User");
         vipReq.setGuestPhone("0722222222");
-        vipReq.setDate("2026-12-05");
+        vipReq.setDate(java.time.LocalDate.now().plusDays(5).toString());
         vipReq.setTime("18:30");
         vipReq.setPartySize(2);
         vipReq.setPaymentType("VIP_POINTS");
@@ -161,7 +162,7 @@ public class ApplicationTestbenchTests {
         req.setVenueName("Samsara Foodhouse");
         req.setGuestName("Guest User");
         req.setGuestPhone("0733333333");
-        req.setDate("2026-12-10");
+        req.setDate(java.time.LocalDate.now().plusDays(10).toString());
         req.setTime("13:00");
         req.setPartySize(3);
         req.setPaymentType("FREE_RESERVATION");
@@ -175,7 +176,7 @@ public class ApplicationTestbenchTests {
     }
 
     @Test
-    @DisplayName("Testbench 4: Anti-farming review rule enforces 1 standard review per venue, but unlimited trusted receipt reviews")
+    @DisplayName("Testbench 4: Anti-farming review rule enforces 1 standard review per venue; a trusted receipt review is still allowed")
     public void testReviewAntiFarmingRule() {
         String email = "reviewer_" + System.currentTimeMillis() + "@test.com";
         AuthResponse authRes = authService.register("Reviewer Test", email, "Parola123!");
@@ -270,7 +271,7 @@ public class ApplicationTestbenchTests {
         req.setGuestName("Maria Ionescu");
         req.setGuestPhone("0744111222");
         req.setGuestEmail("maria@eveniment.ro");
-        req.setDate("2026-12-15");
+        req.setDate(java.time.LocalDate.now().plusDays(15).toString());
         req.setTime("Seară (18:00 - 23:00)");
         req.setPartySize(50);
         req.setPaymentType("CUSTOM_INQUIRY");
@@ -304,12 +305,12 @@ public class ApplicationTestbenchTests {
         int initialUp = target.getUpvotes();
 
         // Upvote
-        Review upvoted = venueService.recordReviewVote(1, target.getId(), "up");
+        Review upvoted = venueService.recordReviewVote(1, target.getId(), "user-seed-radu", "up");
         assertNotNull(upvoted);
         assertEquals(initialUp + 1, upvoted.getUpvotes());
 
         // Cancel upvote
-        Review cancelled = venueService.recordReviewVote(1, target.getId(), "cancel");
+        Review cancelled = venueService.recordReviewVote(1, target.getId(), "user-seed-radu", "cancel");
         assertNotNull(cancelled);
         assertEquals(initialUp, cancelled.getUpvotes());
     }

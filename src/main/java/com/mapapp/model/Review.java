@@ -26,6 +26,9 @@ public class Review {
     private java.util.List<String> vibes;
     private int upvotes = 0;
     private int downvotes = 0;
+    // Set by the server when the review is saved (epoch millis); clients can't send it (no backdating)
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    private long createdAt = 0;
 
     public Review() {
     }
@@ -156,6 +159,14 @@ public class Review {
 
     public void setReceiptImageUrl(String receiptImageUrl) {
         this.receiptImageUrl = receiptImageUrl;
+    }
+
+    public long getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(long createdAt) {
+        this.createdAt = createdAt;
     }
 
     public int getPointsEarned() {

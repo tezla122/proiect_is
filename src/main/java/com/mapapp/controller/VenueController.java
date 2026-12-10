@@ -2,14 +2,12 @@ package com.mapapp.controller;
 
 import com.mapapp.model.Review;
 import com.mapapp.model.Venue;
+import com.mapapp.service.AuthService;
 import com.mapapp.service.VenueService;
 import com.mapapp.util.JwtUtil;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -19,9 +17,11 @@ import java.util.Map;
 public class VenueController {
 
     private final VenueService venueService;
+    private final AuthService authService;
 
-    public VenueController(VenueService venueService) {
+    public VenueController(VenueService venueService, AuthService authService) {
         this.venueService = venueService;
+        this.authService = authService;
     }
 
     @GetMapping
@@ -55,10 +55,10 @@ public class VenueController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Venue> getVenueById(@PathVariable int id) {
+    public ResponseEntity<?> getVenueById(@PathVariable int id) {
         return venueService.getVenueById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElse(ApiErrors.notFound("Localul nu a fost găsit."));
     }
 
     @GetMapping("/{id}/reviews")
@@ -68,19 +68,29 @@ public class VenueController {
     }
 
     @PostMapping("/{id}/vibe-vote")
-    public ResponseEntity<Venue> voteVibe(
+    public ResponseEntity<?> voteVibe(
             @PathVariable int id,
-            @RequestBody Map<String, String> body) {
-        String vibe = body.get("vibe");
-        if (vibe == null || vibe.isBlank()) {
-            return ResponseEntity.badRequest().build();
+            @RequestBody Map<String, String> body,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String userId = JwtUtil.extractUserId(authHeader);
+        if (userId == null) {
+            return ApiErrors.unauthorized("Trebuie să fii autentificat pentru a vota un vibe.");
         }
         try {
-            Venue updated = venueService.recordVibeVote(id, vibe);
-            return ResponseEntity.ok(updated);
+            authService.requireActiveUser(userId);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
+            return ApiErrors.forbidden(e.getMessage());
         }
+        String vibe = body.get("vibe");
+        if (vibe == null || vibe.isBlank()) {
+            return ApiErrors.badRequest("Vibe-ul este obligatoriu.");
+        }
+        // Check here: the repository's "not found" exception reaches us wrapped by Spring (@Repository)
+        if (venueService.getVenueById(id).isEmpty()) {
+            return ApiErrors.notFound("Localul nu a fost găsit.");
+        }
+        Venue updated = venueService.recordVibeVote(id, vibe);
+        return ResponseEntity.ok(updated);
     }
 
     @PostMapping("/{id}/reviews")
@@ -88,23 +98,25 @@ public class VenueController {
             @PathVariable int id,
             @RequestBody Review review,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
         String userId = JwtUtil.extractUserId(authHeader);
-        if (userId == null && review.getUserId() != null && !review.getUserId().isBlank()) {
-            userId = review.getUserId();
-        }
         if (userId == null) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", "Trebuie să fii autentificat pentru a lăsa o recenzie!");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(err);
+            return ApiErrors.unauthorized("Trebuie să fii autentificat pentru a lăsa o recenzie!");
+        }
+        try {
+            authService.requireActiveUser(userId);
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.forbidden(e.getMessage());
+        }
+        if (venueService.getVenueById(id).isEmpty()) {
+            return ApiErrors.notFound("Localul nu a fost găsit.");
         }
 
         try {
             Review created = venueService.addReview(id, review, userId);
             return ResponseEntity.ok(created);
         } catch (IllegalArgumentException e) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", e.getMessage());
-            return ResponseEntity.badRequest().body(err);
+            return ApiErrors.badRequest(e.getMessage());
         }
     }
 
@@ -112,11 +124,25 @@ public class VenueController {
     public ResponseEntity<?> voteReview(
             @PathVariable int id,
             @PathVariable String reviewId,
-            @RequestParam(defaultValue = "up") String type) {
-        Review updated = venueService.recordReviewVote(id, reviewId, type);
-        if (updated != null) {
-            return ResponseEntity.ok(updated);
+            @RequestParam(defaultValue = "up") String type,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String userId = JwtUtil.extractUserId(authHeader);
+        if (userId == null) {
+            return ApiErrors.unauthorized("Trebuie să fii autentificat pentru a vota o recenzie.");
         }
-        return ResponseEntity.ok(Collections.singletonMap("status", "ok"));
+        try {
+            authService.requireActiveUser(userId);
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.forbidden(e.getMessage());
+        }
+        try {
+            Review updated = venueService.recordReviewVote(id, reviewId, userId, type);
+            if (updated == null) {
+                return ApiErrors.notFound("Recenzia nu a fost găsită.");
+            }
+            return ResponseEntity.ok(updated);
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.badRequest(e.getMessage());
+        }
     }
 }

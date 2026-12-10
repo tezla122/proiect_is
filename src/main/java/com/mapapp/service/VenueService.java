@@ -8,7 +8,9 @@ import com.mapapp.repository.VenueRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Service
 public class VenueService {
@@ -53,8 +55,42 @@ public class VenueService {
         return venueRepository.getReviewsForVenue(venueId);
     }
 
+    // Same format the UI produces for built-in and custom vibes (VibeSelector: [a-z0-9] only).
+    // Anything else (spaces, "<", quotes...) is refused, so no markup is ever stored as a vibe.
+    private static final Pattern VIBE_KEY = Pattern.compile("[a-z0-9]{1,30}");
+
+    static String normalizeVibe(String raw) {
+        String key = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+        if (!VIBE_KEY.matcher(key).matches()) {
+            throw new IllegalArgumentException("Vibe invalid: folosește doar litere și cifre, maximum 30 de caractere.");
+        }
+        return key;
+    }
+
+    // Trusted ("receipt") reviews give the most points, so the server limits them itself:
+    // one receipt = one visit, and only a few visits a day count.
+    public static final int MAX_TRUSTED_PER_VENUE_PER_DAY = 20;
+    public static final int MAX_TRUSTED_PER_DAY = 40;
+    private static final long DAY_MS = 24L * 60 * 60 * 1000;
+
+    private void checkTrustedReviewAllowed(Review review, String userId, int venueId) {
+        String receipt = review.getReceiptImageUrl();
+        boolean hasReceipt = receipt != null && (receipt.startsWith("data:image/")
+                || receipt.startsWith("https://") || receipt.startsWith("http://"));
+        if (!hasReceipt) {
+            throw new IllegalArgumentException("Recenzia verificată necesită o poză a bonului fiscal.");
+        }
+        long since = System.currentTimeMillis() - DAY_MS;
+        if (venueRepository.countTrustedReviewsSince(userId, since, venueId) >= MAX_TRUSTED_PER_VENUE_PER_DAY) {
+            throw new IllegalArgumentException("Ai atins limita de " + MAX_TRUSTED_PER_VENUE_PER_DAY + " recenzii verificate la acest local în 24 de ore. Revino după următoarea vizită!");
+        }
+        if (venueRepository.countTrustedReviewsSince(userId, since, null) >= MAX_TRUSTED_PER_DAY) {
+            throw new IllegalArgumentException("Ai atins limita de " + MAX_TRUSTED_PER_DAY + " recenzii verificate în 24 de ore. Încearcă din nou mâine.");
+        }
+    }
+
     public Venue recordVibeVote(int venueId, String vibe) {
-        Venue updated = venueRepository.recordVibeVote(venueId, vibe);
+        Venue updated = venueRepository.recordVibeVote(venueId, normalizeVibe(vibe));
         ragService.reindexVenue(venueId);
         return updated;
     }
@@ -73,6 +109,19 @@ public class VenueService {
         Venue venue = venueRepository.findById(venueId)
                 .orElseThrow(() -> new IllegalArgumentException("Localul nu a fost găsit."));
 
+        // Validate vibes before anything is recorded or any points are given
+        String targetVibe = (review.getVibe() == null || review.getVibe().isBlank())
+                ? "chill" : normalizeVibe(review.getVibe());
+        // One vote per distinct vibe, at most 3 per review (the client could send duplicates)
+        List<String> reviewVibes = review.getVibes() == null ? List.of() : review.getVibes().stream()
+                .filter(vb -> vb != null && !vb.isBlank())
+                .map(VenueService::normalizeVibe)
+                .distinct()
+                .limit(3)
+                .toList();
+        review.setVibe(targetVibe);
+        review.setVibes(reviewVibes.isEmpty() ? null : reviewVibes);
+
         List<Review> existingReviews = venueRepository.getReviewsForVenue(venueId);
 
         boolean isTrusted = review.isTrusted();
@@ -82,6 +131,9 @@ public class VenueService {
             if (alreadyHasNormalReview) {
                 throw new IllegalArgumentException("Ai trimis deja o recenzie standard la acest local. Pentru a adăuga o nouă experiență, trimite o Recenzie Verificată cu bon fiscal!");
             }
+            review.setReceiptImageUrl(null); // only trusted reviews carry a receipt
+        } else {
+            checkTrustedReviewAllowed(review, userId, venueId);
         }
 
         int basePoints;
@@ -96,7 +148,6 @@ public class VenueService {
         boolean isPioneer = existingReviews.size() <= 2;
         int pioneerBonus = isPioneer ? 35 : 0;
 
-        String targetVibe = review.getVibe() != null ? review.getVibe().toLowerCase().trim() : "chill";
         String currentDominant = venue.getDominantVibe() != null ? venue.getDominantVibe().toLowerCase().trim() : "";
         boolean isOracle = !currentDominant.isBlank() && currentDominant.equalsIgnoreCase(targetVibe);
         int oracleBonus = isOracle ? 20 : 0;
@@ -104,17 +155,14 @@ public class VenueService {
         int totalPoints = basePoints + pioneerBonus + oracleBonus;
 
         review.setUserId(userId);
-        if (review.getAuthor() == null || review.getAuthor().isBlank() || "Oaspete".equalsIgnoreCase(review.getAuthor())) {
-            review.setAuthor(user.getName());
-        }
+        // The author is always the account's name; the client can't post under another name
+        review.setAuthor(user.getName());
         review.setPointsEarned(totalPoints);
         review.setPioneerBonus(isPioneer);
         review.setOracleBonus(isOracle);
 
-        if (review.getVibes() != null && !review.getVibes().isEmpty()) {
-            for (String vb : review.getVibes()) {
-                venueRepository.recordVibeVote(venueId, vb);
-            }
+        if (!reviewVibes.isEmpty()) {
+            reviewVibes.forEach(vb -> venueRepository.recordVibeVote(venueId, vb));
         } else {
             venueRepository.recordVibeVote(venueId, targetVibe);
         }
@@ -125,9 +173,25 @@ public class VenueService {
         return saved;
     }
 
-    public Review recordReviewVote(int venueId, String reviewId, String type) {
-        Review updated = venueRepository.recordReviewVote(venueId, reviewId, type);
-        ragService.reindexVenue(venueId);
+    /**
+     * type: "up", "down" or "cancel" (withdraw the vote). "none", "cancel_up" and "cancel_down"
+     * are also accepted for compatibility. Returns null if the review does not exist.
+     */
+    public Review recordReviewVote(int venueId, String reviewId, String userId, String type) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("Trebuie să fii autentificat pentru a vota o recenzie.");
+        }
+        String t = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
+        String vote;
+        switch (t) {
+            case "up", "down" -> vote = t;
+            case "cancel", "none", "cancel_up", "cancel_down" -> vote = null;
+            default -> throw new IllegalArgumentException("Tip de vot invalid. Folosește up, down sau cancel.");
+        }
+        Review updated = venueRepository.setReviewVote(venueId, reviewId, userId, vote);
+        if (updated != null) {
+            ragService.reindexVenue(venueId);
+        }
         return updated;
     }
 }

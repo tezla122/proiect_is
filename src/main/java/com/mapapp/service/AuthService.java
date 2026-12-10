@@ -88,6 +88,15 @@ public class AuthService {
         return user;
     }
 
+    public boolean isActiveAdmin(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return false;
+        }
+        return userRepository.findById(userId)
+                .map(u -> !u.isBanned() && "ADMIN".equalsIgnoreCase(u.getRole()))
+                .orElse(false);
+    }
+
     @Transactional
     public boolean toggleFavorite(String userId, int venueId) {
         User user = requireActiveUser(userId);
@@ -97,8 +106,8 @@ public class AuthService {
     }
 
     public List<Venue> getUserFavorites(String userId) {
-        User user = userRepository.findById(userId).orElse(null);
-        if (user == null || user.getFavorites() == null || user.getFavorites().isEmpty()) {
+        User user = requireActiveUser(userId);
+        if (user.getFavorites() == null || user.getFavorites().isEmpty()) {
             return Collections.emptyList();
         }
         Set<Integer> favIds = user.getFavorites();

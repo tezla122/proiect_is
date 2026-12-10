@@ -6,7 +6,6 @@ import com.mapapp.model.UserDTO;
 import com.mapapp.model.Venue;
 import com.mapapp.service.AuthService;
 import com.mapapp.util.JwtUtil;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,9 +31,7 @@ public class AuthController {
             AuthResponse response = authService.register(request.getName(), request.getEmail(), request.getPassword());
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+            return ApiErrors.badRequest(e.getMessage());
         }
     }
 
@@ -44,9 +41,7 @@ public class AuthController {
             AuthResponse response = authService.login(request.getEmail(), request.getPassword());
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
-            Map<String, String> err = new HashMap<>();
-            err.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(err);
+            return ApiErrors.unauthorized(e.getMessage());
         }
     }
 
@@ -54,13 +49,13 @@ public class AuthController {
     public ResponseEntity<?> getCurrentUser(@RequestHeader(value = "Authorization", required = false) String authHeader) {
         String userId = JwtUtil.extractUserId(authHeader);
         if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Collections.singletonMap("error", "Neautentificat sau token expirat"));
+            return ApiErrors.unauthorized("Neautentificat sau token expirat");
         }
         try {
             UserDTO profile = authService.getUserProfile(userId);
             return ResponseEntity.ok(profile);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Collections.singletonMap("error", e.getMessage()));
+            return ApiErrors.forbidden(e.getMessage());
         }
     }
 
@@ -70,7 +65,7 @@ public class AuthController {
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         String userId = JwtUtil.extractUserId(authHeader);
         if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Collections.singletonMap("error", "Trebuie să fii autentificat pentru a salva favorite."));
+            return ApiErrors.unauthorized("Trebuie să fii autentificat pentru a salva favorite.");
         }
         try {
             boolean isFavorite = authService.toggleFavorite(userId, venueId);
@@ -79,8 +74,7 @@ public class AuthController {
             res.put("isFavorite", isFavorite);
             return ResponseEntity.ok(res);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Collections.singletonMap("error", e.getMessage()));
+            return ApiErrors.forbidden(e.getMessage());
         }
     }
 
@@ -90,7 +84,11 @@ public class AuthController {
         if (userId == null) {
             return ResponseEntity.ok(Collections.emptyList());
         }
-        List<Venue> favorites = authService.getUserFavorites(userId);
-        return ResponseEntity.ok(favorites);
+        try {
+            List<Venue> favorites = authService.getUserFavorites(userId);
+            return ResponseEntity.ok(favorites);
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.forbidden(e.getMessage());
+        }
     }
 }

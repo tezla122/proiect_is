@@ -178,7 +178,12 @@ export default function ProfileModal(props = {}) {
                       </div>
                       {r.paymentType === 'DEPOSIT_PAID' ? (
                         <div className="ticket-payment-badge paid">
-                          💳 Garanție Masă: <strong>{r.depositAmount} RON</strong> (Card {r.cardBrand} •••• {r.cardLast4})
+                          💳 Garanție Masă: <strong>{r.depositAmount} RON</strong>{' '}
+                          {r.paymentStatus === 'PENDING'
+                            ? '(plată Stripe în așteptare)'
+                            : r.paymentStatus === 'FAILED'
+                              ? '(plată anulată)'
+                              : `(Card ${r.cardBrand || ''} •••• ${r.cardLast4 || '----'}${r.paymentStatus === 'SIMULATED' ? ', simulare demo' : ''})`}
                         </div>
                       ) : r.paymentType === 'VIP_POINTS_REDEEMED' || r.paymentType === 'VIP_POINTS' ? (
                         <div className="ticket-payment-badge points">

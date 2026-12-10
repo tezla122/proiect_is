@@ -68,19 +68,15 @@ map-app/
 ├── src/main/java/com/mapapp/                   # 🍃 BACKEND SPRING BOOT (Layered REST)
 │   ├── model/                                  # 1. DOMAIN MODELS
 │   │   ├── Venue.java                          # Entitate Local (foto, vibe-uri, recenzii)
-│   │   ├── Review.java                         # Entitate Recenzie (autor, rating, culoare bilet, rotire)
-│   │   └── Marker.java                         # Entitate Marker
+│   │   └── Review.java                         # Entitate Recenzie (autor, rating, culoare bilet, rotire)
 │   ├── repository/                             # 2. REPOSITORY LAYER
-│   │   ├── VenueRepository.java                # Gestiune date și recenzii (thread-safe)
-│   │   └── MarkerRepository.java               # Gestiune markeri
+│   │   └── VenueRepository.java                # Gestiune date și recenzii (thread-safe)
 │   ├── service/                                # 3. SERVICE LAYER (Business Logic)
 │   │   ├── VenueService.java                   # Filtrare, căutare, recenzii + reindexare RAG live
-│   │   ├── RagService.java                     # Hybrid RAG (TF-IDF Cosine + Ontologie RO/EN + Gemini LLM)
-│   │   └── MarkerService.java                  # Serviciu markeri
+│   │   └── RagService.java                     # Hybrid RAG (TF-IDF Cosine + Ontologie RO/EN + Gemini LLM)
 │   ├── controller/                             # 4. CONTROLLER LAYER (REST Endpoints)
 │   │   ├── VenueController.java                # /api/venues, /api/venues/{id}/reviews (GET, POST)
-│   │   ├── RagController.java                  # /api/rag/chat, /api/rag/status, /api/rag/reindex
-│   │   └── MarkerController.java               # /api/markers
+│   │   └── RagController.java                  # /api/rag/chat, /api/rag/status, /api/rag/reindex
 │   ├── config/
 │   │   └── CorsConfig.java                     # Configurare CORS pentru dev server
 │   └── MapApplication.java                     # Clasa principală Spring Boot

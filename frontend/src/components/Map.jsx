@@ -3,6 +3,17 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { calculateVibeBreakdown, getVibeConfig, formatHalfRating } from '../vibesConfig.js';
 
+// Markers and popups are built as HTML strings (innerHTML), so every value that comes from
+// data (review text, author, vibe names, venue fields) must go through esc(), or a review
+// containing "<img onerror=...>" would run script in other users' browsers (stored XSS).
+const esc = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 const CLUJ_CENTER = [23.5898, 46.7690];
 const INITIAL_ZOOM = 15.5;
 
@@ -269,22 +280,22 @@ export default function ClujMap(props = {}) {
       el.className = `venue-marker marker-${venue.id}`;
 
       el.innerHTML = `
-        <div class="marker-inner" style="--dominant-glow: ${dominant.color};">
+        <div class="marker-inner" style="--dominant-glow: ${esc(dominant.color)};">
           <svg viewBox="0 0 30 40" width="30" height="40">
             <defs>
               <filter id="shadow-${venue.id}" x="-30%" y="-20%" width="160%" height="150%">
-                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="${dominant.color}" flood-opacity="0.6"/>
+                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="${esc(dominant.color)}" flood-opacity="0.6"/>
               </filter>
             </defs>
             <path d="M15 39 C14 31, 2 22, 2 14 A13 13 0 1 1 28 14 C28 22, 16 31, 15 39 Z"
-                  fill="${dominant.color}"
+                  fill="${esc(dominant.color)}"
                   stroke="#ffffff"
                   stroke-width="2"
                   stroke-linejoin="round"
                   filter="url(#shadow-${venue.id})" />
             <circle cx="15" cy="14" r="8.5" fill="#ffffff" />
             <text x="15" y="17.8" font-size="10" text-anchor="middle" dominant-baseline="central">
-              ${dominant.emoji}
+              ${esc(dominant.emoji)}
             </text>
           </svg>
         </div>
@@ -364,12 +375,12 @@ export default function ClujMap(props = {}) {
 
     // Build Vibe Stacked Bar HTML
     const barSegmentsHTML = breakdown.topVibes.map((v) =>
-      `<div class="popup-vibe-bar-seg" style="width: ${v.percent}%; background-color: ${v.color};" title="${v.label}: ${v.percent}%"></div>`
+      `<div class="popup-vibe-bar-seg" style="width: ${Number(v.percent) || 0}%; background-color: ${esc(v.color)};" title="${esc(v.label)}: ${Number(v.percent) || 0}%"></div>`
     ).join('') + (breakdown.otherPercent > 0 ? `<div class="popup-vibe-bar-seg" style="width: ${breakdown.otherPercent}%; background-color: #64748b;" title="Altele: ${breakdown.otherPercent}%"></div>` : '');
 
     const pillsHTML = breakdown.topVibes.map((v) =>
-      `<span class="popup-vibe-pill" style="border-color:${v.color}; color:${v.color};">
-        ${v.emoji} ${v.label} <strong>${v.percent}%</strong>
+      `<span class="popup-vibe-pill" style="border-color:${esc(v.color)}; color:${esc(v.color)};">
+        ${esc(v.emoji)} ${esc(v.label)} <strong>${Number(v.percent) || 0}%</strong>
       </span>`
     ).join('') + (breakdown.otherPercent > 0 ? `<span class="popup-vibe-pill other">Altele <strong>${breakdown.otherPercent}%</strong></span>` : '');
 
@@ -381,9 +392,9 @@ export default function ClujMap(props = {}) {
     const popupNode = document.createElement('div');
     popupNode.className = 'rich-popup-card';
     popupNode.innerHTML = `
-      <div class="popup-image" style="background-image: url('${safeImageUrl}');">
-        <span class="popup-badge" style="background-color: ${dominant.color}dd;">
-          ${dominant.emoji} ${dominant.label} (${dominant.percent}%)
+      <div class="popup-image" style="background-image: url('${esc(safeImageUrl)}');">
+        <span class="popup-badge" style="background-color: ${esc(dominant.color)}dd;">
+          ${esc(dominant.emoji)} ${esc(dominant.label)} (${Number(dominant.percent) || 0}%)
         </span>
 
         <div style="position: absolute; bottom: 10px; right: 10px; display: flex; gap: 6px; align-items: center;">
@@ -395,8 +406,8 @@ export default function ClujMap(props = {}) {
       </div>
 
       <div class="popup-body">
-        <h3>${venue.name}</h3>
-        <div class="popup-street">📍 ${venue.street || 'Cluj-Napoca'} ${venue.cuisine ? `• <em>${venue.cuisine}</em>` : ''}</div>
+        <h3>${esc(venue.name)}</h3>
+        <div class="popup-street">📍 ${esc(venue.street || 'Cluj-Napoca')} ${venue.cuisine ? `• <em>${esc(venue.cuisine)}</em>` : ''}</div>
 
         <div class="popup-vibe-breakdown">
           <div class="popup-vibe-bar-track">
@@ -408,8 +419,8 @@ export default function ClujMap(props = {}) {
         </div>
 
         <div class="popup-recent-review">
-          <div class="recent-quote">&ldquo;${latestReview.comment}&rdquo;</div>
-          <div class="recent-author">— ${latestReview.author}</div>
+          <div class="recent-quote">&ldquo;${esc(latestReview.comment)}&rdquo;</div>
+          <div class="recent-author">— ${esc(latestReview.author)}</div>
         </div>
 
         <div class="popup-actions">

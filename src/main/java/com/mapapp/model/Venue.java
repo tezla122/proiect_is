@@ -223,14 +223,6 @@ public class Venue {
         double avg = sum / this.reviews.size();
         this.rating = Math.round(avg * 2.0) / 2.0;
         this.review = newReview.getComment();
-
-        // Increment vibe votes for all selected vibes (up to 3)
-        if (newReview.getVibes() != null && !newReview.getVibes().isEmpty()) {
-            for (String vb : newReview.getVibes()) {
-                recordVibeVote(vb);
-            }
-        } else if (newReview.getVibe() != null && !newReview.getVibe().isBlank()) {
-            recordVibeVote(newReview.getVibe());
-        }
+        // Vibe votes for the review are recorded by VenueService.addReview, not here (they used to be counted twice).
     }
 }

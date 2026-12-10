@@ -193,6 +193,11 @@ export default function ReviewPinBoard(props = {}) {
 
   // Upvote / Downvote Handler
   const handleVote = (reviewId, voteType) => {
+    // no vote without token
+    if (!currentUser) {
+      onOpenAuth();
+      return;
+    }
     const currentVote = userVotes[reviewId];
     const newVote = currentVote === voteType ? null : voteType;
 
@@ -228,12 +233,24 @@ export default function ReviewPinBoard(props = {}) {
       })
     );
 
-    // Call backend API
-    try {
-      fetch(`/api/venues/${venue.id}/reviews/${reviewId}/vote?type=${newVote || 'cancel'}`, {
-        method: 'POST'
-      }).catch(() => {});
-    } catch {}
+    // Call backend API (server keeps one vote per user; sync counts with its answer)
+    const token = localStorage.getItem('cluj_auth_token');
+    fetch(`/api/venues/${venue.id}/reviews/${reviewId}/vote?type=${newVote || 'cancel'}`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((saved) => {
+        if (!saved || saved.id !== reviewId) return;
+        setReviewsList((prev) =>
+          prev.map((r) =>
+            r.id === reviewId
+              ? { ...r, upvotes: saved.upvotes, downvotes: saved.downvotes, score: saved.upvotes - saved.downvotes }
+              : r
+          )
+        );
+      })
+      .catch(() => {});
   };
 
   // Check if current user already has normal review
@@ -246,6 +263,7 @@ export default function ReviewPinBoard(props = {}) {
 
   const [reviewType, setReviewType] = useState(() => (userHasNormalReview ? 'trusted' : 'normal'));
   const [receiptImage, setReceiptImage] = useState(null);
+  const [submitError, setSubmitError] = useState('');
   const [receiptScanned, setReceiptScanned] = useState(false);
   const [scanningProgress, setScanningProgress] = useState(false);
   const [activeReceiptModal, setActiveReceiptModal] = useState(null);
@@ -399,14 +417,17 @@ export default function ReviewPinBoard(props = {}) {
       score: 0
     };
 
+    setSubmitError('');
     try {
-      await onAddReview(venue.id, newRev);
-      setReviewsList((prev) => [newRev, ...prev]);
+      // The server decides: it may refuse the review (error shown below the button) and
+      // it computes the real points, which can differ from the preview.
+      const saved = (await onAddReview(venue.id, newRev)) || newRev;
+      setReviewsList((prev) => [saved, ...prev]);
       setSubmissionFeedback({
-        points: totalPointsPreview,
-        pioneer: isPioneer,
-        oracle: isOracle,
-        trusted: isTrusted
+        points: saved.pointsEarned ?? totalPointsPreview,
+        pioneer: saved.pioneerBonus ?? isPioneer,
+        oracle: saved.oracleBonus ?? isOracle,
+        trusted: saved.isTrusted ?? isTrusted
       });
       setComment('');
       setReceiptImage(null);
@@ -416,7 +437,7 @@ export default function ReviewPinBoard(props = {}) {
         setSubmissionFeedback(null);
       }, 2200);
     } catch (err) {
-      console.error('Error adding review:', err);
+      setSubmitError(err.message || 'Recenzia nu a putut fi salvată.');
     } finally {
       setIsSubmitting(false);
     }
@@ -1013,6 +1034,9 @@ export default function ReviewPinBoard(props = {}) {
                       ? `🛡️ Publică Recenzia cu Bon (+${totalPointsPreview} Pct)`
                       : `📌 Publică Recenzia (+${totalPointsPreview} Pct)`}
                   </button>
+                  {submitError && (
+                    <div className="review-submit-error" role="alert">⚠️ {submitError}</div>
+                  )}
                 </form>
 
                 {/* Live Preview Side */}

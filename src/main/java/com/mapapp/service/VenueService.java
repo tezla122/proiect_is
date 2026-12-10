@@ -113,9 +113,13 @@ public class VenueService {
         review.setOracleBonus(isOracle);
 
         if (review.getVibes() != null && !review.getVibes().isEmpty()) {
-            for (String vb : review.getVibes()) {
-                venueRepository.recordVibeVote(venueId, vb);
-            }
+            // One vote per distinct vibe, at most 3 per review (the client could send duplicates)
+            review.getVibes().stream()
+                    .filter(vb -> vb != null && !vb.isBlank())
+                    .map(vb -> vb.toLowerCase().trim())
+                    .distinct()
+                    .limit(3)
+                    .forEach(vb -> venueRepository.recordVibeVote(venueId, vb));
         } else {
             venueRepository.recordVibeVote(venueId, targetVibe);
         }

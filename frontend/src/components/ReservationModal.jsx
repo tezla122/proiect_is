@@ -194,7 +194,8 @@ export default function ReservationModal(props = {}) {
         setErrorMsg(`Puncte insuficiente! Ai ${currentUser.points || 0} puncte, dar sunt necesare 100.`);
         return;
       }
-      executeReservationCreate(null, null, 'FREE_RESERVATION', 'STANDARD');
+      // The server deducts the 100 points and answers with paymentType VIP_POINTS_REDEEMED
+      executeReservationCreate(null, null, 'VIP_POINTS', 'STANDARD');
       return;
     }
 

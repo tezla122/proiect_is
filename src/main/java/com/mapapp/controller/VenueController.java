@@ -8,7 +8,6 @@ import com.mapapp.util.JwtUtil;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -117,11 +116,25 @@ public class VenueController {
     public ResponseEntity<?> voteReview(
             @PathVariable int id,
             @PathVariable String reviewId,
-            @RequestParam(defaultValue = "up") String type) {
-        Review updated = venueService.recordReviewVote(id, reviewId, type);
-        if (updated != null) {
-            return ResponseEntity.ok(updated);
+            @RequestParam(defaultValue = "up") String type,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String userId = JwtUtil.extractUserId(authHeader);
+        if (userId == null) {
+            return ApiErrors.unauthorized("Trebuie să fii autentificat pentru a vota o recenzie.");
         }
-        return ResponseEntity.ok(Collections.singletonMap("status", "ok"));
+        try {
+            authService.requireActiveUser(userId);
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.forbidden(e.getMessage());
+        }
+        try {
+            Review updated = venueService.recordReviewVote(id, reviewId, userId, type);
+            if (updated == null) {
+                return ApiErrors.notFound("Recenzia nu a fost găsită.");
+            }
+            return ResponseEntity.ok(updated);
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.badRequest(e.getMessage());
+        }
     }
 }

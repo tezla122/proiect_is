@@ -8,6 +8,7 @@ import com.mapapp.repository.VenueRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -125,9 +126,25 @@ public class VenueService {
         return saved;
     }
 
-    public Review recordReviewVote(int venueId, String reviewId, String type) {
-        Review updated = venueRepository.recordReviewVote(venueId, reviewId, type);
-        ragService.reindexVenue(venueId);
+    /**
+     * type: "up", "down" or "cancel" (withdraw the vote). "none", "cancel_up" and "cancel_down"
+     * are also accepted for compatibility. Returns null if the review does not exist.
+     */
+    public Review recordReviewVote(int venueId, String reviewId, String userId, String type) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("Trebuie să fii autentificat pentru a vota o recenzie.");
+        }
+        String t = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
+        String vote;
+        switch (t) {
+            case "up", "down" -> vote = t;
+            case "cancel", "none", "cancel_up", "cancel_down" -> vote = null;
+            default -> throw new IllegalArgumentException("Tip de vot invalid. Folosește up, down sau cancel.");
+        }
+        Review updated = venueRepository.setReviewVote(venueId, reviewId, userId, vote);
+        if (updated != null) {
+            ragService.reindexVenue(venueId);
+        }
         return updated;
     }
 }

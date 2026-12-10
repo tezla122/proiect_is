@@ -193,6 +193,11 @@ export default function ReviewPinBoard(props = {}) {
 
   // Upvote / Downvote Handler
   const handleVote = (reviewId, voteType) => {
+    // no vote without token
+    if (!currentUser) {
+      onOpenAuth();
+      return;
+    }
     const currentVote = userVotes[reviewId];
     const newVote = currentVote === voteType ? null : voteType;
 
@@ -228,12 +233,24 @@ export default function ReviewPinBoard(props = {}) {
       })
     );
 
-    // Call backend API
-    try {
-      fetch(`/api/venues/${venue.id}/reviews/${reviewId}/vote?type=${newVote || 'cancel'}`, {
-        method: 'POST'
-      }).catch(() => {});
-    } catch {}
+    // Call backend API (server keeps one vote per user; sync counts with its answer)
+    const token = localStorage.getItem('cluj_auth_token');
+    fetch(`/api/venues/${venue.id}/reviews/${reviewId}/vote?type=${newVote || 'cancel'}`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((saved) => {
+        if (!saved || saved.id !== reviewId) return;
+        setReviewsList((prev) =>
+          prev.map((r) =>
+            r.id === reviewId
+              ? { ...r, upvotes: saved.upvotes, downvotes: saved.downvotes, score: saved.upvotes - saved.downvotes }
+              : r
+          )
+        );
+      })
+      .catch(() => {});
   };
 
   // Check if current user already has normal review

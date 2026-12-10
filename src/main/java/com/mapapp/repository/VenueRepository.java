@@ -18,6 +18,8 @@ public class VenueRepository {
 
     private final List<Venue> venues = new CopyOnWriteArrayList<>();
     private final Map<Integer, List<Review>> venueReviews = new ConcurrentHashMap<>();
+    // reviewId -> (userId -> "up" | "down"): at most one vote per user per review
+    private final Map<String, Map<String, String>> reviewVotesByUser = new ConcurrentHashMap<>();
 
     // Curated high-res Unsplash restaurant & cafe ambiance images
     private static final String[] RESTAURANT_IMAGES = {
@@ -217,23 +219,27 @@ public class VenueRepository {
         return newReview;
     }
 
-    public Review recordReviewVote(int venueId, String reviewId, String type) {
-        List<Review> revs = venueReviews.get(venueId);
-        if (revs == null) return null;
-        for (Review r : revs) {
-            if (reviewId != null && reviewId.equals(r.getId())) {
-                if ("up".equalsIgnoreCase(type)) {
-                    r.setUpvotes(r.getUpvotes() + 1);
-                } else if ("down".equalsIgnoreCase(type)) {
-                    r.setDownvotes(r.getDownvotes() + 1);
-                } else if ("cancel_up".equalsIgnoreCase(type) || "cancel".equalsIgnoreCase(type)) {
-                    r.setUpvotes(Math.max(0, r.getUpvotes() - 1));
-                } else if ("cancel_down".equalsIgnoreCase(type)) {
-                    r.setDownvotes(Math.max(0, r.getDownvotes() - 1));
-                }
-                return r;
-            }
+    /**
+     * Sets one user's vote on a review: "up", "down" or null (no vote).
+     * Each user has at most one vote per review: their previous vote is taken off the
+     * counters before the new one is applied. Returns null if the review does not exist.
+     */
+    public Review setReviewVote(int venueId, String reviewId, String userId, String vote) {
+        Review r = venueReviews.getOrDefault(venueId, List.of()).stream()
+                .filter(rev -> rev.getId() != null && rev.getId().equals(reviewId))
+                .findFirst()
+                .orElse(null);
+        if (r == null) return null;
+
+        synchronized (r) {
+            Map<String, String> votes = reviewVotesByUser.computeIfAbsent(reviewId, k -> new ConcurrentHashMap<>());
+            // put/remove return the user's previous vote (or null)
+            String previous = (vote == null) ? votes.remove(userId) : votes.put(userId, vote);
+            if ("up".equals(previous)) r.setUpvotes(Math.max(0, r.getUpvotes() - 1));
+            if ("down".equals(previous)) r.setDownvotes(Math.max(0, r.getDownvotes() - 1));
+            if ("up".equals(vote)) r.setUpvotes(r.getUpvotes() + 1);
+            if ("down".equals(vote)) r.setDownvotes(r.getDownvotes() + 1);
         }
-        return null;
+        return r;
     }
 }

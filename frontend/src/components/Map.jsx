@@ -1,11 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { calculateVibeBreakdown, getVibeConfig, formatHalfRating } from '../vibesConfig.js';
+import { calculateVibeBreakdown, formatHalfRating } from '../vibesConfig.js';
+import {
+  resolveOpeningHours,
+  isVenueOpenNow,
+  saveOpeningHoursOverride,
+  formatOpeningHoursLabel,
+  loadOpeningHoursOverrides
+} from '../utils/openingHours.js';
+import { buildZoneClusters, CLUSTER_ZOOM_THRESHOLD } from '../utils/zoneClusters.js';
 
-// Markers and popups are built as HTML strings (innerHTML), so every value that comes from
-// data (review text, author, vibe names, venue fields) must go through esc(), or a review
-// containing "<img onerror=...>" would run script in other users' browsers (stored XSS).
 const esc = (value) =>
   String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -16,6 +21,9 @@ const esc = (value) =>
 
 const CLUJ_CENTER = [23.5898, 46.7690];
 const INITIAL_ZOOM = 15.5;
+const ROUTE_SOURCE = 'vibe-crawl-route';
+const ROUTE_LAYER = 'vibe-crawl-route-line';
+const ROUTE_GLOW = 'vibe-crawl-route-glow';
 
 export default function ClujMap(props = {}) {
   const {
@@ -30,14 +38,23 @@ export default function ClujMap(props = {}) {
     currentUser = null,
     favoriteIds = null,
     onToggleFavorite = () => {},
-    customVibes = {}
+    customVibes = {},
+    openNowFilter = false,
+    openingHoursOverrides = {},
+    onOpeningHoursChange = () => {},
+    crawlRoute = null,
+    crawlStopIds = []
   } = props || {};
+
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef(new window.Map());
+  const clusterMarkersRef = useRef([]);
   const activePopupRef = useRef(null);
+  const openPopupRef = useRef(null);
+  const [mapZoom, setMapZoom] = useState(INITIAL_ZOOM);
+  const clustered = mapZoom < CLUSTER_ZOOM_THRESHOLD;
 
-  // 1. Initialize MapLibre Map instance
   useEffect(() => {
     if (mapRef.current) return;
 
@@ -125,7 +142,6 @@ export default function ClujMap(props = {}) {
       'top-right'
     );
 
-    // Custom Recenter Control
     class RecenterControl {
       onAdd(mapInstance) {
         this._map = mapInstance;
@@ -177,8 +193,42 @@ export default function ClujMap(props = {}) {
     };
     window.addEventListener('resize', handleResize);
 
+    const syncZoom = () => setMapZoom(map.getZoom());
+    map.on('zoom', syncZoom);
+    map.on('zoomend', syncZoom);
+
     map.on('load', () => {
       map.resize();
+      if (!map.getSource(ROUTE_SOURCE)) {
+        map.addSource(ROUTE_SOURCE, {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] }
+        });
+        map.addLayer({
+          id: ROUTE_GLOW,
+          type: 'line',
+          source: ROUTE_SOURCE,
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#38bdf8',
+            'line-width': 10,
+            'line-opacity': 0.22
+          }
+        });
+        map.addLayer({
+          id: ROUTE_LAYER,
+          type: 'line',
+          source: ROUTE_SOURCE,
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#0ea5e9',
+            'line-width': 4.5,
+            'line-opacity': 0.95,
+            'line-dasharray': [1.2, 1.4]
+          }
+        });
+      }
+      syncZoom();
     });
 
     const t1 = setTimeout(() => {
@@ -203,7 +253,6 @@ export default function ClujMap(props = {}) {
     };
   }, []);
 
-  // 2. Fly to Cluj when recenter counter triggers
   useEffect(() => {
     if (recenterCounter > 0 && mapRef.current) {
       mapRef.current.flyTo({
@@ -217,7 +266,6 @@ export default function ClujMap(props = {}) {
     }
   }, [recenterCounter]);
 
-  // 3. Toggle Layers & Map Mode safely
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -257,12 +305,41 @@ export default function ClujMap(props = {}) {
     }
   }, [mapMode, labelsVisible]);
 
-  // 3. Create all markers with Dominant Vibe Color & Emoji!
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const applyRoute = () => {
+      const source = map.getSource(ROUTE_SOURCE);
+      if (!source) return;
+      if (crawlRoute?.feature) {
+        source.setData({
+          type: 'FeatureCollection',
+          features: [crawlRoute.feature]
+        });
+        try {
+          const bounds = new maplibregl.LngLatBounds();
+          crawlRoute.feature.geometry.coordinates.forEach((c) => bounds.extend(c));
+          if (!bounds.isEmpty()) {
+            map.fitBounds(bounds, { padding: 80, maxZoom: 16.5, duration: 900 });
+          }
+        } catch {}
+      } else {
+        source.setData({ type: 'FeatureCollection', features: [] });
+      }
+    };
+
+    if (map.isStyleLoaded()) {
+      applyRoute();
+    } else {
+      map.once('load', applyRoute);
+    }
+  }, [crawlRoute]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !allVenues || allVenues.length === 0) return;
 
-    // Clear old markers if any
     markersRef.current.forEach(({ marker }) => marker.remove());
     markersRef.current.clear();
 
@@ -298,12 +375,13 @@ export default function ClujMap(props = {}) {
               ${esc(dominant.emoji)}
             </text>
           </svg>
+          <span class="crawl-stop-badge" hidden></span>
         </div>
       `;
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
-        openPopup(venue);
+        if (openPopupRef.current) openPopupRef.current(venue);
       });
 
       const marker = new maplibregl.Marker({
@@ -317,18 +395,81 @@ export default function ClujMap(props = {}) {
     });
   }, [allVenues, customVibes]);
 
-  // 4. Update Marker Visibility based on search & filter
   useEffect(() => {
-    if (!visibleVenues) return;
-    const visibleIds = new Set(visibleVenues.map((v) => v.id));
+    const visibleIds = new Set((visibleVenues || []).map((v) => v.id));
+    const crawlIds = new Set((crawlStopIds || []).map(Number));
 
-    markersRef.current.forEach(({ element }, id) => {
+    markersRef.current.forEach(({ element, venue }, id) => {
       const isVisible = visibleIds.has(id);
-      element.style.display = isVisible ? 'block' : 'none';
-    });
-  }, [visibleVenues]);
+      const open = isVenueOpenNow(venue, openingHoursOverrides);
+      const dimClosed = openNowFilter && !open;
+      const inCrawl = crawlIds.has(Number(id));
 
-  // 5. Handle venue selection (flyTo and open popup)
+      element.style.display = clustered || !isVisible ? 'none' : 'block';
+      element.classList.toggle('marker-closed', !!dimClosed);
+      element.classList.toggle('marker-crawl-stop', inCrawl);
+      element.style.opacity = dimClosed ? '0.32' : '1';
+
+      const badge = element.querySelector('.crawl-stop-badge');
+      if (badge) {
+        if (inCrawl) {
+          const order = (crawlStopIds || []).findIndex((x) => Number(x) === Number(id)) + 1;
+          badge.hidden = false;
+          badge.textContent = String(order);
+        } else {
+          badge.hidden = true;
+          badge.textContent = '';
+        }
+      }
+    });
+  }, [visibleVenues, openNowFilter, openingHoursOverrides, clustered, crawlStopIds]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    clusterMarkersRef.current.forEach((marker) => marker.remove());
+    clusterMarkersRef.current = [];
+
+    if (!map || !clustered) return;
+
+    const clusters = buildZoneClusters(visibleVenues || [], customVibes);
+    clusters.forEach((cluster) => {
+      if (cluster.count < 1) return;
+
+      const el = document.createElement('div');
+      el.className = 'zone-cluster-marker';
+      el.innerHTML = `
+        <div class="zone-cluster-bubble" style="--zone-color: ${esc(cluster.dominantColor)};">
+          <div class="zone-cluster-count">${cluster.count}</div>
+          <div class="zone-cluster-meta">
+            <strong>${esc(cluster.label)}</strong>
+            <span>${esc(cluster.dominantEmoji)} ${esc(cluster.dominantLabel)}</span>
+          </div>
+        </div>
+      `;
+
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        map.flyTo({
+          center: [cluster.lng, cluster.lat],
+          zoom: Math.max(CLUSTER_ZOOM_THRESHOLD + 0.4, 15.2),
+          duration: 750,
+          essential: true
+        });
+      });
+
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([cluster.lng, cluster.lat])
+        .addTo(map);
+
+      clusterMarkersRef.current.push(marker);
+    });
+
+    return () => {
+      clusterMarkersRef.current.forEach((marker) => marker.remove());
+      clusterMarkersRef.current = [];
+    };
+  }, [clustered, visibleVenues, customVibes]);
+
   useEffect(() => {
     if (!selectedVenue || !mapRef.current) return;
 
@@ -342,7 +483,7 @@ export default function ClujMap(props = {}) {
     });
 
     const timer = setTimeout(() => {
-      openPopup(selectedVenue);
+      if (openPopupRef.current) openPopupRef.current(selectedVenue);
     }, 850);
 
     return () => clearTimeout(timer);
@@ -372,8 +513,10 @@ export default function ClujMap(props = {}) {
 
     const favList = favoriteIds || currentUser?.favorites || [];
     const isFav = favList.map(Number).includes(Number(venue.id));
+    const liveOverrides = { ...loadOpeningHoursOverrides(), ...openingHoursOverrides };
+    const hours = resolveOpeningHours(venue, liveOverrides);
+    const openNow = isVenueOpenNow(venue, liveOverrides);
 
-    // Build Vibe Stacked Bar HTML
     const barSegmentsHTML = breakdown.topVibes.map((v) =>
       `<div class="popup-vibe-bar-seg" style="width: ${Number(v.percent) || 0}%; background-color: ${esc(v.color)};" title="${esc(v.label)}: ${Number(v.percent) || 0}%"></div>`
     ).join('') + (breakdown.otherPercent > 0 ? `<div class="popup-vibe-bar-seg" style="width: ${breakdown.otherPercent}%; background-color: #64748b;" title="Altele: ${breakdown.otherPercent}%"></div>` : '');
@@ -409,6 +552,13 @@ export default function ClujMap(props = {}) {
         <h3>${esc(venue.name)}</h3>
         <div class="popup-street">📍 ${esc(venue.street || 'Cluj-Napoca')} ${venue.cuisine ? `• <em>${esc(venue.cuisine)}</em>` : ''}</div>
 
+        <div class="popup-hours-row">
+          <span class="popup-open-pill ${openNow ? 'open' : 'closed'}">${openNow ? 'Deschis acum' : 'Închis acum'}</span>
+          <button id="btn-hours-${venue.id}" class="popup-hours-edit" title="Editează program">
+            🕒 ${esc(formatOpeningHoursLabel(hours))}
+          </button>
+        </div>
+
         <div class="popup-vibe-breakdown">
           <div class="popup-vibe-bar-track">
             ${barSegmentsHTML}
@@ -437,7 +587,6 @@ export default function ClujMap(props = {}) {
       </div>
     `;
 
-    // Attach button events
     const boardBtn = popupNode.querySelector(`#btn-pinboard-${venue.id}`);
     if (boardBtn) {
       boardBtn.addEventListener('click', () => {
@@ -471,6 +620,18 @@ export default function ClujMap(props = {}) {
       });
     }
 
+    const hoursBtn = popupNode.querySelector(`#btn-hours-${venue.id}`);
+    if (hoursBtn) {
+      hoursBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const next = window.prompt('Program (format OSM opening_hours)', hours);
+        if (next === null) return;
+        const updated = saveOpeningHoursOverride(venue.id, next);
+        onOpeningHoursChange(updated);
+        openPopup({ ...venue });
+      });
+    }
+
     const popup = new maplibregl.Popup({ offset: [0, -36], maxWidth: '330px', className: 'custom-maplibre-popup' })
       .setLngLat([venue.lng, venue.lat])
       .setDOMContent(popupNode)
@@ -478,6 +639,8 @@ export default function ClujMap(props = {}) {
 
     activePopupRef.current = popup;
   };
+
+  openPopupRef.current = openPopup;
 
   return <div ref={mapContainerRef} className="map-container" />;
 }

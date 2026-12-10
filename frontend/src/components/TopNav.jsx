@@ -19,7 +19,11 @@ export default function TopNav(props = {}) {
     onToggleInsights = () => {},
     isRagOpen = false,
     onToggleRag = () => {},
-    onOpenAdmin = () => {}
+    onOpenAdmin = () => {},
+    openNowFilter = false,
+    onToggleOpenNow = () => {},
+    isVibeCrawlOpen = false,
+    onToggleVibeCrawl = () => {}
   } = props || {};
   const favList = favoriteIds || currentUser?.favorites || [];
   const favoriteCount = favList.length;
@@ -53,6 +57,24 @@ export default function TopNav(props = {}) {
         >
           <span>📊</span>
           <span>Insights</span>
+        </button>
+
+        <button
+          className={`nav-pill-btn crawl-pill-btn ${isVibeCrawlOpen ? 'active' : ''}`}
+          onClick={onToggleVibeCrawl}
+          title="Vibe Crawl — generator de trasee pietonale"
+        >
+          <span>🗺️</span>
+          <span>Vibe Crawl</span>
+        </button>
+
+        <button
+          className={`nav-pill-btn open-now-pill-btn ${openNowFilter ? 'active' : ''}`}
+          onClick={onToggleOpenNow}
+          title="Evidențiază localurile deschise acum (închise = semi-transparente)"
+        >
+          <span>🟢</span>
+          <span>Deschis acum</span>
         </button>
 
         <button

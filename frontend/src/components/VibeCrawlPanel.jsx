@@ -107,8 +107,8 @@ export default function VibeCrawlPanel(props = {}) {
     <div className="vibe-crawl-panel">
       <div className="vibe-crawl-header">
         <div>
-          <h3>🗺️ Vibe Crawl</h3>
-          <p>Generator de trasee pietonale prin Cluj</p>
+          <h3>Vibe Crawl</h3>
+          <p>Trasee pietonale prin Cluj</p>
         </div>
         <button type="button" className="vibe-crawl-close" onClick={onClose} aria-label="Închide">
           ✕
@@ -206,7 +206,7 @@ export default function VibeCrawlPanel(props = {}) {
                       onClick={() => startEditHours(venue)}
                       title="Editează program (fallback OSM)"
                     >
-                      🕒 {hours}
+                      {hours}
                     </button>
                   )}
                 </li>

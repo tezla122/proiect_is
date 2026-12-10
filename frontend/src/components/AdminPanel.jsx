@@ -104,8 +104,7 @@ export default function AdminPanel(props = {}) {
         <div className="admin-header">
           <div className="admin-header-row">
             <div>
-              <h2>🛡️ Centru de Comandă Administrator</h2>
-              <p>Moderare utilizatori, monitorizare rezervări/evenimente &amp; motor Hybrid RAG</p>
+              <h2>Administrare</h2>
             </div>
             <button type="button" className="admin-refresh-btn" onClick={loadAllData} disabled={loading}>
               ↻ Reîncarcă
@@ -113,25 +112,25 @@ export default function AdminPanel(props = {}) {
           </div>
 
           <div className="admin-kpi-strip">
-            <div className="admin-kpi"><span>Utilizatori</span><strong>{users.length}</strong><small>{activeCount} activi • {bannedCount} suspendați</small></div>
-            <div className="admin-kpi"><span>Rezervări</span><strong>{reservations.length}</strong><small>{eventInquiriesCount} cereri evenimente</small></div>
-            <div className="admin-kpi"><span>Index RAG</span><strong>{ragStats?.indexedVenues || 398}</strong><small>{ragStats?.vocabularySize || '—'} termeni vectoriali</small></div>
+            <div className="admin-kpi"><span>Utilizatori</span><strong>{users.length}</strong><small>{activeCount} activi, {bannedCount} suspendați</small></div>
+            <div className="admin-kpi"><span>Rezervări</span><strong>{reservations.length}</strong><small>{eventInquiriesCount} cereri de evenimente</small></div>
+            <div className="admin-kpi"><span>Index RAG</span><strong>{ragStats?.indexedVenues || 398}</strong><small>{ragStats?.vocabularySize || '—'} termeni</small></div>
           </div>
 
           <div className="admin-tabs-bar">
             <button type="button" className={`admin-tab-btn ${activeTab === 'users' ? 'active' : ''}`} onClick={() => setActiveTab('users')}>
-              👥 Utilizatori ({users.length})
+              Utilizatori ({users.length})
             </button>
             <button type="button" className={`admin-tab-btn ${activeTab === 'reservations' ? 'active' : ''}`} onClick={() => setActiveTab('reservations')}>
-              📅 Rezervări &amp; Evenimente ({reservations.length})
+              Rezervări și evenimente ({reservations.length})
             </button>
             <button type="button" className={`admin-tab-btn ${activeTab === 'rag' ? 'active' : ''}`} onClick={() => setActiveTab('rag')}>
-              🧠 RAG Vector Store
+              Index RAG
             </button>
           </div>
         </div>
 
-        {error && <div className="admin-error">⚠️ {error}</div>}
+        {error && <div className="admin-error">{error}</div>}
 
         {loading ? (
           <div className="admin-loading">Se încarcă datele de administrare...</div>
@@ -140,7 +139,7 @@ export default function AdminPanel(props = {}) {
             <div className="admin-search-bar">
               <input
                 type="text"
-                placeholder="🔍 Filtrează utilizatori după nume sau email..."
+                placeholder="Filtrează utilizatori după nume sau email"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
               />
@@ -167,7 +166,7 @@ export default function AdminPanel(props = {}) {
                         </div>
                       </td>
                       <td>{u.email}</td>
-                      <td><strong>💎 {u.points || 0}</strong></td>
+                      <td><strong>{u.points || 0}</strong></td>
                       <td>
                         <span className={`role-pill ${u.role === 'ADMIN' ? 'admin' : 'user'}`}>
                           {u.role}
@@ -219,9 +218,9 @@ export default function AdminPanel(props = {}) {
                       <th>Cod</th>
                       <th>Local</th>
                       <th>Oaspete</th>
-                      <th>Data &amp; Ora</th>
+                      <th>Data și ora</th>
                       <th>Pers.</th>
-                      <th>Tip / Plată</th>
+                      <th>Tip / plată</th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -235,11 +234,11 @@ export default function AdminPanel(props = {}) {
                         <td>{r.partySize}</td>
                         <td>
                           {r.paymentType === 'CUSTOM_INQUIRY' ? (
-                            <span className="role-pill admin">🥂 Eveniment ({r.eventType || 'Custom'})</span>
+                            <span className="role-pill admin">Eveniment ({r.eventType || 'Custom'})</span>
                           ) : r.paymentType === 'DEPOSIT_PAID' ? (
-                            <span className="status-pill active">💳 Card 50 RON</span>
+                            <span className="status-pill active">Card 50 RON</span>
                           ) : r.paymentType === 'VIP_POINTS_REDEEMED' ? (
-                            <span className="role-pill user">⭐ 100 Pct VIP</span>
+                            <span className="role-pill user">100 pct VIP</span>
                           ) : (
                             <span className="admin-muted">Gratuit</span>
                           )}
@@ -255,14 +254,14 @@ export default function AdminPanel(props = {}) {
         ) : (
           <div className="admin-tab-body admin-rag-panel">
             <div className="admin-rag-card">
-              <h3>🧠 Stare Motor Hybrid RAG (TF-IDF Cosine + Ontologie)</h3>
+              <h3>Motor RAG</h3>
               <div className="admin-rag-grid">
                 <div><span>Motor activ:</span><strong>{ragStats?.engineMode || 'Hybrid TF-IDF'}</strong></div>
-                <div><span>Cheie Gemini LLM:</span><strong>{ragStats?.geminiConfigured ? '✅ Configurată' : '⚙️ Mod Local Grounded (fără cheie)'}</strong></div>
+                <div><span>Cheie Gemini:</span><strong>{ragStats?.geminiConfigured ? 'Configurată' : 'Mod local (fără cheie)'}</strong></div>
                 <div><span>Localuri indexate:</span><strong>{ragStats?.indexedVenues || 0}</strong></div>
                 <div><span>Recenzii indexate:</span><strong>{ragStats?.indexedReviews || 0} ({ragStats?.trustedReviews || 0} verificate)</strong></div>
-                <div><span>Dimensiune vocabular:</span><strong>{ragStats?.vocabularySize || 0} termeni unici</strong></div>
-                <div><span>Reindexare automată:</span><strong>✅ Activă la fiecare recenzie &amp; vot</strong></div>
+                <div><span>Vocabular:</span><strong>{ragStats?.vocabularySize || 0} termeni unici</strong></div>
+                <div><span>Reindexare automată:</span><strong>Activă la fiecare recenzie și vot</strong></div>
               </div>
               <button
                 type="button"
@@ -270,7 +269,7 @@ export default function AdminPanel(props = {}) {
                 onClick={handleReindexRag}
                 disabled={reindexing}
               >
-                {reindexing ? 'Se reindexează vectorii...' : '⚡ Reindexează Vector Store acum'}
+                {reindexing ? 'Se reindexează vectorii...' : 'Reindexează Vector Store acum'}
               </button>
             </div>
           </div>

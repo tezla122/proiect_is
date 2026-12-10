@@ -78,7 +78,7 @@ export default function VibeSelector(props = {}) {
       onSelectVibe(updated[0]);
     } else {
       if (currentSelectedList.length >= maxVibes) {
-        setLimitNotice(`Poți selecta maxim ${maxVibes} vibe-uri! Deselectează unul pentru a alege altul.`);
+        setLimitNotice(`Maxim ${maxVibes} vibe-uri. Deselectează unul pentru a alege altul.`);
         return;
       }
       const updated = [...currentSelectedList, vibeId];
@@ -154,17 +154,12 @@ export default function VibeSelector(props = {}) {
         <span className="trigger-arrow">{isOpen ? '▲' : '▼'}</span>
       </div>
 
-      {/* Helper caption */}
-      <div className="vibe-selector-caption">
-        Poți alege până la 3 vibe-uri reprezentative pentru experiența ta ({currentSelectedList.length}/{maxVibes} selectate).
-      </div>
-
       {/* Dropdown Popover */}
       {isOpen && (
         <div className="vibe-selector-dropdown">
           {limitNotice && (
             <div className="vibe-limit-warning-banner">
-              ⚠️ {limitNotice}
+              {limitNotice}
             </div>
           )}
 
@@ -173,7 +168,7 @@ export default function VibeSelector(props = {}) {
             <span className="vibe-search-icon">🔍</span>
             <input
               type="text"
-              placeholder="Caută sentiment sau vibe (ex: romantic, cozy, chill, specialty)..."
+              placeholder="Caută un vibe"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -240,7 +235,7 @@ export default function VibeSelector(props = {}) {
                 className="create-vibe-btn"
                 onClick={handleCreateNewVibe}
               >
-                ➕ Propune vibe-ul &ldquo;{search.trim()}&rdquo;
+                Propune vibe-ul &ldquo;{search.trim()}&rdquo;
               </button>
             </div>
           )}
@@ -251,7 +246,7 @@ export default function VibeSelector(props = {}) {
               className="vibe-dropdown-done-btn"
               onClick={() => setIsOpen(false)}
             >
-              ✓ Gata ({currentSelectedList.length} selectate)
+              Gata ({currentSelectedList.length} selectate)
             </button>
           </div>
         </div>

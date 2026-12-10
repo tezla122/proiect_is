@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { App as KonstaApp } from 'konsta/react';
 import ClujMap from './components/Map.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import TopNav from './components/TopNav.jsx';
@@ -565,7 +566,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-container">
+    <KonstaApp theme="ios" dark safeAreas={false} className="app-container">
       <ClujMap
         allVenues={allVenues}
         visibleVenues={filteredVenues}
@@ -754,6 +755,6 @@ export default function App() {
         onClose={() => setIsAdminPanelOpen(false)}
         currentUser={currentUser}
       />
-    </div>
+    </KonstaApp>
   );
 }

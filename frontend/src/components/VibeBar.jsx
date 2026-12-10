@@ -111,7 +111,7 @@ export default function VibeBar(props = {}) {
               >
                 <div className="popover-title-row">
                   <span className="popover-title">
-                    ✨ Alte vibe-uri votate ({otherVotes} {otherVotes === 1 ? 'vot' : 'voturi'}):
+                    Alte vibe-uri votate ({otherVotes} {otherVotes === 1 ? 'vot' : 'voturi'}):
                   </span>
                   <button
                     type="button"

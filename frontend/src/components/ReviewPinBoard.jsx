@@ -10,15 +10,15 @@ function InteractiveHalfStarRating({ value, onChange }) {
   const displayVal = hoverVal !== null ? hoverVal : value;
 
   const getRatingLabel = (val) => {
-    if (val >= 5.0) return '5.0 — Excelent! O experiență desăvârșită';
-    if (val >= 4.5) return '4.5 — Foarte bun! Peste așteptări';
-    if (val >= 4.0) return '4.0 — Bun! O alegere recomandată';
-    if (val >= 3.5) return '3.5 — Mulțumitor! Câteva mici îmbunătățiri posibile';
-    if (val >= 3.0) return '3.0 — Mediu • Acceptabil';
-    if (val >= 2.5) return '2.5 — Sub așteptări';
-    if (val >= 2.0) return '2.0 — Slab';
-    if (val >= 1.5) return '1.5 — Foarte slab';
-    return '1.0 — De evitat';
+    if (val >= 5.0) return '5.0 Excelent';
+    if (val >= 4.5) return '4.5 Foarte bun';
+    if (val >= 4.0) return '4.0 Bun';
+    if (val >= 3.5) return '3.5 Mulțumitor';
+    if (val >= 3.0) return '3.0 Mediu';
+    if (val >= 2.5) return '2.5 Sub așteptări';
+    if (val >= 2.0) return '2.0 Slab';
+    if (val >= 1.5) return '1.5 Foarte slab';
+    return '1.0 De evitat';
   };
 
   const handleMouseMove = (starIdx, e) => {
@@ -388,7 +388,7 @@ export default function ReviewPinBoard(props = {}) {
     if (!comment.trim()) return;
 
     if (reviewType === 'trusted' && !receiptImage) {
-      alert('Te rugăm să încarci poza cu bonul fiscal pentru a trimite o Recenzie Verificată (Trusted)!');
+      alert('Încarcă poza bonului fiscal pentru a trimite o recenzie verificată.');
       return;
     }
 
@@ -469,7 +469,7 @@ export default function ReviewPinBoard(props = {}) {
                   <span className="stars-glow">
                     {formatHalfStars(venue.rating)} {formatHalfRating(venue.rating)}
                   </span>
-                  <span className="reviews-count">({reviewsList.length} recenzii în comunitate)</span>
+                  <span className="reviews-count">({reviewsList.length} recenzii)</span>
                 </div>
               </div>
             </div>
@@ -477,9 +477,6 @@ export default function ReviewPinBoard(props = {}) {
 
           {/* Interactive Live Vibe Distribution Bar */}
           <div className="pinboard-vibe-bar-section">
-            <div className="vibe-bar-heading">
-              <span>Distribuția vibe-urilor acordate de clienți:</span>
-            </div>
             <VibeBar vibeVotes={venue.vibeVotes} customVibes={customVibes} compact={false} />
           </div>
 
@@ -495,7 +492,7 @@ export default function ReviewPinBoard(props = {}) {
               className={`pinboard-tab-btn ${activeTab === 'add' ? 'active' : ''}`}
               onClick={() => setActiveTab('add')}
             >
-              ✍️ Scrie o recenzie <span className="pro-gem-badge">+Puncte 💎</span>
+              ✍️ Scrie o recenzie
             </button>
           </div>
         </div>
@@ -600,9 +597,8 @@ export default function ReviewPinBoard(props = {}) {
             {/* Empty State */}
             {filteredAndSortedReviews.length === 0 ? (
               <div className="empty-reviews-state">
-                <span className="empty-state-icon">💬</span>
                 <h4>Nicio recenzie pentru criteriile selectate</h4>
-                <p>Încearcă să resetezi filtrele sau fii primul care lasă o impresie!</p>
+                <p>Resetează filtrele sau scrie prima recenzie.</p>
                 <div className="empty-actions">
                   <button
                     type="button"
@@ -656,8 +652,8 @@ export default function ReviewPinBoard(props = {}) {
 
                       {/* Trusted Stamp Badge */}
                       {rev.isTrusted && (
-                        <div className="trusted-stamp-badge" title="Recenzie confirmată cu bon fiscal!">
-                          🛡️ BON VERIFICAT
+                        <div className="trusted-stamp-badge" title="Recenzie confirmată cu bon fiscal">
+                          BON VERIFICAT
                         </div>
                       )}
 
@@ -676,7 +672,7 @@ export default function ReviewPinBoard(props = {}) {
                             </span>
                           )}
                           {rev.oracleBonus && (
-                            <span className="note-badge oracle" title="A intuit vibe-ul dominant!">
+                            <span className="note-badge oracle" title="A intuit vibe-ul dominant">
                               🔮 Oracle
                             </span>
                           )}
@@ -713,7 +709,7 @@ export default function ReviewPinBoard(props = {}) {
                           className="view-receipt-action-btn"
                           onClick={() => setActiveReceiptModal(rev.receiptImageUrl)}
                         >
-                          🧾 Vezi Bonul
+                          🧾 Vezi bonul
                         </button>
                       )}
 
@@ -772,7 +768,7 @@ export default function ReviewPinBoard(props = {}) {
                                   <span className="row-top-tag">★ Recomandat</span>
                                 )}
                                 {rev.isTrusted && (
-                                  <span className="row-trusted-tag">🛡️ Bon verificat</span>
+                                  <span className="row-trusted-tag">Bon verificat</span>
                                 )}
                               </div>
                               <span className="date-line">{rev.date}</span>
@@ -848,28 +844,25 @@ export default function ReviewPinBoard(props = {}) {
           <div className="pinboard-body form-body">
             {!currentUser ? (
               <div className="login-required-card">
-                <div className="lock-circle-icon">🔒</div>
-                <h3>Autentificare Necesară</h3>
+                <h3>Autentificare necesară</h3>
                 <p>
-                  Pentru a asigura autenticitatea opiniilor din Cluj, conectează-te pentru a lăsa o recenzie.
-                  Câștigi <strong>Puncte Explorer</strong>, bonusuri <strong>Vibe Oracle</strong> și acces la rezervări!
+                  Conectează-te ca să lași o recenzie și să câștigi puncte.
                 </p>
                 <div className="login-prompt-actions">
                   <button className="auth-action-btn primary" onClick={onOpenAuth}>
-                    🔑 Conectează-te
+                    Conectează-te
                   </button>
                   <button className="auth-action-btn secondary" onClick={() => setActiveTab('reviews')}>
-                    👀 Răsfoiește recenziile
+                    Răsfoiește recenziile
                   </button>
                 </div>
               </div>
             ) : submissionFeedback ? (
               <div className="points-celebration-card">
-                <div className="celebration-icon">🎉</div>
-                <h3>Recenzie Publicată!</h3>
-                <div className="awarded-points-hero">+{submissionFeedback.points} Puncte Câștigate</div>
+                <h3>Recenzie publicată</h3>
+                <div className="awarded-points-hero">+{submissionFeedback.points} puncte câștigate</div>
                 <div className="celebration-bonuses">
-                  {submissionFeedback.trusted && <div className="bonus-item">🛡️ Verificare cu bon fiscal (+75/+25 pct)</div>}
+                  {submissionFeedback.trusted && <div className="bonus-item">Verificare cu bon fiscal (+75/+25 pct)</div>}
                   {submissionFeedback.pioneer && <div className="bonus-item">🚀 Pioneer Explorer (+35 pct)</div>}
                   {submissionFeedback.oracle && <div className="bonus-item">🔮 Vibe Oracle confirmat (+20 pct)</div>}
                 </div>
@@ -894,8 +887,8 @@ export default function ReviewPinBoard(props = {}) {
                       className={`type-toggle-btn ${reviewType === 'normal' ? 'active' : ''} ${userHasNormalReview ? 'disabled' : ''}`}
                       onClick={() => setReviewType('normal')}
                     >
-                      <span className="toggle-title">📝 Standard</span>
-                      <span className="toggle-sub">+15 Puncte</span>
+                      <span className="toggle-title">Standard</span>
+                      <span className="toggle-sub">+15 puncte</span>
                     </button>
 
                     <button
@@ -903,14 +896,14 @@ export default function ReviewPinBoard(props = {}) {
                       className={`type-toggle-btn trusted-btn ${reviewType === 'trusted' ? 'active' : ''}`}
                       onClick={() => setReviewType('trusted')}
                     >
-                      <span className="toggle-title">🧾 Cu Bon Fiscal</span>
-                      <span className="toggle-sub highlight">+{userHasPriorTrusted ? 25 : 75} Puncte • Nelimitat</span>
+                      <span className="toggle-title">🧾 Cu bon fiscal</span>
+                      <span className="toggle-sub highlight">+{userHasPriorTrusted ? 25 : 75} puncte • Nelimitat</span>
                     </button>
                   </div>
 
                   {userHasNormalReview && (
                     <div className="limit-notice-banner">
-                      ⚠️ <strong>Ai deja o recenzie standard la acest local.</strong> Pentru a păstra corectitudinea clasamentului, recenziile suplimentare necesită bon fiscal (Trusted).
+                      <strong>Ai deja o recenzie standard la acest local.</strong> Recenziile suplimentare necesită bon fiscal.
                     </div>
                   )}
 
@@ -918,9 +911,9 @@ export default function ReviewPinBoard(props = {}) {
                   {reviewType === 'trusted' && (
                     <div className="receipt-upload-box">
                       <div className="receipt-box-header">
-                        <span>🧾 Bon Fiscal sau Notă de Plată:</span>
+                        <span>🧾 Bon fiscal sau notă de plată</span>
                         <button type="button" className="demo-receipt-btn" onClick={handleUseDemoReceipt}>
-                          ⚡ Folosește Bon Demo (128.50 RON)
+                          Folosește bon demo (128.50 RON)
                         </button>
                       </div>
 
@@ -929,7 +922,7 @@ export default function ReviewPinBoard(props = {}) {
                           <img src={receiptImage} alt="receipt" className="receipt-thumbnail" />
                           <div className="receipt-scan-meta">
                             <span className="scan-status-pill success">✓ BON FISCAL CONFIRMAT</span>
-                            <div className="scan-details">128.50 RON • Cluj-Napoca • Document valid</div>
+                            <div className="scan-details">128.50 RON</div>
                             <button
                               type="button"
                               className="change-receipt-btn"
@@ -982,7 +975,7 @@ export default function ReviewPinBoard(props = {}) {
                     />
                     {isOracle && (
                       <div className="oracle-hint-text">
-                        🔮 <strong>Bonus Vibe Oracle activ!</strong> Unul din vibe-urile alese este dominant (+20 pct).
+                        <strong>Bonus Vibe Oracle activ.</strong> Unul din vibe-urile alese este dominant (+20 pct).
                       </div>
                     )}
                   </div>
@@ -1018,7 +1011,6 @@ export default function ReviewPinBoard(props = {}) {
 
                   {/* Points Counter Preview */}
                   <div className="live-points-summary-card">
-                    <span className="pts-sparkle">✨</span>
                     <span>Primești: <strong>+{totalPointsPreview} Puncte</strong></span>
                     <span className="pts-note">({basePoints} bază {pioneerBonus > 0 ? `+ ${pioneerBonus} pioneer ` : ''}{oracleBonus > 0 ? `+ ${oracleBonus} oracle` : ''})</span>
                   </div>
@@ -1031,11 +1023,11 @@ export default function ReviewPinBoard(props = {}) {
                     {isSubmitting
                       ? 'Se publică recenzia...'
                       : reviewType === 'trusted'
-                      ? `🛡️ Publică Recenzia cu Bon (+${totalPointsPreview} Pct)`
-                      : `📌 Publică Recenzia (+${totalPointsPreview} Pct)`}
+                      ? `Publică recenzia cu bon (+${totalPointsPreview} Pct)`
+                      : `Publică recenzia (+${totalPointsPreview} Pct)`}
                   </button>
                   {submitError && (
-                    <div className="review-submit-error" role="alert">⚠️ {submitError}</div>
+                    <div className="review-submit-error" role="alert">{submitError}</div>
                   )}
                 </form>
 
@@ -1055,7 +1047,7 @@ export default function ReviewPinBoard(props = {}) {
 
                     {reviewType === 'trusted' && (
                       <div className="trusted-stamp-badge">
-                        🛡️ BON VERIFICAT
+                        BON VERIFICAT
                       </div>
                     )}
 
@@ -1102,12 +1094,12 @@ export default function ReviewPinBoard(props = {}) {
         <div className="receipt-lightbox" onClick={() => setActiveReceiptModal(null)}>
           <div className="receipt-lightbox-content" onClick={(e) => e.stopPropagation()}>
             <div className="lightbox-header">
-              <span>🧾 Bon Fiscal Verificat</span>
+              <span>🧾 Bon fiscal verificat</span>
               <button onClick={() => setActiveReceiptModal(null)}>✕</button>
             </div>
             <img src={activeReceiptModal} alt="Bon fiscal scanat" className="lightbox-img" />
             <div className="lightbox-footer">
-              ✓ Document autentic confirmat • Verificat Cluj Explorer
+              ✓ Document verificat
             </div>
           </div>
         </div>

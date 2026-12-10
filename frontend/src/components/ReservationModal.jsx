@@ -21,18 +21,18 @@ function validateLuhn(numStr) {
 function detectCardBrand(numStr) {
   const clean = (numStr || '').replace(/\D/g, '');
   if (/^4/.test(clean)) {
-    return { brand: 'Visa', logo: 'VISA', bg: 'linear-gradient(135deg, #1e3a8a, #2563eb)' };
+    return { brand: 'Visa', logo: 'VISA', bg: '#1e40af' };
   }
   if (/^(5[1-5]|2[2-7])/.test(clean)) {
-    return { brand: 'Mastercard', logo: 'MASTERCARD', bg: 'linear-gradient(135deg, #b91c1c, #ea580c)' };
+    return { brand: 'Mastercard', logo: 'MASTERCARD', bg: '#b91c1c' };
   }
   if (/^3[47]/.test(clean)) {
-    return { brand: 'Amex', logo: 'AMEX', bg: 'linear-gradient(135deg, #047857, #0d9488)' };
+    return { brand: 'Amex', logo: 'AMEX', bg: '#047857' };
   }
   if (/^(50|5[6-9]|6)/.test(clean)) {
-    return { brand: 'Maestro', logo: 'MAESTRO', bg: 'linear-gradient(135deg, #0284c7, #38bdf8)' };
+    return { brand: 'Maestro', logo: 'MAESTRO', bg: '#0284c7' };
   }
-  return { brand: 'Card', logo: 'CARD', bg: 'linear-gradient(135deg, #1e293b, #334155)' };
+  return { brand: 'Card', logo: 'CARD', bg: '#1e293b' };
 }
 
 // Today's date in the user's time zone (yyyy-MM-dd). toISOString() is UTC, which in Romania
@@ -136,8 +136,8 @@ export default function ReservationModal(props = {}) {
     { id: 'baptism', label: '👶 Botez / Familie', desc: 'Ambianță caldă, meniu adaptat adulți & copii' },
     { id: 'corporate', label: '💼 Corporate / Team Dinner', desc: 'Facturare firmă, proiector, pachet băuturi' },
     { id: 'birthday', label: '🎂 Aniversare / Petrecere', desc: 'Muzică, tort personalizat, atmosferă festivă' },
-    { id: 'large_group', label: '👥 Grup Mare (20-50+ pers)', desc: 'Mese unite, servire rapidă, platouri' },
-    { id: 'custom', label: '💬 Altă Solicitare Specială', desc: 'Ore nespecificate, cerere în căsătorie, catering' }
+    { id: 'large_group', label: '👥 Grup mare (20-50+ pers)', desc: 'Mese unite, servire rapidă, platouri' },
+    { id: 'custom', label: '💬 Altă solicitare specială', desc: 'Ore nespecificate, cerere în căsătorie, catering' }
   ];
 
   const availableServices = [
@@ -208,7 +208,7 @@ export default function ReservationModal(props = {}) {
         return;
       }
       if ((currentUser.points || 0) < 100) {
-        setErrorMsg(`Puncte insuficiente! Ai ${currentUser.points || 0} puncte, dar sunt necesare 100.`);
+        setErrorMsg(`Puncte insuficiente. Ai ${currentUser.points || 0} puncte, sunt necesare 100.`);
         return;
       }
       // The server deducts the 100 points and answers with paymentType VIP_POINTS_REDEEMED
@@ -301,7 +301,7 @@ export default function ReservationModal(props = {}) {
     }, 800);
 
     setTimeout(() => {
-      setAuthProgressText('Plată aprobată cu succes de bancă! Se emite biletul VIP...');
+      setAuthProgressText('Plată aprobată. Se emite biletul...');
       const cleanNum = cardNumber.replace(/\D/g, '');
       const last4 = cleanNum.slice(-4) || '4242';
       executeReservationCreate(cardBrandInfo.brand, last4, 'DEPOSIT_PAID', 'STANDARD');
@@ -400,7 +400,7 @@ export default function ReservationModal(props = {}) {
         <div className="reservation-banner" style={{ backgroundImage: `url(${venue.imageUrl})` }}>
           <div className="reservation-banner-overlay">
             <span className="res-badge">
-              {reservationMode === 'custom_event' ? '🥂 Eveniment & Contact Custom' : '🍽️ Rezervare Masă'}
+              {reservationMode === 'custom_event' ? 'Eveniment privat' : 'Rezervare masă'}
             </span>
             <h2>{venue.name}</h2>
             <p>📍 {venue.street || 'Cluj-Napoca'} • <em>{venue.cuisine || 'local'}</em></p>
@@ -418,7 +418,7 @@ export default function ReservationModal(props = {}) {
                 setErrorMsg('');
               }}
             >
-              🍽️ Rezervare Masă (1-8 pers)
+              🍽️ Rezervare masă (1-8 pers)
             </button>
             <button
               type="button"
@@ -428,7 +428,7 @@ export default function ReservationModal(props = {}) {
                 setErrorMsg('');
               }}
             >
-              🥂 Eveniment Privat / Grup Mare (Nuntă, 10-100+ pers)
+              🥂 Eveniment privat / grup mare (10-100+ pers)
             </button>
           </div>
         )}
@@ -440,15 +440,15 @@ export default function ReservationModal(props = {}) {
             
             {isCustomEvent ? (
               <>
-                <span className="event-ticket-badge">🎉 SOLICITARE EVENIMENT TRANSMIZĂ</span>
-                <h3>Cererea Ta Personalizată a Fost Înregistrată!</h3>
+                <span className="event-ticket-badge">SOLICITARE EVENIMENT TRIMISĂ</span>
+                <h3>Cererea a fost înregistrată</h3>
                 <p className="res-success-sub">
                   Managerul de evenimente de la <strong>{venue.name}</strong> a fost notificat și te va contacta în maximum 2 ore cu disponibilitatea și oferta de meniu.
                 </p>
 
                 <div className="digital-ticket">
                   <div className="ticket-header-row">
-                    <span className="brand-logo">CLUJ EVENT PASS 🥂</span>
+                    <span className="brand-logo">CLUJ EVENT PASS</span>
                     <span className="ticket-id-badge">{confirmedReservation.id}</span>
                   </div>
                   <div className="ticket-main-grid">
@@ -465,12 +465,11 @@ export default function ReservationModal(props = {}) {
               </>
             ) : (
               <>
-                <h3>Rezervare Confirmată cu Succes!</h3>
-                <p className="res-success-sub">Masa ta este rezervată și confirmată în sistem.</p>
+                <h3>Rezervare confirmată</h3>
 
                 <div className="digital-ticket">
                   <div className="ticket-header-row">
-                    <span className="brand-logo">CLUJ EXPLORER PASS 🎟️</span>
+                    <span className="brand-logo">CLUJ EXPLORER PASS</span>
                     <span className="ticket-id-badge">{confirmedReservation.id}</span>
                   </div>
                   <div className="ticket-main-grid">
@@ -481,13 +480,13 @@ export default function ReservationModal(props = {}) {
                   </div>
                   <div className="ticket-footer-row">
                     {isPoints ? (
-                      <span className="pay-status paid">⭐ VIP cu 100 Puncte Explorer</span>
+                      <span className="pay-status paid">VIP cu 100 puncte Explorer</span>
                     ) : confirmedReservation.paymentType === 'DEPOSIT_PAID' ? (
                       <span className={`pay-status ${isPaid ? 'paid' : 'pending'}`}>
                         💳 Garanție 50 RON {isSimulatedPayment ? 'Simulată (demo, nu s-a debitat nimic)' : 'Plătită'} ({confirmedReservation.cardBrand || 'Card'} •••• {confirmedReservation.cardLast4 || '4242'})
                       </span>
                     ) : (
-                      <span className="pay-status free">✓ Rezervare Gratuită Standard</span>
+                      <span className="pay-status free">Rezervare gratuită</span>
                     )}
                     <span className="status-confirmed">STATUS: CONFIRMED</span>
                   </div>
@@ -497,10 +496,10 @@ export default function ReservationModal(props = {}) {
 
             <div className="ticket-actions-row">
               <button className="book-another-btn" onClick={handleResetForNewReservation}>
-                ➕ Fă încă o rezervare sau cerere
+                Fă încă o rezervare sau cerere
               </button>
               <button className="close-ticket-btn" onClick={onClose}>
-                Gata, închide fereastra
+                Închide
               </button>
             </div>
           </div>
@@ -511,7 +510,7 @@ export default function ReservationModal(props = {}) {
               <button type="button" className="checkout-back-btn" onClick={() => setStep('form')}>
                 ← Înapoi la formular
               </button>
-              <span className="checkout-title">Securitate Plată Card (Garanție 50 RON)</span>
+              <span className="checkout-title">Plată cu cardul (garanție 50 RON)</span>
             </div>
 
             {/* Realistic Visual Card */}
@@ -544,7 +543,7 @@ export default function ReservationModal(props = {}) {
               <button type="button" className="test-card-pill" onClick={() => fillTestCard('revolut')}>Revolut (4532)</button>
             </div>
 
-            {errorMsg && <div className="reservation-error-badge">⚠️ {errorMsg}</div>}
+            {errorMsg && <div className="reservation-error-badge">{errorMsg}</div>}
 
             <form className="card-input-form" onSubmit={handleProceedTo3DS}>
               <div className="card-input-row">
@@ -558,7 +557,7 @@ export default function ReservationModal(props = {}) {
                     required
                   />
                   <span className={`luhn-status ${isLuhnValid ? 'valid' : 'invalid'}`}>
-                    {isLuhnValid ? '✓ Luhn Valid' : '⚠️ Număr incomplet/invalid'}
+                    {isLuhnValid ? '✓ Luhn valid' : 'Număr incomplet sau invalid'}
                   </span>
                 </div>
               </div>
@@ -600,11 +599,11 @@ export default function ReservationModal(props = {}) {
               </div>
 
               <div className="payment-security-notice">
-                🔒 Garanția de 50 RON este blocată temporar și se scade integral din nota de plată la local.
+                Garanția de 50 RON este blocată temporar și se scade integral din nota de plată la local.
               </div>
 
               <button type="submit" className="confirm-booking-btn" disabled={!isLuhnValid}>
-                🔒 Autorizează prin 3D Secure (50.00 RON)
+                Autorizează prin 3D Secure (50.00 RON)
               </button>
             </form>
           </div>
@@ -613,12 +612,12 @@ export default function ReservationModal(props = {}) {
           <div className="bank-3ds-simulator">
             <div className="bank-3ds-card">
               <div className="bank-header">
-                <div className="bank-logo-text">🏛️ BANCA TRANSILVANIA / 3D SECURE 2.0</div>
+                <div className="bank-logo-text">BANCA TRANSILVANIA / 3D SECURE 2.0</div>
                 <div className="bank-verified-tag">✓ VERIFIED AUTHENTICATION</div>
               </div>
 
               <div className="bank-body">
-                <h4>Autorizare Plată Securizată</h4>
+                <h4>Autorizare plată</h4>
                 <p className="bank-instruction">
                   Pentru securitatea cardului tău <strong>{cardBrandInfo.brand}</strong> (•••• {cardNumber.replace(/\D/g, '').slice(-4) || '4242'}), confirmă tranzacția online:
                 </p>
@@ -626,7 +625,7 @@ export default function ReservationModal(props = {}) {
                 <div className="bank-details-table">
                   <div className="detail-row">
                     <span>Comerciant:</span>
-                    <strong>Cluj Explorer VIP — {venue.name}</strong>
+                    <strong>Vibezzz VIP, {venue.name}</strong>
                   </div>
                   <div className="detail-row">
                     <span>Sumă:</span>
@@ -657,7 +656,7 @@ export default function ReservationModal(props = {}) {
                         ✓ Confirmă și debitează 50 RON
                       </button>
                     </div>
-                    <p className="otp-hint">💡 Codul este generat automat pentru simulare. Apasă pe buton pentru a finaliza plata.</p>
+                    <p className="otp-hint">Cod generat automat pentru simulare.</p>
                   </div>
                 )}
               </div>
@@ -666,19 +665,18 @@ export default function ReservationModal(props = {}) {
         ) : reservationMode === 'custom_event' ? (
           /* ─── STEP: CUSTOM EVENT & LARGE GROUP REQUEST FORM ─────────────────── */
           <form className="reservation-form custom-event-form" onSubmit={handleCustomEventSubmit}>
-            {errorMsg && <div className="reservation-error-badge">⚠️ {errorMsg}</div>}
+            {errorMsg && <div className="reservation-error-badge">{errorMsg}</div>}
 
             <div className="custom-event-hero">
-              <h4>🥂 Cerere Personalizată pentru Eveniment sau Grup Mare</h4>
+              <h4>Cerere pentru eveniment sau grup mare</h4>
               <p>
-                Organizezi o nuntă, botez, masă festivă, team dinner sau ai o solicitare specială la <strong>{venue.name}</strong>?
-                Trimite detaliile, iar managerul localului te va contacta direct pentru oferta de meniu și spațiu dedicat.
+                Trimite detaliile, iar managerul de la <strong>{venue.name}</strong> te contactează cu oferta.
               </p>
             </div>
 
             {/* Event Type Selector */}
             <div className="res-col full-width">
-              <label>1. Tipul Solicitării / Evenimentului:</label>
+              <label>1. Tipul evenimentului:</label>
               <div className="event-type-grid">
                 {eventTypesConfig.map((et) => (
                   <button
@@ -695,10 +693,10 @@ export default function ReservationModal(props = {}) {
             </div>
 
             {/* Date & Guests */}
-            <div className="res-step-title" style={{ marginTop: '16px' }}>2. Data &amp; Număr de Oaspeți</div>
+            <div className="res-step-title" style={{ marginTop: '16px' }}>2. Data și numărul de oaspeți</div>
             <div className="res-row">
               <div className="res-col">
-                <label>Data Evenimentului:</label>
+                <label>Data evenimentului:</label>
                 <input
                   type="date"
                   value={date}
@@ -817,7 +815,7 @@ export default function ReservationModal(props = {}) {
             </div>
 
             {/* Contact Details */}
-            <div className="res-step-title" style={{ marginTop: '16px' }}>3. Date de Contact Organizator</div>
+            <div className="res-step-title" style={{ marginTop: '16px' }}>3. Date de contact organizator</div>
             <div className="res-row">
               <div className="res-col">
                 <label>Nume complet organizator:</label>
@@ -851,13 +849,13 @@ export default function ReservationModal(props = {}) {
             </div>
 
             <button type="submit" className="event-submit-btn" disabled={isProcessing}>
-              {isProcessing ? 'Se transmite cererea către manager...' : `📨 Trimite Cererea de Eveniment (${customPartySize} pers)`}
+              {isProcessing ? 'Se transmite cererea către manager...' : `Trimite cererea (${customPartySize} pers)`}
             </button>
           </form>
         ) : (
           /* ─── STEP: MAIN STANDARD RESERVATION FORM ──────────────────────────── */
           <form className="reservation-form" onSubmit={handleInitialSubmit}>
-            {errorMsg && <div className="reservation-error-badge">⚠️ {errorMsg}</div>}
+            {errorMsg && <div className="reservation-error-badge">{errorMsg}</div>}
 
             <div className="res-step-title">1. Detalii rezervare masă</div>
             <div className="res-row">
@@ -886,7 +884,7 @@ export default function ReservationModal(props = {}) {
                   {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                     <option key={n} value={n}>{n} {n === 1 ? 'persoană' : 'persoane'}</option>
                   ))}
-                  <option value="event">👥 10+ persoane / Nuntă / Eveniment Special →</option>
+                  <option value="event">10+ persoane / eveniment</option>
                 </select>
               </div>
             </div>
@@ -954,7 +952,7 @@ export default function ReservationModal(props = {}) {
               />
             </div>
 
-            <div className="res-step-title" style={{ marginTop: '18px' }}>3. Tip Rezervare &amp; Plată</div>
+            <div className="res-step-title" style={{ marginTop: '18px' }}>3. Tip rezervare și plată</div>
             <div className="payment-options-grid">
               {/* Option 1: Free */}
               <div
@@ -963,7 +961,7 @@ export default function ReservationModal(props = {}) {
               >
                 <div className="opt-radio">{paymentType === 'FREE_RESERVATION' ? '●' : '○'}</div>
                 <div className="opt-info">
-                  <h4>Rezervare Standard (Gratuită)</h4>
+                  <h4>Rezervare standard, gratuită</h4>
                   <p>Plată direct la local în momentul consumației.</p>
                   <span className="price-tag free">0 RON</span>
                 </div>
@@ -976,8 +974,8 @@ export default function ReservationModal(props = {}) {
               >
                 <div className="opt-radio">{paymentType === 'DEPOSIT_PAID' ? '●' : '○'}</div>
                 <div className="opt-info">
-                  <h4>💳 Garanție Masă VIP (Card Bancar)</h4>
-                  <p>Verificare Luhn &amp; 3D Secure. Garanția de 50 RON rezervă cea mai bună masă.</p>
+                  <h4>Garanție masă VIP (card)</h4>
+                  <p>Garanție de 50 RON, cu verificare 3D Secure.</p>
                   <span className="price-tag vip">50 RON depozit</span>
                 </div>
               </div>
@@ -989,12 +987,12 @@ export default function ReservationModal(props = {}) {
               >
                 <div className="opt-radio">{paymentType === 'VIP_POINTS' ? '●' : '○'}</div>
                 <div className="opt-info">
-                  <h4>⭐ Rezervare VIP cu Puncte Explorer</h4>
-                  <p>Fără card — consumă 100 puncte câștigate din recenzii.</p>
-                  <span className="price-tag points">100 Puncte</span>
+                  <h4>Rezervare VIP cu puncte Explorer</h4>
+                  <p>Fără card. Consumă 100 puncte câștigate din recenzii.</p>
+                  <span className="price-tag points">100 puncte</span>
                   <div className="points-balance-hint">
                     Soldul tău: <strong>{currentUser?.points || 0} pct</strong>{' '}
-                    {(!currentUser || (currentUser?.points || 0) < 100) ? '⚠️' : '✓'}
+                    {(!currentUser || (currentUser?.points || 0) < 100) ? 'Insuficient' : 'OK'}
                   </div>
                 </div>
               </div>
@@ -1004,10 +1002,10 @@ export default function ReservationModal(props = {}) {
               {isProcessing
                 ? 'Se procesează...'
                 : paymentType === 'DEPOSIT_PAID'
-                  ? '💳 Continuă spre Plata cu Cardul (50 RON)'
+                  ? 'Continuă spre plata cu cardul (50 RON)'
                   : paymentType === 'VIP_POINTS'
-                    ? '⭐ Confirmă Rezervarea VIP cu 100 Puncte'
-                    : '✓ Confirmă Rezervarea Gratuită'}
+                    ? 'Confirmă rezervarea VIP cu 100 puncte'
+                    : 'Confirmă rezervarea'}
             </button>
           </form>
         )}

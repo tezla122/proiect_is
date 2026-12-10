@@ -1,5 +1,9 @@
 import React from 'react';
 
+function ToolButton({ className = '', ...props }) {
+  return <button type="button" className={`map-tool ${className}`} {...props} />;
+}
+
 export default function TopNav(props = {}) {
   const {
     labelsVisible = true,
@@ -25,119 +29,64 @@ export default function TopNav(props = {}) {
     isVibeCrawlOpen = false,
     onToggleVibeCrawl = () => {}
   } = props || {};
+
   const favList = favoriteIds || currentUser?.favorites || [];
   const favoriteCount = favList.length;
   const userPoints = currentUser?.points || 0;
   const isAdmin = currentUser?.role === 'ADMIN';
+  const sidebarAction = isSidebarCollapsed ? 'Arată lista de localuri' : 'Ascunde lista de localuri';
+
+  const controls = (
+    <nav className="map-toolbar" aria-label="Controale hartă">
+      <ToolButton
+        className="map-tool--sidebar"
+        onClick={onToggleSidebar}
+        title={sidebarAction}
+        aria-label={sidebarAction}
+        aria-expanded={!isSidebarCollapsed}
+        aria-controls="venue-panel"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <path d="M9 4v16" />
+        </svg>
+      </ToolButton>
+      <ToolButton onClick={onToggleRag} aria-expanded={isRagOpen} title="Cluj Vibe AI (Ctrl+K)">Vibe AI</ToolButton>
+      <ToolButton onClick={onToggleInsights} aria-expanded={isInsightsOpen} title="Cluj City Insights">Insights</ToolButton>
+      <ToolButton onClick={onToggleVibeCrawl} aria-expanded={isVibeCrawlOpen} title="Trasee pietonale">Vibe Crawl</ToolButton>
+      <ToolButton onClick={onToggleOpenNow} aria-pressed={openNowFilter} title="Doar localuri deschise acum">Deschis acum</ToolButton>
+      <ToolButton onClick={onToggleLeaderboard} aria-expanded={isLeaderboardOpen}>Clasament</ToolButton>
+      <ToolButton onClick={onRecenterCluj} title="Centrează pe Cluj-Napoca">Cluj</ToolButton>
+      <ToolButton onClick={onToggleMapMode} title="Schimbă stilul hărții" aria-pressed={mapMode === 'streets'}>
+        {mapMode === 'satellite' ? 'Satelit' : 'Stradal'}
+      </ToolButton>
+      {mapMode === 'satellite' && (
+        <ToolButton onClick={onToggleLabels} aria-pressed={labelsVisible} title="Etichete străzi">Străzi</ToolButton>
+      )}
+      {isAdmin && <ToolButton onClick={onOpenAdmin}>Admin</ToolButton>}
+      {currentUser ? (
+        <ToolButton onClick={onOpenProfile} title="Profil" aria-label={`Profil ${currentUser.name}, ${userPoints} puncte, ${favoriteCount} favorite`}>
+          {currentUser.avatar && <img src={currentUser.avatar} alt="" className="h-6 w-6 rounded-full object-cover" />}
+          <span className="max-w-24 truncate">{currentUser.name}</span>
+          <span className="tabular-nums text-slate-300" title="Puncte">{userPoints} pct.</span>
+          {favoriteCount > 0 && <span className="tabular-nums text-sky-300" title="Favorite">♥ {favoriteCount}</span>}
+        </ToolButton>
+      ) : (
+        <ToolButton className="map-tool--primary" onClick={onOpenAuth}>Conectare</ToolButton>
+      )}
+    </nav>
+  );
 
   return (
-    <>
-      <button
-        className={`toggle-btn ${isSidebarCollapsed ? 'collapsed' : ''}`}
-        onClick={onToggleSidebar}
-        title="Comută panou"
-      >
-        ☰
-      </button>
-
-      <div className="top-nav-bar">
-        <button
-          className={`nav-pill-btn ai-nav-pill-btn ${isRagOpen ? 'active' : ''}`}
-          onClick={onToggleRag}
-          title="Deschide Cluj Vibe AI — Recomandări RAG (Ctrl+K)"
-        >
-          <span>✨</span>
-          <span>Vibe AI</span>
-        </button>
-
-        <button
-          className={`nav-pill-btn insights-pill-btn ${isInsightsOpen ? 'active' : ''}`}
-          onClick={onToggleInsights}
-          title="Analiză & Statistici Cluj City Insights"
-        >
-          <span>📊</span>
-          <span>Insights</span>
-        </button>
-
-        <button
-          className={`nav-pill-btn crawl-pill-btn ${isVibeCrawlOpen ? 'active' : ''}`}
-          onClick={onToggleVibeCrawl}
-          title="Vibe Crawl — generator de trasee pietonale"
-        >
-          <span>🗺️</span>
-          <span>Vibe Crawl</span>
-        </button>
-
-        <button
-          className={`nav-pill-btn open-now-pill-btn ${openNowFilter ? 'active' : ''}`}
-          onClick={onToggleOpenNow}
-          title="Evidențiază localurile deschise acum (închise = semi-transparente)"
-        >
-          <span>🟢</span>
-          <span>Deschis acum</span>
-        </button>
-
-        <button
-          className={`nav-pill-btn leaderboard-pill-btn ${isLeaderboardOpen ? 'active' : ''}`}
-          onClick={onToggleLeaderboard}
-          title="Comută clasament Top Exploratori Cluj"
-        >
-          <span className="trophy-bounce">🏆</span>
-          <span>Leaderboard</span>
-          {isLeaderboardOpen && <span className="pill-dot-active">●</span>}
-        </button>
-
-        {currentUser ? (
-          <>
-            {isAdmin && (
-              <button className="nav-pill-btn admin-pill-btn" onClick={onOpenAdmin}>
-                <span>🛡️</span> Admin
-              </button>
-            )}
-            <button className="nav-pill-btn user-profile-pill" onClick={onOpenProfile}>
-              <img src={currentUser.avatar} alt="avatar" className="nav-user-avatar" />
-              <span className="nav-user-name">{currentUser.name}</span>
-              <span className="nav-points-badge" title="Puncte Explorer">💎 {userPoints}</span>
-              {favoriteCount > 0 && (
-                <span className="nav-fav-badge">❤️ {favoriteCount}</span>
-              )}
-            </button>
-          </>
-        ) : (
-          <button className="nav-pill-btn auth-pill-btn" onClick={onOpenAuth}>
-            <span>👤</span> Conectare / Cont
-          </button>
-        )}
-
-        {/* Recenter Button */}
-        <button
-          className="nav-pill-btn recenter-pill-btn"
-          onClick={onRecenterCluj}
-          title="Centrează harta pe Cluj-Napoca"
-        >
-          <span>📍</span> Cluj
-        </button>
-
-        {/* Map Mode Switcher (Satelit vs Stradal) */}
-        <button
-          className={`nav-pill-btn map-mode-pill-btn ${mapMode === 'streets' ? 'active' : ''}`}
-          onClick={onToggleMapMode}
-          title="Comută stil hartă (Satelit / Stradal)"
-        >
-          <span>{mapMode === 'satellite' ? '🛰️ Satelit' : '🗺️ Stradal'}</span>
-        </button>
-
-        {/* Labels Toggle (visible in satellite mode) */}
-        {mapMode === 'satellite' && (
-          <button
-            className={`nav-pill-btn ${labelsVisible ? 'active' : ''}`}
-            onClick={onToggleLabels}
-            title="Comută etichete străzi"
-          >
-            <span>🏷️</span> Străzi: <strong>{labelsVisible ? 'ON' : 'OFF'}</strong>
-          </button>
-        )}
-      </div>
-    </>
+    <header className="map-taskbar">
+      <h1 className="map-taskbar-brand">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+          <path d="m3 6 6.5-2.5 7 3L23 4v16l-6.5 2.5-7-3L3 22Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M9.5 4v15m7-12v15" stroke="currentColor" strokeWidth="1.4" />
+        </svg>
+        <span>Vibezzz</span>
+      </h1>
+      {controls}
+    </header>
   );
 }

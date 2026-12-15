@@ -650,7 +650,13 @@ body {
   color: #f3f6fb;
 }
 
-.map-taskbar-brand svg { color: #9dcaff; }
+.map-taskbar-brand-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: cover;
+}
 
 .map-toolbar {
   flex: 1;

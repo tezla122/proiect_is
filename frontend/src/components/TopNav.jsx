@@ -80,10 +80,7 @@ export default function TopNav(props = {}) {
   return (
     <header className="map-taskbar">
       <h1 className="map-taskbar-brand">
-        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-          <path d="m3 6 6.5-2.5 7 3L23 4v16l-6.5 2.5-7-3L3 22Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M9.5 4v15m7-12v15" stroke="currentColor" strokeWidth="1.4" />
-        </svg>
+        <img className="map-taskbar-brand-icon" src="/icon.jpeg" width="26" height="26" alt="" aria-hidden="true" />
         <span>Vibezzz</span>
       </h1>
       {controls}

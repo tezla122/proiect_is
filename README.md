@@ -1,4 +1,4 @@
-**Autori:** Victor Stoica, Dan Rotar  
+**Autori:** Victor Stoica, Dan Rotar, Obada Alex
 **Proiect:** Software Engineering (Ingineria Sistemelor Software)
 
 Aplicație web interactivă pentru explorarea restaurantelor și cafenelelor din Cluj-Napoca. Proiectul folosește o arhitectură decuplată client-server: **Spring Boot REST API** (arhitectură pe straturi) în backend și **React 18** (Vite + MapLibre GL) în frontend.

@@ -555,6 +555,22 @@ export default function RagAssistant(props = {}) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query, topK: 4, history: recentHistory, useContext })
       });
+      if (res.status === 429 || res.status === 400) {
+        // Rate limited or query too long: show the server's message, not offline results
+        const err = await res.json().catch(() => ({}));
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: 'a-' + Date.now(),
+            role: 'assistant',
+            text: err.error || 'Cererea nu a putut fi procesată. Încearcă din nou puțin mai târziu.',
+            recommendations: [],
+            trace: null,
+            suggestedFollowUps: []
+          }
+        ]);
+        return;
+      }
       if (!res.ok) throw new Error('Backend RAG indisponibil');
       const data = await res.json();
 
@@ -640,6 +656,10 @@ export default function RagAssistant(props = {}) {
         })
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 429 || res.status === 400) {
+        setCompareError(data?.error || 'Comparația a eșuat');
+        return;
+      }
       if (!res.ok || !data?.sideA || !data?.sideB) {
         if (!local) throw new Error(data?.error || 'Comparația a eșuat');
         setCompareResult(local);
@@ -977,6 +997,7 @@ export default function RagAssistant(props = {}) {
                   className="rag-input"
                   placeholder="Întreabă-mă orice sau caută un local în Cluj (horror, fancy, cafea...)"
                   value={input}
+                  maxLength={500}
                   onChange={(e) => setInput(e.target.value)}
                   disabled={isLoading}
                 />
@@ -1035,6 +1056,7 @@ export default function RagAssistant(props = {}) {
                 className="rag-input rag-compare-q"
                 placeholder="Întrebare opțională (ex: Unde e mai bine să lucrez de pe laptop?)"
                 value={compareQuestion}
+                maxLength={300}
                 onChange={(e) => setCompareQuestion(e.target.value)}
               />
 

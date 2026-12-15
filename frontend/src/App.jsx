@@ -754,6 +754,11 @@ export default function App() {
         isOpen={isAdminPanelOpen}
         onClose={() => setIsAdminPanelOpen(false)}
         currentUser={currentUser}
+        onVenueCreated={(venue) =>
+          setAllVenues((prev) =>
+            prev.some((v) => v.id === venue.id) ? prev : [...prev, venue]
+          )
+        }
       />
     </KonstaApp>
   );

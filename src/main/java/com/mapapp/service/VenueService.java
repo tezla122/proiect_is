@@ -7,6 +7,7 @@ import com.mapapp.repository.UserRepository;
 import com.mapapp.repository.VenueRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -87,6 +88,67 @@ public class VenueService {
         if (venueRepository.countTrustedReviewsSince(userId, since, null) >= MAX_TRUSTED_PER_DAY) {
             throw new IllegalArgumentException("Ai atins limita de " + MAX_TRUSTED_PER_DAY + " recenzii verificate în 24 de ore. Încearcă din nou mâine.");
         }
+    }
+
+    /**
+     * Creates a new venue from admin input. Validates the required fields, normalizes the
+     * vibes, stores it in the repository and reindexes the RAG engine so it is immediately
+     * searchable and visible on the map.
+     */
+    public Venue createVenue(Venue venue) {
+        if (venue == null) {
+            throw new IllegalArgumentException("Date invalide pentru local.");
+        }
+
+        if (venue.getName() == null || venue.getName().isBlank()) {
+            throw new IllegalArgumentException("Numele localului este obligatoriu.");
+        }
+        venue.setName(venue.getName().trim());
+
+        String type = venue.getType() == null ? "" : venue.getType().trim().toLowerCase(Locale.ROOT);
+        if (!type.equals("restaurant") && !type.equals("cafe")) {
+            throw new IllegalArgumentException("Tipul trebuie să fie „restaurant” sau „cafe”.");
+        }
+        venue.setType(type);
+
+        if (venue.getLat() == 0 || venue.getLng() == 0) {
+            throw new IllegalArgumentException("Coordonatele (lat, lng) sunt obligatorii.");
+        }
+        // Cluj-Napoca bounding box: keep new pins somewhere plausible on the map
+        if (venue.getLat() < 46.70 || venue.getLat() > 46.83 || venue.getLng() < 23.45 || venue.getLng() > 23.72) {
+            throw new IllegalArgumentException("Coordonatele trebuie să fie în zona Cluj-Napoca (lat 46.70–46.83, lng 23.45–23.72).");
+        }
+
+        // Normalize vibes: the primary vibe first, then any extras, de-duplicated
+        List<String> normalized = new ArrayList<>();
+        if (venue.getVibe() != null && !venue.getVibe().isBlank()) {
+            normalized.add(normalizeVibe(venue.getVibe()));
+        }
+        if (venue.getVibes() != null) {
+            for (String vb : venue.getVibes()) {
+                if (vb != null && !vb.isBlank()) {
+                    String key = normalizeVibe(vb);
+                    if (!normalized.contains(key)) {
+                        normalized.add(key);
+                    }
+                }
+            }
+        }
+        if (normalized.isEmpty()) {
+            throw new IllegalArgumentException("Selectează cel puțin un vibe pentru local.");
+        }
+        venue.setVibes(normalized);
+        venue.setDominantVibe(normalized.get(0));
+
+        double rating = venue.getRating();
+        venue.setRating(Math.max(0.0, Math.min(5.0, rating)));
+
+        if (venue.getStreet() != null) venue.setStreet(venue.getStreet().trim());
+        if (venue.getCuisine() != null) venue.setCuisine(venue.getCuisine().trim().toLowerCase(Locale.ROOT));
+
+        Venue saved = venueRepository.addVenue(venue);
+        ragService.reindexVenue(saved.getId());
+        return saved;
     }
 
     public Venue recordVibeVote(int venueId, String vibe) {

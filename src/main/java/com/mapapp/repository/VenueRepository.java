@@ -136,6 +136,45 @@ public class VenueRepository {
         return list;
     }
 
+    /**
+     * Adds a brand new venue to the in-memory store, assigning the next free id and
+     * backfilling an ambiance image, a vibes list and seed reviews the same way the
+     * JSON-loaded venues are post-processed. Returns the stored venue (with its id).
+     */
+    public Venue addVenue(Venue venue) {
+        int newId = venues.stream().mapToInt(Venue::getId).max().orElse(0) + 1;
+        venue.setId(newId);
+
+        // Assign an ambiance image if the admin did not provide one
+        if (venue.getImageUrl() == null || venue.getImageUrl().isBlank()) {
+            int index = Math.abs(venue.getName() != null ? venue.getName().hashCode() : newId);
+            if ("cafe".equalsIgnoreCase(venue.getType())) {
+                venue.setImageUrl(CAFE_IMAGES[index % CAFE_IMAGES.length]);
+            } else {
+                venue.setImageUrl(RESTAURANT_IMAGES[index % RESTAURANT_IMAGES.length]);
+            }
+        }
+
+        // Ensure the vibes list carries at least the primary vibe
+        List<String> vibes = venue.getVibes();
+        if (vibes.isEmpty() && venue.getVibe() != null && !venue.getVibe().isBlank()) {
+            vibes.add(venue.getVibe());
+            venue.setVibes(vibes);
+        }
+
+        // Seed initial reviews so the venue is not empty on the map and in RAG
+        if (venue.getReviews().isEmpty()) {
+            List<Review> seedReviews = createInitialReviewsFor(venue);
+            venue.setReviews(seedReviews);
+            venueReviews.put(newId, new CopyOnWriteArrayList<>(seedReviews));
+        } else {
+            venueReviews.put(newId, new CopyOnWriteArrayList<>(venue.getReviews()));
+        }
+
+        venues.add(venue);
+        return venue;
+    }
+
     public List<Venue> findAll() {
         return Collections.unmodifiableList(venues);
     }

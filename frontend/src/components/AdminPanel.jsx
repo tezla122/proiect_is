@@ -1,8 +1,33 @@
 import React, { useEffect, useState } from 'react';
+import { VIBES_CONFIG } from '../vibesConfig.js';
+
+const VIBE_OPTIONS = Object.entries(VIBES_CONFIG).map(([key, cfg]) => ({
+  key,
+  label: cfg.label,
+  emoji: cfg.emoji
+}));
+
+const EMPTY_VENUE_FORM = {
+  name: '',
+  type: 'restaurant',
+  vibe: 'cozy',
+  cuisine: '',
+  street: '',
+  lat: '46.7712',
+  lng: '23.6236',
+  rating: '4.5',
+  imageUrl: '',
+  review: ''
+};
 
 export default function AdminPanel(props = {}) {
-  const { isOpen = false, onClose = () => {}, currentUser = null } = props || {};
-  const [activeTab, setActiveTab] = useState('users'); // 'users' | 'reservations' | 'rag'
+  const {
+    isOpen = false,
+    onClose = () => {},
+    currentUser = null,
+    onVenueCreated = () => {}
+  } = props || {};
+  const [activeTab, setActiveTab] = useState('users'); // 'users' | 'reservations' | 'venues' | 'rag'
   const [users, setUsers] = useState([]);
   const [reservations, setReservations] = useState([]);
   const [ragStats, setRagStats] = useState(null);
@@ -11,6 +36,9 @@ export default function AdminPanel(props = {}) {
   const [reindexing, setReindexing] = useState(false);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [venueForm, setVenueForm] = useState(EMPTY_VENUE_FORM);
+  const [venueSubmitting, setVenueSubmitting] = useState(false);
+  const [venueMsg, setVenueMsg] = useState(null); // { type: 'ok' | 'err', text }
 
   const loadAllData = async () => {
     const token = localStorage.getItem('cluj_auth_token');
@@ -86,6 +114,71 @@ export default function AdminPanel(props = {}) {
     }
   };
 
+  const updateVenueField = (field, value) => {
+    setVenueForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleCreateVenue = async (e) => {
+    e.preventDefault();
+    setVenueMsg(null);
+
+    const lat = parseFloat(venueForm.lat);
+    const lng = parseFloat(venueForm.lng);
+    const rating = parseFloat(venueForm.rating);
+
+    if (!venueForm.name.trim()) {
+      setVenueMsg({ type: 'err', text: 'Numele localului este obligatoriu.' });
+      return;
+    }
+    if (Number.isNaN(lat) || Number.isNaN(lng)) {
+      setVenueMsg({ type: 'err', text: 'Coordonatele (lat, lng) trebuie să fie numere.' });
+      return;
+    }
+
+    const payload = {
+      name: venueForm.name.trim(),
+      type: venueForm.type,
+      vibe: venueForm.vibe,
+      vibes: [venueForm.vibe],
+      cuisine: venueForm.cuisine.trim(),
+      street: venueForm.street.trim(),
+      lat,
+      lng,
+      rating: Number.isNaN(rating) ? 0 : rating,
+      imageUrl: venueForm.imageUrl.trim(),
+      review: venueForm.review.trim()
+    };
+
+    setVenueSubmitting(true);
+    try {
+      const token = localStorage.getItem('cluj_auth_token');
+      const res = await fetch('/api/admin/venues', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Nu s-a putut adăuga localul.');
+
+      onVenueCreated(data);
+      setVenueMsg({ type: 'ok', text: `„${data.name}” a fost adăugat pe hartă (ID ${data.id}).` });
+      setVenueForm((prev) => ({ ...EMPTY_VENUE_FORM, type: prev.type, vibe: prev.vibe }));
+
+      // Refresh the RAG index counter shown in the header/KPIs
+      try {
+        const statusRes = await fetch('/api/rag/status');
+        if (statusRes.ok) setRagStats(await statusRes.json());
+      } catch { /* non-blocking */ }
+    } catch (err) {
+      setVenueMsg({ type: 'err', text: err.message || 'Eroare la adăugarea localului.' });
+    } finally {
+      setVenueSubmitting(false);
+    }
+  };
+
   const filteredUsers = users.filter((u) => {
     const q = userSearch.toLowerCase().trim();
     if (!q) return true;
@@ -123,6 +216,9 @@ export default function AdminPanel(props = {}) {
             </button>
             <button type="button" className={`admin-tab-btn ${activeTab === 'reservations' ? 'active' : ''}`} onClick={() => setActiveTab('reservations')}>
               Rezervări și evenimente ({reservations.length})
+            </button>
+            <button type="button" className={`admin-tab-btn ${activeTab === 'venues' ? 'active' : ''}`} onClick={() => setActiveTab('venues')}>
+              Adaugă local
             </button>
             <button type="button" className={`admin-tab-btn ${activeTab === 'rag' ? 'active' : ''}`} onClick={() => setActiveTab('rag')}>
               Index RAG
@@ -250,6 +346,132 @@ export default function AdminPanel(props = {}) {
                 </table>
               </div>
             )}
+          </div>
+        ) : activeTab === 'venues' ? (
+          <div className="admin-tab-body admin-venue-panel">
+            <form className="admin-venue-form" onSubmit={handleCreateVenue}>
+              <p className="admin-venue-hint">
+                Adaugă un local nou pe hartă. Apare imediat în listă și în motorul RAG.
+              </p>
+
+              {venueMsg && (
+                <div className={`admin-venue-msg ${venueMsg.type === 'ok' ? 'ok' : 'err'}`}>
+                  {venueMsg.text}
+                </div>
+              )}
+
+              <div className="admin-venue-grid">
+                <label className="admin-venue-field span-2">
+                  <span>Nume *</span>
+                  <input
+                    type="text"
+                    value={venueForm.name}
+                    onChange={(e) => updateVenueField('name', e.target.value)}
+                    placeholder="ex. Trattoria del Centro"
+                    required
+                  />
+                </label>
+
+                <label className="admin-venue-field">
+                  <span>Tip *</span>
+                  <select value={venueForm.type} onChange={(e) => updateVenueField('type', e.target.value)}>
+                    <option value="restaurant">Restaurant</option>
+                    <option value="cafe">Cafenea</option>
+                  </select>
+                </label>
+
+                <label className="admin-venue-field">
+                  <span>Vibe principal *</span>
+                  <select value={venueForm.vibe} onChange={(e) => updateVenueField('vibe', e.target.value)}>
+                    {VIBE_OPTIONS.map((v) => (
+                      <option key={v.key} value={v.key}>
+                        {v.emoji} {v.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="admin-venue-field">
+                  <span>Bucătărie</span>
+                  <input
+                    type="text"
+                    value={venueForm.cuisine}
+                    onChange={(e) => updateVenueField('cuisine', e.target.value)}
+                    placeholder="ex. italian, pizza"
+                  />
+                </label>
+
+                <label className="admin-venue-field">
+                  <span>Adresă / stradă</span>
+                  <input
+                    type="text"
+                    value={venueForm.street}
+                    onChange={(e) => updateVenueField('street', e.target.value)}
+                    placeholder="ex. Strada Napoca 8A"
+                  />
+                </label>
+
+                <label className="admin-venue-field">
+                  <span>Latitudine *</span>
+                  <input
+                    type="number"
+                    step="0.00001"
+                    value={venueForm.lat}
+                    onChange={(e) => updateVenueField('lat', e.target.value)}
+                    placeholder="46.7712"
+                    required
+                  />
+                </label>
+
+                <label className="admin-venue-field">
+                  <span>Longitudine *</span>
+                  <input
+                    type="number"
+                    step="0.00001"
+                    value={venueForm.lng}
+                    onChange={(e) => updateVenueField('lng', e.target.value)}
+                    placeholder="23.6236"
+                    required
+                  />
+                </label>
+
+                <label className="admin-venue-field">
+                  <span>Rating inițial (0–5)</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="5"
+                    value={venueForm.rating}
+                    onChange={(e) => updateVenueField('rating', e.target.value)}
+                  />
+                </label>
+
+                <label className="admin-venue-field span-2">
+                  <span>URL imagine (opțional)</span>
+                  <input
+                    type="url"
+                    value={venueForm.imageUrl}
+                    onChange={(e) => updateVenueField('imageUrl', e.target.value)}
+                    placeholder="Lasă gol pentru o imagine automată"
+                  />
+                </label>
+
+                <label className="admin-venue-field span-2">
+                  <span>Descriere scurtă / recenzie (opțional)</span>
+                  <textarea
+                    rows={2}
+                    value={venueForm.review}
+                    onChange={(e) => updateVenueField('review', e.target.value)}
+                    placeholder="O frază despre atmosferă și mâncare"
+                  />
+                </label>
+              </div>
+
+              <button type="submit" className="admin-venue-submit" disabled={venueSubmitting}>
+                {venueSubmitting ? 'Se adaugă...' : 'Adaugă localul'}
+              </button>
+            </form>
           </div>
         ) : (
           <div className="admin-tab-body admin-rag-panel">

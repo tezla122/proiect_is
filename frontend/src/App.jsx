@@ -89,6 +89,7 @@ export default function App() {
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [isInsightsOpen, setIsInsightsOpen] = useState(false);
   const [isRagOpen, setIsRagOpen] = useState(false);
+  const [ragCompareSeed, setRagCompareSeed] = useState(null);
   const [isVibeCrawlOpen, setIsVibeCrawlOpen] = useState(false);
   const [openNowFilter, setOpenNowFilter] = useState(false);
   const [openingHoursOverrides, setOpeningHoursOverrides] = useState(() => loadOpeningHoursOverrides());
@@ -607,6 +608,10 @@ export default function App() {
         onSelectVenue={handleSelectVenue}
         onOpenPinBoard={handleOpenPinBoard}
         onOpenReservation={handleOpenReservation}
+        onCompareVenue={(venue) => {
+          setRagCompareSeed({ venueId: venue.id, slot: 'A' });
+          setIsRagOpen(true);
+        }}
         currentUser={currentUser}
         favoriteIds={activeFavoriteIds}
         onToggleFavorite={handleToggleFavorite}
@@ -673,6 +678,8 @@ export default function App() {
         onOpenPinBoard={handleOpenPinBoard}
         onOpenReservation={handleOpenReservation}
         onApplyAiFilters={handleApplyAiFilters}
+        compareSeed={ragCompareSeed}
+        onConsumeCompareSeed={() => setRagCompareSeed(null)}
       />
 
       {/* Cluj City Insights — Executive Analytics Dashboard */}

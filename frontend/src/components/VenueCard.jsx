@@ -8,6 +8,7 @@ export default function VenueCard(props = {}) {
     onSelect = () => {},
     onOpenPinBoard = () => {},
     onOpenReservation = () => {},
+    onCompare = null,
     isFavorite = false,
     onToggleFavorite = () => {},
     customVibes = {}
@@ -97,6 +98,11 @@ export default function VenueCard(props = {}) {
         <button type="button" onClick={() => onOpenPinBoard(venue, 'board')}>
           Recenzii ({reviews.length})
         </button>
+        {typeof onCompare === 'function' && (
+          <button type="button" className="venue-compare" onClick={() => onCompare(venue)} title="Pune localul în comparatorul A vs. B">
+            Compară
+          </button>
+        )}
         <button type="button" className="venue-book" onClick={() => onOpenReservation(venue)}>
           Rezervă masă
         </button>

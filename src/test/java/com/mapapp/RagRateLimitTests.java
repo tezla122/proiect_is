@@ -1,5 +1,7 @@
 package com.mapapp;
 
+import com.mapapp.service.AuthService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Rate limit (20 requests / minute / IP, shared by chat + compare) and the size caps on /api/rag/*.
  * Each test uses its own IP, because the limiter is a singleton shared by the whole Spring context.
+ * Both endpoints need a login, so every request carries a fresh user's token.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -30,14 +33,23 @@ public class RagRateLimitTests {
     private static final AtomicInteger IP_SEQ = new AtomicInteger(1);
 
     @Autowired private MockMvc mockMvc;
+    @Autowired private AuthService authService;
+
+    private String bearer;
+
+    @BeforeEach
+    void registerUser() {
+        String email = "rag.limit." + System.nanoTime() + "@test.ro";
+        bearer = "Bearer " + authService.register("Rag Limit", email, "Parola123!").getToken();
+    }
 
     private static String freshIp() {
         int n = IP_SEQ.getAndIncrement();
         return "10.77." + (n / 250) + "." + (n % 250 + 1);
     }
 
-    private static MockHttpServletRequestBuilder from(MockHttpServletRequestBuilder b, String ip) {
-        return b.with(req -> {
+    private MockHttpServletRequestBuilder from(MockHttpServletRequestBuilder b, String ip) {
+        return b.header("Authorization", bearer).with(req -> {
             req.setRemoteAddr(ip);
             return req;
         });

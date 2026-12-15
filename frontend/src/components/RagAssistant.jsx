@@ -427,7 +427,8 @@ export default function RagAssistant(props = {}) {
     onOpenReservation = () => {},
     onApplyAiFilters = () => {},
     compareSeed = null,
-    onConsumeCompareSeed = () => {}
+    onConsumeCompareSeed = () => {},
+    onOpenAuth = () => {}
   } = props || {};
 
   const [mode, setMode] = useState('chat'); // 'chat' | 'compare'
@@ -529,6 +530,14 @@ export default function RagAssistant(props = {}) {
     };
   };
 
+  // Chat and compare need a logged-in account: the token is read at call time so a fresh login counts
+  const authJsonHeaders = () => {
+    const token = localStorage.getItem('cluj_auth_token');
+    return token
+      ? { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+      : null;
+  };
+
   const handleSend = async (customText) => {
     const query = (customText !== undefined ? customText : input).trim();
     if (!query || isLoading) return;
@@ -547,16 +556,33 @@ export default function RagAssistant(props = {}) {
 
     setMessages((prev) => [...prev, userMsg]);
     if (customText === undefined) setInput('');
+    const headers = authJsonHeaders();
+    if (!headers) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: 'a-' + Date.now(),
+          role: 'assistant',
+          text: 'Autentifică-te ca să folosești Cluj Vibe AI.',
+          recommendations: [],
+          trace: null,
+          suggestedFollowUps: []
+        }
+      ]);
+      onOpenAuth();
+      return;
+    }
     setIsLoading(true);
 
     try {
       const res = await fetch('/api/rag/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ query, topK: 4, history: recentHistory, useContext })
       });
-      if (res.status === 429 || res.status === 400) {
-        // Rate limited or query too long: show the server's message, not offline results
+      if ([400, 401, 403, 429].includes(res.status)) {
+        // Not logged in, banned, rate limited or query too long: show the server's message, not offline results
+        if (res.status === 401) onOpenAuth();
         const err = await res.json().catch(() => ({}));
         setMessages((prev) => [
           ...prev,
@@ -637,6 +663,13 @@ export default function RagAssistant(props = {}) {
 
   const handleCompare = async () => {
     if (!compareA || !compareB || compareLoading) return;
+    const headers = authJsonHeaders();
+    if (!headers) {
+      setCompareResult(null);
+      setCompareError('Autentifică-te ca să folosești Cluj Vibe AI.');
+      onOpenAuth();
+      return;
+    }
     setCompareLoading(true);
     setCompareError(null);
     setCompareResult(null);
@@ -648,7 +681,7 @@ export default function RagAssistant(props = {}) {
     try {
       const res = await fetch('/api/rag/compare', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           venueIdA: Number(compareA),
           venueIdB: Number(compareB),
@@ -656,7 +689,8 @@ export default function RagAssistant(props = {}) {
         })
       });
       const data = await res.json().catch(() => ({}));
-      if (res.status === 429 || res.status === 400) {
+      if ([400, 401, 403, 404, 429].includes(res.status)) {
+        if (res.status === 401) onOpenAuth();
         setCompareError(data?.error || 'Comparația a eșuat');
         return;
       }

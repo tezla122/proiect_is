@@ -680,6 +680,7 @@ export default function App() {
         onApplyAiFilters={handleApplyAiFilters}
         compareSeed={ragCompareSeed}
         onConsumeCompareSeed={() => setRagCompareSeed(null)}
+        onOpenAuth={() => setIsAuthModalOpen(true)}
       />
 
       {/* Cluj City Insights — Executive Analytics Dashboard */}

@@ -11,7 +11,7 @@ Aplicație web interactivă pentru explorarea restaurantelor și cafenelelor din
 
 ![Cluj Explorer — previzualizare animată](docs/media/brag.gif)
 
-*Previzualizare animată fără sunet. [Videoclipul complet (20 de secunde, 1920×1080, cu muzică)](docs/media/brag.mp4). Videoclipul folosește aplicația reală rulată local, fără backend.*
+
 
 ---
 

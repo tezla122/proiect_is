@@ -1,0 +1,105 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Deployment" id="vibezzz-deployment">
+    <mxGraphModel dx="1730" dy="1220" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="esri" parent="1" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;dashed=1;" value="«external system»&lt;br&gt;&lt;b&gt;Esri ArcGIS&lt;/b&gt;&lt;br&gt;map tile server" vertex="1">
+          <mxGeometry height="90" width="210" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="osrm" parent="1" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;dashed=1;" value="«external system»&lt;br&gt;&lt;b&gt;OSRM&lt;/b&gt;&lt;br&gt;vibe crawl routes" vertex="1">
+          <mxGeometry height="90" width="210" x="290" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="device" parent="1" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=14;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" value="«device»&lt;br&gt;&lt;b&gt;User&#39;s device&lt;/b&gt;" vertex="1">
+          <mxGeometry height="330" width="460" x="40" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" parent="device" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=14;fillColor=#ffffff;strokeColor=#82b366;fontColor=#333333;" value="«execution environment»&lt;br&gt;&lt;b&gt;Web browser&lt;/b&gt;" vertex="1">
+          <mxGeometry height="250" width="410" x="20" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="spa" parent="browser" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" value="«artifact»&lt;br&gt;&lt;b&gt;Vibezzz SPA&lt;/b&gt;&lt;br&gt;React 18 + MapLibre GL" vertex="1">
+          <mxGeometry height="75" width="360" x="20" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="browser" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" value="«artifact»&lt;br&gt;&lt;b&gt;localStorage&lt;/b&gt;&lt;br&gt;JWT token, guest favorites, map mode" vertex="1">
+          <mxGeometry height="75" width="360" x="20" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="host" parent="1" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=12;fillColor=#fafafa;strokeColor=#333333;fontColor=#333333;" value="«device» &lt;b&gt;Host machine (Docker Compose)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="810" width="530" x="760" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="app" parent="host" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=14;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" value="«execution environment»&lt;br&gt;&lt;b&gt;Application container (app)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="480" width="460" x="30" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="jvm" parent="app" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=14;fillColor=#ffffff;strokeColor=#6c8ebf;fontColor=#333333;" value="«execution environment»&lt;br&gt;&lt;b&gt;JVM 17-21&lt;/b&gt;" vertex="1">
+          <mxGeometry height="400" width="420" x="15" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="jar" parent="jvm" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;" value="«artifact»&lt;br&gt;&lt;b&gt;cluj-explorer.jar&lt;/b&gt;&lt;br&gt;Spring Boot 3.2, embedded Tomcat :8080" vertex="1">
+          <mxGeometry height="320" width="380" x="15" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="jar" style="rounded=0;whiteSpace=wrap;html=1;spacing=4;fillColor=#ffffff;strokeColor=#6c8ebf;fontColor=#333333;" value="«component»&lt;br&gt;&lt;b&gt;REST API&lt;/b&gt;&lt;br&gt;/api/**" vertex="1">
+          <mxGeometry height="110" width="170" x="15" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="memory" parent="jar" style="rounded=0;whiteSpace=wrap;html=1;spacing=4;fillColor=#ffffff;strokeColor=#6c8ebf;fontColor=#333333;" value="«component»&lt;br&gt;&lt;b&gt;In-memory store&lt;/b&gt;&lt;br&gt;reviews, votes,&lt;br&gt;RAG TF-IDF index" vertex="1">
+          <mxGeometry height="110" width="170" x="195" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="static" parent="jar" style="rounded=0;whiteSpace=wrap;html=1;spacing=4;fillColor=#ffffff;strokeColor=#6c8ebf;fontColor=#333333;" value="«artifact»&lt;br&gt;&lt;b&gt;Static SPA files&lt;/b&gt;&lt;br&gt;index.html, assets/*.js" vertex="1">
+          <mxGeometry height="110" width="170" x="15" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="venues" parent="jar" style="rounded=0;whiteSpace=wrap;html=1;spacing=4;fillColor=#ffffff;strokeColor=#6c8ebf;fontColor=#333333;" value="«artifact»&lt;br&gt;&lt;b&gt;venues.json&lt;/b&gt;&lt;br&gt;398 venues, loaded&lt;br&gt;at startup" vertex="1">
+          <mxGeometry height="110" width="170" x="195" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="host" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;" value="«execution environment»&lt;br&gt;&lt;b&gt;Database container (db)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="165" width="460" x="30" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="pg" parent="db" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#ffffff;strokeColor=#d6b656;fontColor=#333333;" value="&lt;b&gt;PostgreSQL 16: clujexplorer&lt;/b&gt;&lt;br&gt;users, user_favorites, reservations" vertex="1">
+          <mxGeometry height="90" width="330" x="60" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="gemini" parent="1" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;dashed=1;" value="«external system»&lt;br&gt;&lt;b&gt;Google Gemini API&lt;/b&gt;&lt;br&gt;&lt;i&gt;optional&lt;/i&gt;" vertex="1">
+          <mxGeometry height="90" width="220" x="1540" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="meteo" parent="1" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;dashed=1;" value="«external system»&lt;br&gt;&lt;b&gt;Open-Meteo API&lt;/b&gt;&lt;br&gt;weather" vertex="1">
+          <mxGeometry height="90" width="220" x="1540" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="stripe" parent="1" style="shape=cube;size=10;direction=south;anchorPointDirection=0;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;dashed=1;" value="«external system»&lt;br&gt;&lt;b&gt;Stripe&lt;/b&gt;&lt;br&gt;API + Checkout page&lt;br&gt;&lt;i&gt;optional&lt;/i&gt;" vertex="1">
+          <mxGeometry height="130" width="220" x="1540" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="shape=note;size=15;whiteSpace=wrap;html=1;align=left;spacingLeft=10;spacingRight=10;fillColor=#ffffff;strokeColor=#666666;fontColor=#333333;" value="Local run without Docker: same JAR,&lt;br&gt;with H2 (in-memory) or a local PostgreSQL" vertex="1">
+          <mxGeometry height="70" width="300" x="320" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="e-note" edge="1" parent="1" source="note" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#666666;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.8457;entryDx=0;entryDy=0;entryPerimeter=0;" target="host">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-esri" edge="1" parent="1" source="device" style="endArrow=open;endSize=10;html=1;rounded=0;exitX=0.2283;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="esri" value="HTTPS&lt;br&gt;raster tiles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-osrm" edge="1" parent="1" source="device" style="endArrow=open;endSize=10;html=1;rounded=0;exitX=0.7717;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="osrm" value="HTTPS&lt;br&gt;REST/JSON">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-app" edge="1" parent="1" source="device" style="endArrow=open;endSize=10;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6979;entryDx=0;entryDy=0;entryPerimeter=0;" target="app" value="HTTP :8080&lt;br&gt;REST/JSON + JWT,&lt;br&gt;SPA files">
+          <mxGeometry relative="1" x="-0.1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-db" edge="1" parent="1" source="app" style="endArrow=open;endSize=10;html=1;rounded=0;labelBackgroundColor=#fafafa;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="db" value="JDBC :5432&lt;br&gt;Spring Data JPA">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gemini" edge="1" parent="1" source="app" style="endArrow=open;endSize=10;html=1;rounded=0;exitX=1;exitY=0.1354;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="gemini" value="HTTPS&lt;br&gt;REST/JSON">
+          <mxGeometry relative="1" x="0.1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-meteo" edge="1" parent="1" source="app" style="endArrow=open;endSize=10;html=1;rounded=0;exitX=1;exitY=0.4271;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="meteo" value="HTTPS&lt;br&gt;REST/JSON">
+          <mxGeometry relative="1" x="0.1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-stripe" edge="1" parent="1" source="app" style="endArrow=open;endSize=10;html=1;rounded=0;exitX=1;exitY=0.7188;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.2692;entryDx=0;entryDy=0;entryPerimeter=0;" target="stripe" value="HTTPS&lt;br&gt;create Checkout session">
+          <mxGeometry relative="1" x="0.1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-webhook" edge="1" parent="1" source="stripe" style="endArrow=open;endSize=10;html=1;rounded=0;exitX=0;exitY=0.7308;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.8438;entryDx=0;entryDy=0;entryPerimeter=0;" target="app" value="HTTPS webhook&lt;br&gt;POST /api/payments/webhook">
+          <mxGeometry relative="1" x="-0.1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-checkout" edge="1" parent="1" source="device" style="endArrow=open;endSize=10;html=1;rounded=0;exitX=0.2283;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="stripe" value="HTTPS redirect to the payment page">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="145" y="900" />
+              <mxPoint x="1650" y="900" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

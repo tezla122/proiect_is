@@ -1,8 +1,11 @@
 package com.mapapp.controller;
 
 import com.mapapp.model.UserDTO;
+import com.mapapp.model.Venue;
 import com.mapapp.service.AuthService;
+import com.mapapp.service.VenueService;
 import com.mapapp.util.JwtUtil;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,9 +17,11 @@ import java.util.List;
 public class AdminController {
 
     private final AuthService authService;
+    private final VenueService venueService;
 
-    public AdminController(AuthService authService) {
+    public AdminController(AuthService authService, VenueService venueService) {
         this.authService = authService;
+        this.venueService = venueService;
     }
 
     private static final String ADMIN_ONLY = "Acces interzis. Doar administratorii pot accesa această zonă.";
@@ -54,6 +59,22 @@ public class AdminController {
         try {
             UserDTO updated = authService.banUser(adminId, id);
             return ResponseEntity.ok(updated);
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.badRequest(e.getMessage());
+        }
+    }
+
+    @PostMapping("/venues")
+    public ResponseEntity<?> createVenue(
+            @RequestBody Venue venue,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String adminId = requireAdmin(authHeader);
+        if (adminId == null) return ApiErrors.unauthorized();
+        if ("FORBIDDEN".equals(adminId)) return ApiErrors.forbidden(ADMIN_ONLY);
+
+        try {
+            Venue created = venueService.createVenue(venue);
+            return ResponseEntity.status(HttpStatus.CREATED).body(created);
         } catch (IllegalArgumentException e) {
             return ApiErrors.badRequest(e.getMessage());
         }

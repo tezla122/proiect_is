@@ -44,6 +44,7 @@ import java.util.stream.Collectors;
 public class RagService {
 
     private final VenueRepository venueRepository;
+    private final WeatherService weatherService;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(6))
@@ -64,6 +65,24 @@ public class RagService {
     private volatile Map<Integer, Map<String, Double>> docVectors = new ConcurrentHashMap<>();
     private volatile Map<String, Double> idfMap = new ConcurrentHashMap<>();
     private volatile int totalIndexedReviews = 0;
+
+    /** Thread-safe on-demand TL;DR cache — invalidated when reviews / vibe votes change. */
+    private final ConcurrentHashMap<String, VenueTldrDto> venueTldrCache = new ConcurrentHashMap<>();
+
+    private static final Set<String> CONTEXT_INDOOR_TAGS = Set.of(
+            "cozy", "warm", "quiet", "study", "jazz", "jazzy", "fireplace", "intimate",
+            "peaceful", "romantic", "specialty", "business", "chill", "historic"
+    );
+    private static final Set<String> CONTEXT_OUTDOOR_TAGS = Set.of(
+            "terrace", "rooftop", "outdoor", "garden", "patio", "lively"
+    );
+    private static final Set<String> CONTEXT_MORNING_TAGS = Set.of(
+            "specialty", "breakfast", "brunch", "bakery", "peaceful", "study", "healthy"
+    );
+    private static final Set<String> CONTEXT_LATE_NIGHT_TAGS = Set.of(
+            "cocktail", "pub", "party", "latenight", "late", "craft", "beer", "lively",
+            "underground", "jazzy"
+    );
 
     private static final Set<String> STOP_WORDS = new HashSet<>(Arrays.asList(
             "si", "sau", "dar", "pentru", "care", "este", "sunt", "fost", "din", "prin", "langa",
@@ -148,8 +167,13 @@ public class RagService {
         VIBE_ONTOLOGY.put("nostalgic", List.of("nostalgic", "retro", "vintage", "vinil", "amintiri"));
     }
 
-    public RagService(VenueRepository venueRepository) {
+    public RagService(VenueRepository venueRepository, WeatherService weatherService) {
         this.venueRepository = venueRepository;
+        this.weatherService = weatherService;
+    }
+
+    public void invalidateVenueTldr(int venueId) {
+        venueTldrCache.remove(String.valueOf(venueId));
     }
 
     @PostConstruct
@@ -315,6 +339,8 @@ public class RagService {
         String rawQuery = (req != null && req.getQuery() != null) ? req.getQuery().trim() : "";
         int topK = (req != null && req.getTopK() != null) ? Math.max(1, Math.min(8, req.getTopK())) : 4;
         List<ChatTurn> history = (req != null && req.getHistory() != null) ? req.getHistory() : Collections.emptyList();
+        boolean useContext = req == null || req.isUseContextEnabled();
+        WeatherService.ContextSnapshot context = useContext ? weatherService.getContextSnapshot() : null;
 
         if (docVectors.isEmpty()) {
             reindexAll();
@@ -347,7 +373,7 @@ public class RagService {
         if (isGeminiConfigured() && !rawQuery.isBlank()) {
             RagChatResponse agenticResponse = tryAgenticChatWithGemini(
                     rawQuery, topK, req != null ? req.getActiveVibes() : null,
-                    history, allVenues, prevVenueIds, prevVibes, prevType, startNs);
+                    history, allVenues, prevVenueIds, prevVibes, prevType, startNs, context, useContext);
             if (agenticResponse != null) {
                 return agenticResponse;
             }
@@ -457,7 +483,7 @@ public class RagService {
                 allVenues, rawQuery, normQuery, keywords,
                 detectedVibes, excludedVibes, detectedType, excludedType,
                 detectedMinRating, trustedOnly, excludedVenueIds, topK,
-                hasVenueSignals || isRefinement
+                hasVenueSignals || isRefinement, context
         );
 
         // Honest conversational fallback if user wrote off-topic banter / unrecognizable text
@@ -473,12 +499,13 @@ public class RagService {
             );
         }
 
-        String answer = synthesizeGroundedLocalAnswer(rawQuery, recommendations, detectedVibes, detectedType, detectedMinRating, trustedOnly, isRefinement);
+        String answer = synthesizeGroundedLocalAnswer(rawQuery, recommendations, detectedVibes, detectedType, detectedMinRating, trustedOnly, isRefinement, context);
 
         long latencyMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
 
         RagTrace trace = new RagTrace();
-        trace.setEngine("Hybrid TF-IDF Cosine + Vibe Ontology (Local Grounded RAG)");
+        trace.setEngine("Hybrid TF-IDF Cosine + Vibe Ontology (Local Grounded RAG)"
+                + (context != null ? " + Context Re-rank" : ""));
         trace.setIntent(intentLabel);
         trace.setLlmUsed(false);
         trace.setIndexedVenues(allVenues.size());
@@ -490,6 +517,7 @@ public class RagService {
         trace.setDetectedMinRating(detectedMinRating);
         trace.setTrustedOnly(trustedOnly);
         trace.setExtractedKeywords(keywords.stream().limit(8).collect(Collectors.toList()));
+        applyContextToTrace(trace, context, useContext);
 
         RagChatResponse response = new RagChatResponse();
         response.setAnswer(answer);
@@ -513,6 +541,26 @@ public class RagService {
             Set<Integer> excludedVenueIds,
             int topK,
             boolean allowRelaxedFallback) {
+        return retrieveVenues(allVenues, rawQuery, normQuery, keywords, detectedVibes, excludedVibes,
+                detectedType, excludedType, detectedMinRating, trustedOnly, excludedVenueIds, topK,
+                allowRelaxedFallback, null);
+    }
+
+    private List<RagRecommendation> retrieveVenues(
+            List<Venue> allVenues,
+            String rawQuery,
+            String normQuery,
+            List<String> keywords,
+            List<String> detectedVibes,
+            List<String> excludedVibes,
+            String detectedType,
+            String excludedType,
+            Double detectedMinRating,
+            boolean trustedOnly,
+            Set<Integer> excludedVenueIds,
+            int topK,
+            boolean allowRelaxedFallback,
+            WeatherService.ContextSnapshot context) {
 
         Map<String, Double> qTf = new HashMap<>();
         addTokens(qTf, normQuery, 2.0);
@@ -566,6 +614,7 @@ public class RagService {
 
             double ratingQuality = Math.max(0.0, (venueRating - 3.0) / 2.0);
             double trustBonus = hasTrusted ? 0.07 : 0.0;
+            double contextBoost = computeContextBoost(v, context);
 
             double semanticEvidence = vibeScore + cos + directBoost + (bestQuote.matchedKeyword != null ? 0.25 : 0.0);
 
@@ -576,13 +625,15 @@ public class RagService {
                         + 0.16 * reviewScore
                         + 0.08 * ratingQuality
                         + directBoost
-                        + trustBonus;
+                        + trustBonus
+                        + contextBoost;
             } else {
                 totalScore = 0.44 * cos
                         + 0.26 * reviewScore
                         + 0.14 * ratingQuality
                         + directBoost
-                        + trustBonus;
+                        + trustBonus
+                        + contextBoost;
             }
 
             // Require genuine semantic evidence when no structural constraint was requested
@@ -594,7 +645,7 @@ public class RagService {
                 }
             }
 
-            scored.add(new ScoredVenue(v, totalScore, cos, vibeScore, reviewScore, bestQuote, hasTrusted, reviews.size()));
+            scored.add(new ScoredVenue(v, totalScore, cos, vibeScore, reviewScore, bestQuote, hasTrusted, reviews.size(), contextBoost));
         }
 
         if (scored.isEmpty() && allowRelaxedFallback && !allVenues.isEmpty()) {
@@ -606,9 +657,10 @@ public class RagService {
                 double cos = cosineSimilarity(queryVec, docVectors.get(v.getId()));
                 double vibeScore = computeVibeMatchScore(v, detectedVibes);
                 QuoteMatch bestQuote = findBestMatchingReview(v, reviews, keywords, detectedVibes);
-                double score = 0.45 * vibeScore + 0.35 * cos + 0.15 * bestQuote.score + 0.05 * (v.getRating() / 5.0);
+                double contextBoost = computeContextBoost(v, context);
+                double score = 0.45 * vibeScore + 0.35 * cos + 0.15 * bestQuote.score + 0.05 * (v.getRating() / 5.0) + contextBoost;
                 scored.add(new ScoredVenue(v, score, cos, vibeScore, bestQuote.score, bestQuote,
-                        reviews.stream().anyMatch(Review::isTrusted), reviews.size()));
+                        reviews.stream().anyMatch(Review::isTrusted), reviews.size(), contextBoost));
             }
         }
 
@@ -745,6 +797,11 @@ public class RagService {
         out.put("ratingHistogram", ratingHistogram);
         out.put("topStreets", topStreets);
         out.put("topGems", topGems);
+        try {
+            out.put("weatherContext", weatherService.getContextSnapshot().toMap());
+        } catch (Exception ignored) {
+            // never break status endpoint for weather
+        }
         return out;
     }
 
@@ -841,6 +898,7 @@ public class RagService {
         rec.setCosineScore(Math.round(sv.cosineScore * 1000.0) / 1000.0);
         rec.setVibeScore(Math.round(sv.vibeScore * 1000.0) / 1000.0);
         rec.setReviewScore(Math.round(sv.reviewScore * 1000.0) / 1000.0);
+        rec.setContextBoostApplied(Math.round(sv.contextBoost * 1000.0) / 1000.0);
 
         // Explainable reasons
         List<String> reasons = new ArrayList<>();
@@ -866,6 +924,9 @@ public class RagService {
         if (rec.getRating() >= 4.5) {
             reasons.add("⭐ Rating " + (rec.getRating() % 1 == 0 ? String.valueOf((int) rec.getRating()) : String.valueOf(rec.getRating())) + "/5");
         }
+        if (sv.contextBoost > 0.04) {
+            reasons.add("🌦️ Potrivit acum (+" + Math.round(sv.contextBoost * 100) + " ctx)");
+        }
         rec.setMatchedReasons(reasons.stream().limit(4).collect(Collectors.toList()));
 
         if (sv.bestQuote != null) {
@@ -884,12 +945,28 @@ public class RagService {
             Double minRating,
             boolean trustedOnly,
             boolean isRefinement) {
+        return synthesizeGroundedLocalAnswer(rawQuery, recs, detectedVibes, detectedType, minRating, trustedOnly, isRefinement, null);
+    }
+
+    private String synthesizeGroundedLocalAnswer(
+            String rawQuery,
+            List<RagRecommendation> recs,
+            List<String> detectedVibes,
+            String detectedType,
+            Double minRating,
+            boolean trustedOnly,
+            boolean isRefinement,
+            WeatherService.ContextSnapshot context) {
 
         if (recs.isEmpty()) {
             return "Nu am găsit un local care să corespundă exact tuturor filtrelor tale. Încearcă o căutare puțin mai largă — de exemplu *„restaurant fancy & romantic”*, *„local horror / misterios”* sau *„cafenea liniștită de lucrat”*.";
         }
 
         StringBuilder sb = new StringBuilder();
+        String contextPrefix = buildContextPrefix(context);
+        if (contextPrefix != null) {
+            sb.append(contextPrefix).append("\n\n");
+        }
         String targetNoun = "cafe".equals(detectedType) ? "cafenele" : ("restaurant".equals(detectedType) ? "restaurante" : "localuri");
 
         if (isRefinement) {
@@ -956,11 +1033,13 @@ public class RagService {
             List<Integer> prevVenueIds,
             List<String> prevVibes,
             String prevType,
-            long startNs) {
+            long startNs,
+            WeatherService.ContextSnapshot context,
+            boolean useContext) {
         if (!isGeminiConfigured()) return null;
 
         try {
-            ObjectNode systemInstruction = buildGeminiSystemInstruction(allVenues.size());
+            ObjectNode systemInstruction = buildGeminiSystemInstruction(allVenues.size(), context);
             ArrayNode tools = buildGeminiToolsDeclaration();
             ArrayNode contents = buildGeminiContents(rawQuery, activeVibes, history, allVenues);
 
@@ -993,6 +1072,7 @@ public class RagService {
                 trace.setIndexedReviews(totalIndexedReviews);
                 trace.setVocabularySize(idfMap.size());
                 trace.setLatencyMs(Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L));
+                applyContextToTrace(trace, context, useContext);
 
                 RagChatResponse resp = new RagChatResponse();
                 resp.setAnswer(directText);
@@ -1110,7 +1190,7 @@ public class RagService {
                         recs = retrieveVenues(
                                 allVenues, toolQuery, normToolQ, toolKeywords,
                                 toolVibes, toolExcludedVibes, toolType, toolExcludedType,
-                                toolMinRating, trustedOnly, excludedIds, topK, true
+                                toolMinRating, trustedOnly, excludedIds, topK, true, context
                         );
                     }
 
@@ -1149,11 +1229,12 @@ public class RagService {
 
             if (finalAnswer.isBlank()) {
                 finalAnswer = synthesizeGroundedLocalAnswer(
-                        rawQuery, collectedRecs, traceVibes, traceType, traceMinRating, traceTrustedOnly, false);
+                        rawQuery, collectedRecs, traceVibes, traceType, traceMinRating, traceTrustedOnly, false, context);
             }
 
             RagTrace trace = new RagTrace();
-            trace.setEngine("Agentic RAG • Gemini (" + turn1.modelUsed + ") + Hybrid TF-IDF");
+            trace.setEngine("Agentic RAG • Gemini (" + turn1.modelUsed + ") + Hybrid TF-IDF"
+                    + (context != null ? " + Context Re-rank" : ""));
             trace.setIntent("AGENTIC_TOOL_" + primaryToolName.toUpperCase(Locale.ROOT));
             trace.setLlmUsed(true);
             trace.setIndexedVenues(allVenues.size());
@@ -1165,6 +1246,7 @@ public class RagService {
             trace.setDetectedMinRating(traceMinRating);
             trace.setTrustedOnly(traceTrustedOnly);
             trace.setExtractedKeywords(traceKeywords.stream().limit(8).collect(Collectors.toList()));
+            applyContextToTrace(trace, context, useContext);
 
             RagChatResponse resp = new RagChatResponse();
             resp.setAnswer(finalAnswer);
@@ -1180,6 +1262,10 @@ public class RagService {
     }
 
     private ObjectNode buildGeminiSystemInstruction(int totalVenues) {
+        return buildGeminiSystemInstruction(totalVenues, null);
+    }
+
+    private ObjectNode buildGeminiSystemInstruction(int totalVenues, WeatherService.ContextSnapshot context) {
         String prompt = "Ești Cluj Vibe AI, un asistent inteligent, natural și relaxat bazat pe Google Gemini, integrat în aplicația Cluj Explorer (Cluj-Napoca).\n\n"
                 + "STIL ȘI CONVERSAȚIE NATURALĂ:\n"
                 + "- Răspunde natural, uman și direct în limba română, adaptându-te la tonul utilizatorului (prietenos/casual la glume și saluturi, precis și tehnic la întrebări de programare sau știință).\n"
@@ -1189,6 +1275,12 @@ public class RagService {
                 + "- Apelează `search_cluj_venues` DOAR când utilizatorul caută restaurante, cafenele, baruri, mâncare, băuturi, vibe-uri (fancy, horror, gotic, romantic, rooftop, studiu, party, tradițional etc.), idei de ieșit în Cluj sau cere alternative/rafinări la recomandări.\n"
                 + "- Apelează `get_venue_details` când utilizatorul cere detalii, recenzii, adresă sau comparații despre un local concret din Cluj sau despre unul dintre localurile recomandate anterior (ex: 'primul', 'al doilea').\n"
                 + "- Când primești rezultate de la unelte, recomandă STRICT localuri reale din acele rezultate (nu inventa nume!). Pune numele localurilor cu **bold**, menționează vibe-ul relevant și citează natural din recenziile reale.";
+        if (context != null) {
+            prompt += "\n\nCONTEXT LIVE CLUJ-NAPOCA (Europe/Bucharest):\n"
+                    + "- Vreme: " + context.getWeatherSummaryRo() + " (stare=" + context.getWeatherState()
+                    + ", slot orar=" + context.getTimeSlot() + ", mod=" + context.getModeLabel() + ").\n"
+                    + "- Când recomanzi localuri, menționează NATURAL de ce se potrivesc momentului (ploaie→interior cozy; soare→terasă/rooftop; dimineață→cafea/brunch; noapte→cocktail/party). Nu inventa vremea — folosește doar aceste date.";
+        }
         ObjectNode sys = objectMapper.createObjectNode();
         sys.putArray("parts").addObject().put("text", prompt);
         return sys;
@@ -1819,6 +1911,663 @@ public class RagService {
         return nfd.replaceAll("\\p{InCombiningDiacriticalMarks}+", "").toLowerCase(Locale.ROOT).trim();
     }
 
+    // =========================================================================
+    // CONTEXTUAL RE-RANKING (Weather + Time-of-day)
+    // =========================================================================
+
+    private void applyContextToTrace(RagTrace trace, WeatherService.ContextSnapshot context, boolean useContext) {
+        trace.setUseContext(useContext);
+        if (context != null) {
+            trace.setWeatherContext(context.toMap());
+            trace.setTimeSlot(context.getTimeSlot().name());
+        }
+    }
+
+    private double computeContextBoost(Venue v, WeatherService.ContextSnapshot context) {
+        if (context == null || v == null) return 0.0;
+        Map<String, Integer> votes = v.getVibeVotes() != null ? v.getVibeVotes() : Map.of();
+        int totalVotes = votes.values().stream().mapToInt(Integer::intValue).sum();
+        String blob = buildVenueContextBlob(v);
+
+        double boost = 0.0;
+        WeatherService.WeatherState ws = context.getWeatherState();
+        WeatherService.TimeSlot slot = context.getTimeSlot();
+
+        if (ws == WeatherService.WeatherState.RAINY_COLD
+                || ws == WeatherService.WeatherState.SNOW_FREEZING
+                || (slot == WeatherService.TimeSlot.EVENING && context.getTemperatureC() < 12)) {
+            boost += tagMatchBoost(votes, totalVotes, blob, CONTEXT_INDOOR_TAGS, 0.18);
+        }
+        if (ws == WeatherService.WeatherState.SUNNY_WARM) {
+            boost += tagMatchBoost(votes, totalVotes, blob, CONTEXT_OUTDOOR_TAGS, 0.20);
+        }
+        if (slot == WeatherService.TimeSlot.MORNING) {
+            boost += tagMatchBoost(votes, totalVotes, blob, CONTEXT_MORNING_TAGS, 0.14);
+            if ("cafe".equalsIgnoreCase(v.getType())) boost += 0.04;
+        }
+        if (slot == WeatherService.TimeSlot.LATE_NIGHT) {
+            boost += tagMatchBoost(votes, totalVotes, blob, CONTEXT_LATE_NIGHT_TAGS, 0.18);
+        }
+        return Math.min(0.35, boost);
+    }
+
+    private static String buildVenueContextBlob(Venue v) {
+        StringBuilder sb = new StringBuilder();
+        if (v.getDominantVibe() != null) sb.append(' ').append(normalize(v.getDominantVibe()));
+        if (v.getVibe() != null) sb.append(' ').append(normalize(v.getVibe()));
+        if (v.getVibes() != null) {
+            for (String vb : v.getVibes()) sb.append(' ').append(normalize(vb));
+        }
+        if (v.getCuisine() != null) sb.append(' ').append(normalize(v.getCuisine()));
+        if (v.getReview() != null) sb.append(' ').append(normalize(v.getReview()));
+        if (v.getVibeVotes() != null) {
+            for (String k : v.getVibeVotes().keySet()) sb.append(' ').append(normalize(k));
+        }
+        return sb.toString();
+    }
+
+    private static double tagMatchBoost(Map<String, Integer> votes, int totalVotes, String blob,
+                                        Set<String> tags, double weight) {
+        double best = 0.0;
+        for (String tag : tags) {
+            String t = normalize(tag);
+            int cnt = votes.getOrDefault(t, 0);
+            if (cnt > 0 && totalVotes > 0) {
+                best = Math.max(best, weight * ((double) cnt / totalVotes));
+            } else if (blob.contains(t)) {
+                best = Math.max(best, weight * 0.45);
+            }
+        }
+        return best;
+    }
+
+    private String buildContextPrefix(WeatherService.ContextSnapshot context) {
+        if (context == null) return null;
+        int temp = (int) Math.round(context.getTemperatureC());
+        return switch (context.getWeatherState()) {
+            case RAINY_COLD -> "Cum afară sunt **" + temp + "°C** și plouă, am prioritizat localurile **cozy de interior** (Mod "
+                    + context.getModeLabel() + ").";
+            case SNOW_FREEZING -> "Cu **" + temp + "°C** și vreme de ger, am prioritizat spații **calde, intime** de interior.";
+            case SUNNY_WARM -> "Cu soare și **" + temp + "°C**, am pus accent pe **terase, rooftop și outdoor**.";
+            case MILD -> switch (context.getTimeSlot()) {
+                case MORNING -> "E dimineață în Cluj (**" + temp + "°C**) — am prioritarizat **cafea de specialitate / brunch**.";
+                case LATE_NIGHT -> "E noapte târziu — am ridicat scorul pentru **cocktail, pub și late night**.";
+                case EVENING -> "E seară în Cluj (**" + temp + "°C**) — am ținut cont de vibe-uri potrivite serii.";
+                default -> null;
+            };
+        };
+    }
+
+    // =========================================================================
+    // COMPARE A vs B
+    // =========================================================================
+
+    public CompareResponse compareVenues(CompareRequest req) {
+        long startNs = System.nanoTime();
+        if (req == null || req.getVenueIdA() == null || req.getVenueIdB() == null) {
+            throw new IllegalArgumentException("venueIdA și venueIdB sunt obligatorii.");
+        }
+        if (req.getVenueIdA().equals(req.getVenueIdB())) {
+            throw new IllegalArgumentException("Alege două localuri diferite pentru comparație.");
+        }
+        Venue a = venueRepository.findById(req.getVenueIdA())
+                .orElseThrow(() -> new IllegalArgumentException("Localul A nu a fost găsit."));
+        Venue b = venueRepository.findById(req.getVenueIdB())
+                .orElseThrow(() -> new IllegalArgumentException("Localul B nu a fost găsit."));
+
+        String question = req.getQuestion() != null ? req.getQuestion().trim() : "";
+        CompareVenueSide sideA = buildCompareSide(a, question);
+        CompareVenueSide sideB = buildCompareSide(b, question);
+
+        CompareResponse local = synthesizeLocalCompare(sideA, sideB, a, b, question);
+        CompareResponse gemini = tryGeminiCompare(sideA, sideB, a, b, question);
+        CompareResponse out = gemini != null ? gemini : local;
+
+        RagTrace trace = new RagTrace();
+        trace.setEngine(gemini != null
+                ? ("Gemini Compare (" + lastActiveGeminiModel + ")")
+                : "Local Grounded Compare Synthesizer");
+        trace.setIntent("VENUE_COMPARE");
+        trace.setLlmUsed(gemini != null);
+        trace.setIndexedVenues(venueRepository.findAll().size());
+        trace.setIndexedReviews(totalIndexedReviews);
+        trace.setVocabularySize(idfMap.size());
+        trace.setLatencyMs(Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L));
+        if (!question.isBlank()) {
+            trace.setExtractedKeywords(tokenize(normalize(question)).stream().limit(8).collect(Collectors.toList()));
+            trace.setDetectedVibes(extractVibes(normalize(question)));
+        }
+        out.setTrace(trace);
+        out.setSideA(sideA);
+        out.setSideB(sideB);
+        return out;
+    }
+
+    private CompareVenueSide buildCompareSide(Venue v, String question) {
+        List<Review> reviews = venueRepository.getReviewsForVenue(v.getId());
+        CompareVenueSide side = new CompareVenueSide();
+        side.setVenueId(v.getId());
+        side.setName(v.getName());
+        side.setType(v.getType());
+        side.setStreet(v.getStreet());
+        side.setRating(Math.round(v.getRating() * 2.0) / 2.0);
+        side.setReviewCount(reviews.size());
+        side.setImageUrl(v.getImageUrl());
+        side.setDominantVibe(v.getDominantVibe() != null ? v.getDominantVibe() : v.getVibe());
+        side.setVibeVotes(v.getVibeVotes());
+        side.setLat(v.getLat());
+        side.setLng(v.getLng());
+
+        Map<String, Integer> votes = v.getVibeVotes() != null ? v.getVibeVotes() : Map.of();
+        int totalVotes = votes.values().stream().mapToInt(Integer::intValue).sum();
+        List<Map<String, Object>> top = votes.entrySet().stream()
+                .sorted((x, y) -> Integer.compare(y.getValue(), x.getValue()))
+                .limit(3)
+                .map(e -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("vibe", e.getKey());
+                    m.put("label", VIBE_LABELS.getOrDefault(e.getKey(), e.getKey()));
+                    m.put("percent", totalVotes > 0 ? (int) Math.round(e.getValue() * 100.0 / totalVotes) : 0);
+                    m.put("votes", e.getValue());
+                    return m;
+                }).collect(Collectors.toList());
+        side.setTopVibes(top);
+
+        long trusted = reviews.stream().filter(Review::isTrusted).count();
+        side.setVerifiedPercent(reviews.isEmpty() ? 0 : (int) Math.round(trusted * 100.0 / reviews.size()));
+
+        List<String> qKeywords = tokenize(normalize(question));
+        List<String> qVibes = extractVibes(normalize(question));
+        List<String> quotes = reviews.stream()
+                .sorted((r1, r2) -> {
+                    double s1 = reviewRelevanceScore(r1, qKeywords, qVibes);
+                    double s2 = reviewRelevanceScore(r2, qKeywords, qVibes);
+                    return Double.compare(s2, s1);
+                })
+                .map(Review::getComment)
+                .filter(c -> c != null && !c.isBlank())
+                .map(c -> c.length() > 160 ? c.substring(0, 157) + "..." : c)
+                .limit(2)
+                .collect(Collectors.toList());
+        side.setRelevantQuotes(quotes);
+        return side;
+    }
+
+    private double reviewRelevanceScore(Review r, List<String> keywords, List<String> vibes) {
+        double score = 0.0;
+        if (r.isTrusted()) score += 0.4;
+        score += Math.min(0.3, Math.max(0, r.getUpvotes() - r.getDownvotes()) * 0.03);
+        score += r.getCreatedAt() > 0 ? Math.min(0.2, r.getCreatedAt() / 1.0e15) : 0;
+        String norm = normalize(r.getComment());
+        Set<String> tokens = new HashSet<>(tokenize(norm));
+        for (String kw : keywords) {
+            if (kw.length() >= 3 && matchesTokenSet(tokens, kw)) score += 0.35;
+        }
+        for (String vb : vibes) {
+            if (vb.equalsIgnoreCase(r.getVibe()) || (r.getVibes() != null && r.getVibes().contains(vb))) score += 0.3;
+        }
+        return score;
+    }
+
+    private CompareResponse synthesizeLocalCompare(CompareVenueSide sideA, CompareVenueSide sideB,
+                                                   Venue a, Venue b, String question) {
+        List<String> qVibes = extractVibes(normalize(question));
+        List<CompareCriteria> criteria = new ArrayList<>();
+
+        criteria.add(buildRatingCriteria(sideA, sideB));
+        criteria.add(buildQuestionFitCriteria(a, b, sideA, sideB, qVibes, question));
+        criteria.add(buildAtmosphereCriteria(sideA, sideB));
+        criteria.add(buildDominantVibeCriteria(sideA, sideB));
+        criteria.add(buildVerifiedCriteria(sideA, sideB));
+
+        int winsA = 0, winsB = 0;
+        for (CompareCriteria c : criteria) {
+            if ("A".equals(c.getWinner())) winsA++;
+            else if ("B".equals(c.getWinner())) winsB++;
+        }
+
+        List<String> prosA = buildProsFromSide(sideA, a);
+        List<String> prosB = buildProsFromSide(sideB, b);
+
+        String winnerName;
+        String winnerSide;
+        if (winsA > winsB) { winnerName = sideA.getName(); winnerSide = "A"; }
+        else if (winsB > winsA) { winnerName = sideB.getName(); winnerSide = "B"; }
+        else {
+            winnerName = sideA.getRating() >= sideB.getRating() ? sideA.getName() : sideB.getName();
+            winnerSide = sideA.getRating() >= sideB.getRating() ? "A" : "B";
+        }
+
+        String quoteA = sideA.getRelevantQuotes().isEmpty() ? null : sideA.getRelevantQuotes().get(0);
+        String quoteB = sideB.getRelevantQuotes().isEmpty() ? null : sideB.getRelevantQuotes().get(0);
+
+        StringBuilder verdict = new StringBuilder();
+        if (!question.isBlank()) {
+            verdict.append("Pentru *„").append(question).append("”*, recomand **").append(winnerName).append("**");
+        } else {
+            verdict.append("Pe ansamblu, **").append(winnerName).append("** iese în față");
+        }
+        verdict.append(" (").append(winsA).append("-").append(winsB).append(" pe criterii)");
+        if (winnerSide.equals("A") && quoteA != null) {
+            verdict.append(". Clienții spun: *„").append(quoteA).append("”*");
+        } else if (winnerSide.equals("B") && quoteB != null) {
+            verdict.append(". Clienții spun: *„").append(quoteB).append("”*");
+        }
+        verdict.append(".");
+
+        String summary = "**" + sideA.getName() + "** vs **" + sideB.getName() + "**: "
+                + "★ " + sideA.getRating() + " (" + sideA.getReviewCount() + " recenzii) vs ★ "
+                + sideB.getRating() + " (" + sideB.getReviewCount() + " recenzii). "
+                + "Vibe dominant: " + VIBE_LABELS.getOrDefault(sideA.getDominantVibe(), sideA.getDominantVibe())
+                + " vs " + VIBE_LABELS.getOrDefault(sideB.getDominantVibe(), sideB.getDominantVibe()) + ".";
+
+        CompareResponse resp = new CompareResponse();
+        resp.setSummary(summary);
+        resp.setCriteriaBreakdown(criteria);
+        resp.setProsA(prosA);
+        resp.setProsB(prosB);
+        resp.setVerdict(verdict.toString());
+        resp.setSource("LOCAL_SYNTHESIZER");
+        return resp;
+    }
+
+    private CompareCriteria buildRatingCriteria(CompareVenueSide a, CompareVenueSide b) {
+        CompareCriteria c = new CompareCriteria();
+        c.setCriterion("Raport rating / recenzii");
+        c.setScoreA(a.getRating() + Math.min(0.4, a.getReviewCount() * 0.02));
+        c.setScoreB(b.getRating() + Math.min(0.4, b.getReviewCount() * 0.02));
+        c.setWinner(winnerFromScores(c.getScoreA(), c.getScoreB(), 0.05));
+        c.setNote("★ " + a.getRating() + " (" + a.getReviewCount() + ") vs ★ " + b.getRating() + " (" + b.getReviewCount() + ")");
+        return c;
+    }
+
+    private CompareCriteria buildQuestionFitCriteria(Venue va, Venue vb, CompareVenueSide a, CompareVenueSide b,
+                                                     List<String> qVibes, String question) {
+        CompareCriteria c = new CompareCriteria();
+        c.setCriterion(question.isBlank() ? "Potrivit pentru întrebare" : "Potrivit pentru întrebare");
+        double scoreA = computeVibeMatchScore(va, qVibes.isEmpty() ? List.of() : qVibes);
+        double scoreB = computeVibeMatchScore(vb, qVibes.isEmpty() ? List.of() : qVibes);
+        if (qVibes.isEmpty() && !question.isBlank()) {
+            List<String> kws = tokenize(normalize(question));
+            scoreA = keywordBlobScore(buildVenueContextBlob(va) + " " + String.join(" ", a.getRelevantQuotes()), kws);
+            scoreB = keywordBlobScore(buildVenueContextBlob(vb) + " " + String.join(" ", b.getRelevantQuotes()), kws);
+        } else if (qVibes.isEmpty()) {
+            scoreA = a.getRating() / 5.0;
+            scoreB = b.getRating() / 5.0;
+        }
+        c.setScoreA(Math.round(scoreA * 1000.0) / 1000.0);
+        c.setScoreB(Math.round(scoreB * 1000.0) / 1000.0);
+        c.setWinner(winnerFromScores(c.getScoreA(), c.getScoreB(), 0.04));
+        c.setNote(qVibes.isEmpty() ? "Match pe cuvinte cheie / rating" : "Match pe vibe-uri: " + String.join(", ", qVibes));
+        return c;
+    }
+
+    private CompareCriteria buildAtmosphereCriteria(CompareVenueSide a, CompareVenueSide b) {
+        CompareCriteria c = new CompareCriteria();
+        c.setCriterion("Atmosferă");
+        c.setScoreA(a.getTopVibes().isEmpty() ? 0.3 : ((Number) a.getTopVibes().get(0).getOrDefault("percent", 0)).doubleValue() / 100.0);
+        c.setScoreB(b.getTopVibes().isEmpty() ? 0.3 : ((Number) b.getTopVibes().get(0).getOrDefault("percent", 0)).doubleValue() / 100.0);
+        c.setWinner(winnerFromScores(c.getScoreA(), c.getScoreB(), 0.05));
+        c.setNote("Consens comunitate pe vibe-ul principal");
+        return c;
+    }
+
+    private CompareCriteria buildDominantVibeCriteria(CompareVenueSide a, CompareVenueSide b) {
+        CompareCriteria c = new CompareCriteria();
+        c.setCriterion("Vibe dominant");
+        c.setScoreA(1.0);
+        c.setScoreB(1.0);
+        c.setWinner("Egal");
+        c.setNote(VIBE_LABELS.getOrDefault(a.getDominantVibe(), a.getDominantVibe())
+                + " vs " + VIBE_LABELS.getOrDefault(b.getDominantVibe(), b.getDominantVibe()));
+        return c;
+    }
+
+    private CompareCriteria buildVerifiedCriteria(CompareVenueSide a, CompareVenueSide b) {
+        CompareCriteria c = new CompareCriteria();
+        c.setCriterion("Bonuri verificate");
+        c.setScoreA(a.getVerifiedPercent() / 100.0);
+        c.setScoreB(b.getVerifiedPercent() / 100.0);
+        c.setWinner(winnerFromScores(c.getScoreA(), c.getScoreB(), 0.02));
+        c.setNote(a.getVerifiedPercent() + "% vs " + b.getVerifiedPercent() + "%");
+        return c;
+    }
+
+    private static String winnerFromScores(double scoreA, double scoreB, double epsilon) {
+        if (Math.abs(scoreA - scoreB) <= epsilon) return "Egal";
+        return scoreA > scoreB ? "A" : "B";
+    }
+
+    private static double keywordBlobScore(String blob, List<String> keywords) {
+        if (keywords.isEmpty()) return 0.0;
+        int hits = 0;
+        for (String kw : keywords) {
+            if (kw.length() >= 3 && blob.contains(kw)) hits++;
+        }
+        return (double) hits / keywords.size();
+    }
+
+    private List<String> buildProsFromSide(CompareVenueSide side, Venue v) {
+        List<String> pros = new ArrayList<>();
+        pros.add("★ " + side.getRating() + " din " + side.getReviewCount() + " recenzii");
+        if (side.getDominantVibe() != null) {
+            pros.add("Vibe " + VIBE_LABELS.getOrDefault(side.getDominantVibe(), side.getDominantVibe()));
+        }
+        if (side.getVerifiedPercent() >= 20) {
+            pros.add(side.getVerifiedPercent() + "% recenzii cu bon verificat");
+        }
+        if (side.getStreet() != null && !side.getStreet().isBlank()) {
+            pros.add("Locație: " + side.getStreet());
+        }
+        if (!side.getRelevantQuotes().isEmpty()) {
+            pros.add("„" + side.getRelevantQuotes().get(0) + "”");
+        }
+        return pros.stream().limit(3).collect(Collectors.toList());
+    }
+
+    private CompareResponse tryGeminiCompare(CompareVenueSide sideA, CompareVenueSide sideB,
+                                             Venue a, Venue b, String question) {
+        if (!isGeminiConfigured()) return null;
+        try {
+            String prompt = "Compară STRICT pe baza datelor de mai jos două localuri din Cluj-Napoca. "
+                    + "Răspunde DOAR cu JSON valid (fără markdown) cu cheile: "
+                    + "summary (string), criteriaBreakdown (array de {criterion, winner: A|B|Egal, scoreA, scoreB, note}), "
+                    + "prosA (array 2-3 string), prosB (array 2-3 string), verdict (string cu recomandare clară și citate reale).\n"
+                    + "Întrebare utilizator: " + (question.isBlank() ? "(general)" : question) + "\n"
+                    + "LOCAL A: " + objectMapper.writeValueAsString(sideA) + "\n"
+                    + "LOCAL B: " + objectMapper.writeValueAsString(sideB) + "\n"
+                    + "Nu inventa recenzii. Folosește doar quote-urile din relevantQuotes.";
+
+            String text = callGeminiPlainText(prompt, 0.3, 1400);
+            if (text == null || text.isBlank()) return null;
+            JsonNode root = objectMapper.readTree(extractJsonObject(text));
+            CompareResponse resp = new CompareResponse();
+            resp.setSummary(root.path("summary").asText(""));
+            resp.setVerdict(root.path("verdict").asText(""));
+            resp.setSource("GEMINI");
+            List<String> prosA = new ArrayList<>();
+            root.path("prosA").forEach(n -> prosA.add(n.asText()));
+            List<String> prosB = new ArrayList<>();
+            root.path("prosB").forEach(n -> prosB.add(n.asText()));
+            resp.setProsA(prosA.isEmpty() ? buildProsFromSide(sideA, a) : prosA);
+            resp.setProsB(prosB.isEmpty() ? buildProsFromSide(sideB, b) : prosB);
+
+            List<CompareCriteria> criteria = new ArrayList<>();
+            if (root.path("criteriaBreakdown").isArray()) {
+                for (JsonNode cn : root.path("criteriaBreakdown")) {
+                    CompareCriteria c = new CompareCriteria();
+                    c.setCriterion(cn.path("criterion").asText("Criteriu"));
+                    c.setWinner(cn.path("winner").asText("Egal"));
+                    c.setScoreA(cn.path("scoreA").asDouble(0));
+                    c.setScoreB(cn.path("scoreB").asDouble(0));
+                    c.setNote(cn.path("note").asText(""));
+                    criteria.add(c);
+                }
+            }
+            if (criteria.isEmpty()) {
+                return null; // fall back to local structured compare
+            }
+            resp.setCriteriaBreakdown(criteria);
+            if (resp.getSummary().isBlank() || resp.getVerdict().isBlank()) return null;
+            return resp;
+        } catch (Exception ex) {
+            System.err.println("[Cluj Vibe AI] Gemini compare failed: " + ex.getMessage());
+            return null;
+        }
+    }
+
+    // =========================================================================
+    // VENUE TL;DR
+    // =========================================================================
+
+    public VenueTldrDto getVenueTldr(int venueId) {
+        String key = String.valueOf(venueId);
+        VenueTldrDto cached = venueTldrCache.get(key);
+        if (cached != null) return cached;
+
+        Venue venue = venueRepository.findById(venueId)
+                .orElseThrow(() -> new IllegalArgumentException("Localul nu a fost găsit."));
+        List<Review> reviews = venueRepository.getReviewsForVenue(venueId);
+        List<Review> withText = reviews.stream()
+                .filter(r -> r.getComment() != null && r.getComment().trim().length() >= 12)
+                .collect(Collectors.toList());
+
+        VenueTldrDto dto = new VenueTldrDto();
+        dto.setVenueId(venueId);
+        dto.setVenueName(venue.getName());
+
+        if (withText.size() < 2) {
+            dto.setStatus("INSUFFICIENT_DATA");
+            dto.setSummary("Prea puține recenzii detaliate pentru un rezumat.");
+            dto.setPros(List.of());
+            dto.setCons(List.of());
+            dto.setBestFor(List.of());
+            dto.setSource("LOCAL_SYNTHESIZER");
+            dto.setReviewCountUsed(withText.size());
+            venueTldrCache.put(key, dto);
+            return dto;
+        }
+
+        List<Review> prioritized = withText.stream()
+                .sorted((r1, r2) -> {
+                    double s1 = (r1.isTrusted() ? 2.0 : 0) + (r1.getUpvotes() - r1.getDownvotes()) + r1.getRating() * 0.1;
+                    double s2 = (r2.isTrusted() ? 2.0 : 0) + (r2.getUpvotes() - r2.getDownvotes()) + r2.getRating() * 0.1;
+                    int cmp = Double.compare(s2, s1);
+                    if (cmp != 0) return cmp;
+                    return Long.compare(r2.getCreatedAt(), r1.getCreatedAt());
+                })
+                .limit(15)
+                .collect(Collectors.toList());
+
+        VenueTldrDto gemini = tryGeminiTldr(venue, prioritized);
+        VenueTldrDto result = gemini != null ? gemini : synthesizeLocalTldr(venue, prioritized);
+        venueTldrCache.put(key, result);
+        return result;
+    }
+
+    private VenueTldrDto synthesizeLocalTldr(Venue venue, List<Review> reviews) {
+        VenueTldrDto dto = new VenueTldrDto();
+        dto.setVenueId(venue.getId());
+        dto.setVenueName(venue.getName());
+        dto.setStatus("READY");
+        dto.setSource("LOCAL_SYNTHESIZER");
+        dto.setReviewCountUsed(reviews.size());
+
+        List<String> pros = new ArrayList<>();
+        List<Review> positive = reviews.stream().filter(r -> r.getRating() >= 4.0).collect(Collectors.toList());
+        for (Review r : positive) {
+            if (pros.size() >= 3) break;
+            String snippet = shortenSentence(r.getComment());
+            if (snippet != null && pros.stream().noneMatch(p -> normalize(p).contains(normalize(snippet).substring(0, Math.min(20, normalize(snippet).length()))))) {
+                pros.add(snippet);
+            }
+        }
+        Map<String, Integer> votes = venue.getVibeVotes() != null ? venue.getVibeVotes() : Map.of();
+        int totalVotes = votes.values().stream().mapToInt(Integer::intValue).sum();
+        votes.entrySet().stream()
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .limit(2)
+                .forEach(e -> {
+                    if (pros.size() < 3 && totalVotes > 0) {
+                        int pct = (int) Math.round(e.getValue() * 100.0 / totalVotes);
+                        pros.add(VIBE_LABELS.getOrDefault(e.getKey(), e.getKey()) + " (" + pct + "% voturi)");
+                    }
+                });
+        if (pros.isEmpty()) {
+            pros.add("Rating mediu ★ " + (Math.round(venue.getRating() * 2.0) / 2.0));
+        }
+        dto.setPros(pros.stream().limit(3).collect(Collectors.toList()));
+
+        List<String> cons = new ArrayList<>();
+        Set<String> negativeSignals = Set.of(
+                "scump", "agalagios", "galagios", "zgomot", "incet", "lent", "rece", "aglomerat",
+                "mic", "inghesuit", "dezamagit", "slab", "prost", "wait", "slow", "noisy", "expensive", "cold"
+        );
+        for (Review r : reviews) {
+            if (cons.size() >= 2) break;
+            boolean lowRating = r.getRating() <= 3.0;
+            String norm = normalize(r.getComment());
+            boolean negPhrase = negativeSignals.stream().anyMatch(norm::contains);
+            if (lowRating || negPhrase) {
+                String sn = shortenSentence(r.getComment());
+                if (sn != null) cons.add(sn);
+            }
+        }
+        dto.setCons(cons);
+
+        List<String> bestFor = new ArrayList<>();
+        votes.entrySet().stream()
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .limit(2)
+                .forEach(e -> bestFor.add(bestForLabel(e.getKey())));
+        if ("cafe".equalsIgnoreCase(venue.getType()) && bestFor.stream().noneMatch(x -> x.toLowerCase(Locale.ROOT).contains("cafe"))) {
+            bestFor.add("Cafea & remote work");
+        } else if ("restaurant".equalsIgnoreCase(venue.getType()) && bestFor.size() < 3) {
+            bestFor.add("Masă în oraș");
+        }
+        dto.setBestFor(bestFor.stream().distinct().limit(3).collect(Collectors.toList()));
+
+        String vibeLabel = VIBE_LABELS.getOrDefault(
+                venue.getDominantVibe() != null ? venue.getDominantVibe() : "chill",
+                venue.getDominantVibe() != null ? venue.getDominantVibe() : "chill");
+        dto.setSummary(venue.getName() + " e un " + ("cafe".equalsIgnoreCase(venue.getType()) ? "cafenea" : "restaurant")
+                + " cu vibe " + vibeLabel + " (★ " + (Math.round(venue.getRating() * 2.0) / 2.0)
+                + ", " + reviews.size() + " recenzii analizate).");
+        return dto;
+    }
+
+    private VenueTldrDto tryGeminiTldr(Venue venue, List<Review> reviews) {
+        if (!isGeminiConfigured()) return null;
+        try {
+            ArrayNode revArr = objectMapper.createArrayNode();
+            for (Review r : reviews) {
+                ObjectNode n = revArr.addObject();
+                n.put("rating", r.getRating());
+                n.put("trusted", r.isTrusted());
+                n.put("upvotes", r.getUpvotes());
+                n.put("vibe", r.getVibe() != null ? r.getVibe() : "");
+                n.put("comment", r.getComment());
+            }
+            String prompt = "Ești un sintetizator grounded. Pe baza EXCLUSIV a recenziilor JSON de mai jos pentru localul \""
+                    + venue.getName() + "\" (" + venue.getType() + ", vibe=" + venue.getDominantVibe()
+                    + "), returnează DOAR JSON valid cu: status=\"READY\", summary (1-2 fraze), "
+                    + "pros (2-3), cons (0-2, GOALE dacă toate recenziile sunt pozitive — nu inventa defecte!), "
+                    + "bestFor (2-3 tag-uri scurte). Ancorează-te doar în textul dat.\nRecenzii:\n"
+                    + objectMapper.writeValueAsString(revArr);
+
+            String text = callGeminiPlainText(prompt, 0.2, 900);
+            if (text == null || text.isBlank()) return null;
+            JsonNode root = objectMapper.readTree(extractJsonObject(text));
+            VenueTldrDto dto = new VenueTldrDto();
+            dto.setVenueId(venue.getId());
+            dto.setVenueName(venue.getName());
+            dto.setStatus("READY");
+            dto.setSource("GEMINI");
+            dto.setReviewCountUsed(reviews.size());
+            dto.setSummary(root.path("summary").asText(""));
+            List<String> pros = new ArrayList<>();
+            root.path("pros").forEach(n -> pros.add(n.asText()));
+            List<String> cons = new ArrayList<>();
+            root.path("cons").forEach(n -> {
+                String c = n.asText("");
+                if (!c.isBlank()) cons.add(c);
+            });
+            List<String> bestFor = new ArrayList<>();
+            root.path("bestFor").forEach(n -> bestFor.add(n.asText()));
+            dto.setPros(pros);
+            dto.setCons(cons);
+            dto.setBestFor(bestFor);
+            if (dto.getSummary().isBlank() || dto.getPros().isEmpty()) return null;
+            return dto;
+        } catch (Exception ex) {
+            System.err.println("[Cluj Vibe AI] Gemini TL;DR failed: " + ex.getMessage());
+            return null;
+        }
+    }
+
+    private static String bestForLabel(String vibeKey) {
+        if (vibeKey == null) return "Ieșire în oraș";
+        return switch (vibeKey.toLowerCase(Locale.ROOT)) {
+            case "study", "business" -> "Deep work";
+            case "specialty" -> "Cafea de specialitate";
+            case "romantic" -> "Date romantic";
+            case "terrace", "rooftop" -> "Terasă / aer liber";
+            case "party", "cocktail", "lively" -> "Ieșit cu gașca";
+            case "family" -> "Familie";
+            case "cozy", "chill", "peaceful" -> "Relaxare cozy";
+            case "traditional" -> "Masă tradițională";
+            default -> VIBE_LABELS.getOrDefault(vibeKey, vibeKey);
+        };
+    }
+
+    private static String shortenSentence(String comment) {
+        if (comment == null) return null;
+        String c = comment.trim().replaceAll("\\s+", " ");
+        if (c.length() < 8) return null;
+        if (c.length() > 110) c = c.substring(0, 107) + "...";
+        return c;
+    }
+
+    private String callGeminiPlainText(String userPrompt, double temperature, int maxTokens) {
+        if (!isGeminiConfigured()) return null;
+        LinkedHashSet<String> models = new LinkedHashSet<>();
+        if (geminiModel != null && !geminiModel.isBlank()) models.add(geminiModel.trim());
+        models.add("gemini-3.5-flash-lite");
+        models.add("gemini-3-flash-preview");
+
+        for (String model : models) {
+            try {
+                ObjectNode body = objectMapper.createObjectNode();
+                ArrayNode contents = body.putArray("contents");
+                ObjectNode user = contents.addObject();
+                user.put("role", "user");
+                user.putArray("parts").addObject().put("text", userPrompt);
+                ObjectNode genCfg = body.putObject("generationConfig");
+                genCfg.put("temperature", temperature);
+                genCfg.put("maxOutputTokens", maxTokens);
+
+                HttpRequest httpReq = HttpRequest.newBuilder()
+                        .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/"
+                                + model + ":generateContent"))
+                        .header("Content-Type", "application/json")
+                        .header("x-goog-api-key", geminiApiKey)
+                        .timeout(Duration.ofSeconds(18))
+                        .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
+                        .build();
+
+                HttpResponse<String> resp = httpClient.send(httpReq, HttpResponse.BodyHandlers.ofString());
+                if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                    JsonNode root = objectMapper.readTree(resp.body());
+                    String text = extractVisibleText(root.path("candidates").path(0).path("content").path("parts"));
+                    if (!text.isBlank()) {
+                        this.lastActiveGeminiModel = model;
+                        return text;
+                    }
+                }
+            } catch (Exception ex) {
+                System.err.println("[Cluj Vibe AI] Gemini plain call (" + model + "): " + ex.getMessage());
+            }
+        }
+        return null;
+    }
+
+    private static String extractJsonObject(String raw) {
+        String t = raw.trim();
+        if (t.startsWith("```")) {
+            int firstNl = t.indexOf('\n');
+            int lastFence = t.lastIndexOf("```");
+            if (firstNl >= 0 && lastFence > firstNl) {
+                t = t.substring(firstNl + 1, lastFence).trim();
+            }
+        }
+        int start = t.indexOf('{');
+        int end = t.lastIndexOf('}');
+        if (start >= 0 && end > start) {
+            return t.substring(start, end + 1);
+        }
+        return t;
+    }
+
     private static class QuoteMatch {
         final double score;
         final String quote;
@@ -1844,9 +2593,16 @@ public class RagService {
         final QuoteMatch bestQuote;
         final boolean hasTrusted;
         final int reviewCount;
+        final double contextBoost;
 
         ScoredVenue(Venue venue, double totalScore, double cosineScore, double vibeScore,
                     double reviewScore, QuoteMatch bestQuote, boolean hasTrusted, int reviewCount) {
+            this(venue, totalScore, cosineScore, vibeScore, reviewScore, bestQuote, hasTrusted, reviewCount, 0.0);
+        }
+
+        ScoredVenue(Venue venue, double totalScore, double cosineScore, double vibeScore,
+                    double reviewScore, QuoteMatch bestQuote, boolean hasTrusted, int reviewCount,
+                    double contextBoost) {
             this.venue = venue;
             this.totalScore = totalScore;
             this.cosineScore = cosineScore;
@@ -1855,6 +2611,7 @@ public class RagService {
             this.bestQuote = bestQuote;
             this.hasTrusted = hasTrusted;
             this.reviewCount = reviewCount;
+            this.contextBoost = contextBoost;
         }
     }
 }

@@ -27,6 +27,7 @@ services:
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       JWT_SECRET: ${JWT_SECRET:-ClujExplorer_Jwt_Secret_Key_For_Software_Engineering_Project_2026}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      RAG_RATE_LIMIT_PER_MINUTE: ${RAG_RATE_LIMIT_PER_MINUTE:-20}
     depends_on:
       db:
         condition: service_healthy

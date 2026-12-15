@@ -7,6 +7,14 @@ Aplicație web interactivă pentru explorarea restaurantelor și cafenelelor din
 
 ---
 
+## 🎬 Video de prezentare
+
+[![Cluj Explorer — video de prezentare (20 s)](docs/media/brag.jpg)](docs/media/brag.mp4)
+
+*Click pe imagine pentru a vedea videoclipul (20 de secunde, 1920×1080, cu muzică). Videoclipul folosește aplicația reală rulată local, fără backend.*
+
+---
+
 ## 📋 Matrice Funcționalități (Requirements Status)
 
 | Funcționalitate | Status | Detalii Implementare |

@@ -1,123 +1,163 @@
-# Cluj Explorer — Proiect Ingineria Sistemelor Software (proiect_is) 📍🗺️
-
 **Autori:** Victor Stoica, Dan Rotar  
 **Proiect:** Software Engineering (Ingineria Sistemelor Software)
 
-Aplicație web interactivă pentru explorarea restaurantelor și cafenelelor din Cluj-Napoca, dezvoltată pe o arhitectură decuplată client-server: **Spring Boot REST API (Layered Architecture)** în backend și **React 18 (Vite + MapLibre GL)** în frontend.
+Aplicație web interactivă pentru explorarea restaurantelor și cafenelelor din Cluj-Napoca. Proiectul folosește o arhitectură decuplată client-server: **Spring Boot REST API** (arhitectură pe straturi) în backend și **React 18** (Vite + MapLibre GL) în frontend.
 
----
+![Demo Cluj Explorer](brag.gif)
 
-## 📋 Matrice Funcționalități (Requirements Status)
+## Funcționalități
 
-| Funcționalitate | Status | Detalii Implementare |
-| :--- | :---: | :--- |
-| **Feature de mapă** | ✅ Implementat | Hărți de înaltă rezoluție **Esri World Street Map** (stradal clar, fără watermark-uri) și **Esri World Imagery + Reference Places** (satelit), 398 de localuri reale cu coordonate precise de acoperiș din OpenStreetMap. |
-| **Hartă & Explorare Spațială** | ✅ Implementat | • **Vibe Crawl**: scenarii tip „Cafea → Prânz → Cocktail”, 3 localuri apropiate + rută pietonală (OSRM) cu distanță & timp estimat.<br>• **Filtru Deschis acum**: `opening_hours` OSM / fallback editabil; pin-urile închise devin semi-transparente.<br>• **Clustering pe zone**: la zoom-out, pin-urile se grupează pe cartiere/străzi (Piezișă, Piața Muzeului etc.) cu număr de localuri și vibe dominant. |
-| **Sistem Vibe-uri Procentuale & Dinamice** | ✅ Implementat | • **Top 3 Vibe-uri + Altele**: Fiecare local afișează o bară segmentată multicoloră cu top 3 cele mai votate vibe-uri + segmentul „Altele” (cu popover interactiv la hover și click), însumând strict 100%.<br>• **Recalculare în timp real**: La trimiterea unei recenzii cu vibe-uri (până la 3 selectabile), voturile se contorizează imediat.<br>• **Carusel Vibe-uri cu derulare**: Săgeți de navigare (`‹` și `›`), suport pentru rotița mouse-ului (`onWheel`) și scrollbar discret.<br>• **Filtrare Vibe Inteligentă**: Comutator minimalist Apple/Linear `[ Oricare \| Toate ]` când sunt selectate mai multe vibe-uri. |
-| **Pin-uri cu Culoare & Emoji Dominant** | ✅ Implementat | Fiecare pin de pe hartă preia culoarea și iconița emoji a vibe-ului său dominant (Rank 1), creând o hartă termică a atmosferei orașului. Legendă dinamică cu filtrare directă la click. |
-| **Căutare & Filtrare Modernă** | ✅ Implementat | Căutare unificată după nume, stradă, bucătărie sau vibe-uri, popover dedicat de selectare vibe cu categorii, strip orizontal de vibe-uri populare. |
-| **Locația curentă la pornire** | ✅ Implementat | Control de geolocalizare HTML5 integrat (`maplibregl.GeolocateControl`) care detectează și centrează automat utilizatorul pe hartă. |
-| **Vizualizare Restaurant / Cafenea** | ✅ Implementat | • **Poze**: Fotografii de rezoluție înaltă specifice fiecărui local.<br>• **Titlu & Adresă**: Nume, stradă, număr, specific culinar cu diacritice corecte.<br>• **Bară Procentuală Vibe**: Distribuția clară a voturilor de atmosferă.<br>• **Recenzii**: Citat din recenzie recentă și rating cu steluțe. |
-| **Review Board Modern (Airbnb / Linear Style)** | ✅ Implementat | Panou unificat cu notițe post-it 3D sau listă curată: sortare automată (Populare, Recente, Rating), recomandare de comunitate pe recenzia #1, selector interactiv cu jumătăți de stea (1.0 - 5.0), widget compact de vot `[ ▲ score ▼ ]` cu sincronizare live, multi-vibe tags și scanare bon fiscal. |
-| **Sistem Adăugare Recenzii & Vot Vibe** | ✅ Implementat | Endpoint-uri `POST /api/venues/{id}/reviews`, `POST /api/venues/{id}/reviews/{reviewId}/vote` și `POST /api/venues/{id}/vibe-vote` cu persistență instantanee și calcul al mediilor de rating în jumătăți de punct. |
-| **Puncte Explorer & Gamification** | ✅ Implementat | • **Autentificare obligatorie**: Doar utilizatorii autentificați pot publica recenzii și câștiga puncte.<br>• **Recenzii Standard (+15 pct)**: Limită strictă de **maxim 1 recenzie standard per local** per utilizator pentru a preveni abuzul.<br>• **Recenzii Verificate (Trusted) (+75 pct prima / +25 pct)**: Fără limită de număr (oricâte vizite reale). Necesită poză bon fiscal / chitanță cu scanare automată și ștampilă oficială `🛡️ BON FISCAL VERIFICAT`.<br>• **Bonus Pioneer Explorer (+35 pct)**: La primele recenzii scrise la un local.<br>• **Bonus Vibe Oracle (+20 pct)**: Dacă vibe-ul ales coincide cu cel dominant! |
-| **Leaderboard Săptămânal Cluj** | ✅ Implementat | Endpoint `GET /api/leaderboard`, podium 3D pentru Top 3 exploratori, contor countdown de resetare săptămânală, ranguri de onoare (*Novice Foodie 🌱, Vibe Hunter 🎯, Master Gourmet 💎, Cluj Legend 👑*). |
-| **Rezervare Masă & Cereri Evenimente Private** | ✅ Implementat | • **Rezervare Standard**: Gratuită, Garanție VIP via Card Bancar (cu simulare Luhn & 3D Secure 2.0) sau **VIP cu 100 Puncte Explorer**.<br>• **Eveniment Privat / Grup Mare (10 - 100+ pers)**: Nuntă, cununie, botez, corporate, aniversare sau contact custom cu servicii opționale (terasă privată, meniu prestabilit, open bar, sonorizare DJ, tort), transmis direct managerului localului cu tichet digital dedicat. |
-| **Autentificare & Profil Utilizator** | ✅ Implementat | Înregistrare / login JWT + **BCrypt**, conturi în **PostgreSQL** / **H2**, roluri (`USER`/`ADMIN`), ban check, portofel de puncte, favorite ❤️. Demo: `alex@cluj.ro` / `password123`. |
-| **Admin Site (Centru de Comandă)** | ✅ Implementat | Panou admin multi-tab: **Utilizatori** (căutare, ban / restaurare, sold puncte), **Rezervări & Evenimente** (vizualizare live rezervări & cereri nunți/corporate) și **RAG Vector Store** (metrici + reindexare instant). Cont: `admin@cluj.ro` / `admin123`. |
-| **Docker + PostgreSQL + H2 Fallback** | ✅ Implementat | `run.bat` și `run.ps1` pornesc instant cu detectare automată Postgres și fallback automat pe H2 in-memory (zero instalări). `docker-compose.yml` inclus. |
-| **RAG pentru Vibe (Cluj Vibe AI)** | ✅ Implementat | • **Hybrid Vector Retrieval**: Vector Store TF-IDF normalizat L2 + Cosine Similarity peste toate cele 398 localuri și recenziile comunității + ontologie bilingvă RO/EN (160+ expresii pentru *fancy, horror, gotic, misterios, rooftop, study, romantic* etc.) + extragere automată de constrângeri (tip, rating minim, bon verificat).<br>• **Generare Dual-Mode**: Integrare **Google Gemini API** (`GEMINI_API_KEY`) cu fallback automat pe **Local Grounded RAG Synthesizer** (funcționează 100% offline/fără cheie, 0 halucinații).<br>• **Reindexare Live & RAG X-Ray**: Reindexare automată la fiecare recenzie/vot nou + inspector transparent `🔬 RAG Trace` (latență ms, scor Cosine/Vibe/Review, tokeni, sincronizare filtre pe hartă + scurtătură `Ctrl+K`). |
-| **Cluj City Insights & Smart Discovery** | ✅ Implementat | Dashboard executiv **📊 City Insights** (pulsul vibe-urilor, histogramă rating-uri, străzi hotspot, top localuri), sortare multi-criteriu (*Relevanță, Rating ★, Cele mai votate, Aproape de centru*), filtru rapid `★ 4.5+`, buton **🎲 Surprinde-mă** și scurtături tastatură (`Ctrl+K`, `/`, `Esc`). |
+### Hartă și explorare spațială
+- Harta folosește stilul Esri World Street Map (stradal) sau Esri World Imagery cu Reference Places (satelit), cu 398 de localuri reale și coordonate preluate din OpenStreetMap.
+- Vibe Crawl: scenarii de tip „Cafea → Prânz → Cocktail”. Pentru fiecare scenariu sunt propuse 3 localuri apropiate și o rută pietonală (OSRM) cu distanța și timpul estimat.
+- Filtrul „Deschis acum” folosește programul din `opening_hours` (OSM) sau un fallback editabil. Pin-urile localurilor închise devin semi-transparente.
+- Clustering pe zone: la zoom mic, pin-urile se grupează pe cartiere sau străzi (de exemplu Piezișă sau Piața Muzeului), cu numărul de localuri și vibe-ul dominant.
+- Locația curentă: controlul de geolocalizare (`maplibregl.GeolocateControl`) centrează harta pe utilizator la pornire.
 
----
+### Vibe-uri
+- Fiecare local afișează o bară procentuală cu cele mai votate 3 vibe-uri și segmentul „Altele”, care însumează 100%. Detaliile apar la hover și la click.
+- Voturile se recalculează imediat după trimiterea unei recenzii cu până la 3 vibe-uri.
+- Caruselul de vibe-uri se derulează cu săgeți, cu rotița mouse-ului sau cu scrollbar.
+- Filtrare pe mai multe vibe-uri, cu comutatorul „Oricare / Toate”.
+- Pin-urile preiau culoarea și pictograma vibe-ului dominant. Legenda este dinamică și permite filtrarea prin click.
 
-## 🏗️ Arhitectura Proiectului
+### Căutare și sortare
+- Căutare unificată după nume, stradă, bucătărie sau vibe-uri, cu selector de vibe-uri pe categorii și un șir cu vibe-urile populare.
+- Sortare după relevanță, rating, numărul de voturi sau distanța față de centru.
+- Filtru rapid pentru rating 4.5 și peste, buton „Surprinde-mă” și scurtături de tastatură: `Ctrl+K`, `/` și `Esc`.
 
-Proiectul adoptă **Layered Architecture (N-tier REST API)** în backend și **Component-Driven Architecture** în frontend:
+### Fișa unui local
+- Fotografii, nume, adresă, specificul culinar, bara procentuală a vibe-urilor, un citat dintr-o recenzie recentă și rating cu stele.
+
+### Recenzii și voturi
+- Panou de recenzii sub formă de notițe lipite pe un tablou sau de listă simplă. Sortare după popularitate, dată sau rating.
+- Recomandarea comunității se afișează pe recenzia cu numărul 1.
+- Selector de rating cu jumătăți de stea (1.0 – 5.0) și widget de vot cu sincronizare live.
+- Fiecare recenzie poate avea mai multe vibe-uri și un bon fiscal scanat.
+- Endpoint-uri: `POST /api/venues/{id}/reviews`, `POST /api/venues/{id}/reviews/{reviewId}/vote` și `POST /api/venues/{id}/vibe-vote`. Mediile ratingurilor se calculează în jumătăți de punct.
+
+### Puncte Explorer și clasament
+- Doar utilizatorii autentificați pot scrie recenzii și pot câștiga puncte.
+- Recenzie standard (+15 puncte): cel mult una per local și per utilizator.
+- Recenzie verificată (+75 puncte la prima, +25 la următoarele): nu are limită, dar necesită un bon fiscal scanat automat, cu ștampila „BON FISCAL VERIFICAT”.
+- Bonus Pioneer Explorer (+35 puncte) pentru primele recenzii scrise la un local.
+- Bonus Vibe Oracle (+20 puncte) când vibe-ul ales coincide cu cel dominant.
+- Clasament săptămânal cu endpoint-ul `GET /api/leaderboard`, podium pentru primii trei, countdown până la resetarea săptămânală și ranguri de onoare: Novice Foodie, Vibe Hunter, Master Gourmet și Cluj Legend.
+
+### Rezervări și evenimente private
+- Rezervare standard, gratuită, sau VIP. Garanția VIP se poate plăti cu card bancar (simulare Luhn și 3D Secure 2.0) sau cu 100 de puncte Explorer.
+- Eveniment privat sau grup mare (10 – 100+ persoane): nuntă, botez, eveniment corporate, aniversare sau o cerere personalizată. Sunt disponibile servicii opționale, precum terasă privată, meniu prestabilit, open bar, DJ sau tort.
+- Cererile ajung direct la managerul localului, sub forma unui tichet digital.
+
+### Cont și profil
+- Înregistrare și autentificare cu JWT, parole criptate cu BCrypt.
+- Conturile se salvează în PostgreSQL sau în H2.
+- Roluri `USER` și `ADMIN`, verificare pentru utilizatorii blocați, portofel de puncte și listă de favorite.
+
+### Administrare
+- Panou admin cu mai multe tab-uri:
+  - Utilizatori: căutare, blocare sau restaurare, sold de puncte.
+  - Rezervări și evenimente: vizualizare live a rezervărilor și a cererilor.
+  - RAG Vector Store: metrici și reindexare instantanee.
+
+### Cluj Vibe AI (RAG)
+- Recuperare hibridă: vector store TF-IDF normalizat L2 cu similaritate cosinus peste toate localurile și recenziile.
+- Ontologie bilingvă RO/EN, cu peste 160 de expresii (de exemplu *fancy*, *horror*, *gotic*, *misterios*, *rooftop*, *study*, *romantic*).
+- Extragere automată de constrângeri: tipul localului, rating minim, bon verificat.
+- Generare dublă: Google Gemini API (variabila `GEMINI_API_KEY`) cu fallback pe un sintetizator RAG local, care funcționează offline, fără cheie.
+- Reindexare automată la fiecare recenzie sau vot nou.
+- Panou RAG Trace cu latența, scorurile, numărul de tokeni și sincronizarea cu filtrele hărții. Se deschide cu `Ctrl+K`.
+
+### City Insights
+- Dashboard cu pulsul vibe-urilor, histogramă de rating-uri, străzi cu cele mai multe localuri și top localuri.
+
+### Rulare și infrastructură
+- Scripturile `run.bat` și `run.ps1` detectează automat PostgreSQL și, dacă nu este pornit, folosesc baza de date H2 in-memory.
+- `docker-compose.yml` pornește aplicația împreună cu PostgreSQL.
+- Plățile Stripe sunt în mod demo. Detalii în secțiunea Stripe de mai jos.
+
+## Arhitectura proiectului
+
+Backend-ul urmează o arhitectură pe straturi (REST API), iar frontend-ul are o arhitectură bazată pe componente.
 
 ```
 map-app/
-├── frontend/                                   # ⚛️ FRONTEND REACT 18 (Vite)
+├── frontend/                                   # Frontend React 18 (Vite)
 │   ├── public/
 │   │   └── venues.json                         # Date statice de fallback
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── Map.jsx                         # Canvas MapLibre GL, GeolocateControl, Popups
-│   │   │   ├── Sidebar.jsx                     # Panou lateral (Search, Stats, Filtre, Carusel Vibe-uri)
-│   │   │   ├── VenueCard.jsx                   # Card de local cu thumbnail foto, vibe-uri, rating
-│   │   │   ├── ReviewPinBoard.jsx              # Tablou plută cu recenzii sticky notes, bon fiscal scanner & puncte
-│   │   │   ├── LeaderboardModal.jsx            # Clasament săptămânal exploratori cu podium și timer reset
-│   │   │   ├── TopNav.jsx                      # Butoane navigație (Leaderboard, Admin, etichete, toggle)
-│   │   │   ├── AdminPanel.jsx                  # Panou administrare (listare utilizatori, ban / restore)
-│   │   │   ├── PaymentReturnBanner.jsx         # Notificare rezultat plată Stripe Checkout
-│   │   │   ├── Legend.jsx                      # Legendă dinamică markeri
-│   │   │   ├── VibeBar.jsx                     # Bară segmentată procentuală (Top 3 + Altele = 100%)
-│   │   │   ├── VibeSelector.jsx                # Combobox 40+ vibe-uri și propunere vibe nou
+│   │   │   ├── Sidebar.jsx                     # Panou lateral (căutare, statistici, filtre, carusel vibe-uri)
+│   │   │   ├── VenueCard.jsx                   # Card de local cu fotografie, vibe-uri, rating
+│   │   │   ├── ReviewPinBoard.jsx              # Tablou cu recenzii, scanare bon fiscal și puncte
+│   │   │   ├── LeaderboardModal.jsx            # Clasament săptămânal cu podium și timer de resetare
+│   │   │   ├── TopNav.jsx                      # Butoane de navigație (Leaderboard, Admin, etichete, toggle)
+│   │   │   ├── AdminPanel.jsx                  # Panou de administrare (utilizatori, blocare, restaurare)
+│   │   │   ├── PaymentReturnBanner.jsx         # Notificare cu rezultatul plății Stripe Checkout
+│   │   │   ├── Legend.jsx                      # Legenda markerelor
+│   │   │   ├── VibeBar.jsx                     # Bară procentuală (top 3 + Altele = 100%)
+│   │   │   ├── VibeSelector.jsx                # Combobox cu 40+ vibe-uri și propunere de vibe nou
 │   │   │   ├── AuthModal.jsx                   # Autentificare și înregistrare JWT
-│   │   │   ├── ProfileModal.jsx                # Profil utilizator, portofel puncte și favorite
-│   │   │   ├── ReservationModal.jsx            # Rezervare masă (gratuită, Stripe Checkout sau 100 pct Explorer)
-│   │   │   ├── RagAssistant.jsx                # ✨ Cluj Vibe AI — Chat RAG cu carduri interactive & RAG X-Ray Trace
-│   │   │   └── CityInsightsModal.jsx           # 📊 Dashboard Analytics Cluj (vibe-uri, rating-uri, străzi hotspot)
+│   │   │   ├── ProfileModal.jsx                # Profil utilizator, portofel de puncte și favorite
+│   │   │   ├── ReservationModal.jsx            # Rezervare (gratuită, Stripe Checkout sau 100 de puncte)
+│   │   │   ├── RagAssistant.jsx                # Cluj Vibe AI: chat RAG cu carduri și RAG Trace
+│   │   │   └── CityInsightsModal.jsx           # Dashboard cu analize pentru Cluj
 │   │   ├── vibesConfig.js                      # Configurația celor 17 vibe-uri și a paletei de bilete
-│   │   ├── App.jsx                             # State management global React
+│   │   ├── App.jsx                             # Starea globală React
 │   │   ├── main.jsx                            # Punct de intrare React
-│   │   └── index.css                           # Slate UI, Glassmorphism & Corkboard CSS
+│   │   └── index.css                           # Stiluri UI, glassmorphism și tablou de corkboard
 │   ├── index.html                              # Șablon HTML
-│   ├── vite.config.js                          # Configurare Vite & proxy API Spring Boot
+│   ├── vite.config.js                          # Configurare Vite și proxy către Spring Boot
 │   └── package.json                            # Dependențe React 18, MapLibre GL
 │
-├── src/main/java/com/mapapp/                   # 🍃 BACKEND SPRING BOOT (Layered REST)
-│   ├── model/                                  # 1. DOMAIN MODELS
-│   │   ├── Venue.java                          # Entitate Local (foto, vibe-uri, recenzii)
-│   │   └── Review.java                         # Entitate Recenzie (autor, rating, culoare bilet, rotire)
-│   ├── repository/                             # 2. REPOSITORY LAYER
-│   │   └── VenueRepository.java                # Gestiune date și recenzii (thread-safe)
-│   ├── service/                                # 3. SERVICE LAYER (Business Logic)
-│   │   ├── VenueService.java                   # Filtrare, căutare, recenzii + reindexare RAG live
-│   │   └── RagService.java                     # Hybrid RAG (TF-IDF Cosine + Ontologie RO/EN + Gemini LLM)
-│   ├── controller/                             # 4. CONTROLLER LAYER (REST Endpoints)
+├── src/main/java/com/mapapp/
+│   ├── model/                                  # 1. Modele de domeniu
+│   │   ├── Venue.java                          # Entitatea local (fotografii, vibe-uri, recenzii)
+│   │   └── Review.java                         # Entitatea recenzie (autor, rating, culoare bilet, rotire)
+│   ├── repository/                             # 2. Stratul de repository
+│   │   └── VenueRepository.java                # Gestiunea datelor și a recenziilor (thread-safe)
+│   ├── service/                                # 3. Stratul de servicii (logica de business)
+│   │   ├── VenueService.java                   # Filtrare, căutare, recenzii și reindexare RAG
+│   │   └── RagService.java                     # RAG hibrid (TF-IDF cosinus, ontologie RO/EN, Gemini)
+│   ├── controller/                             # 4. Stratul de controlere (endpoint-uri REST)
 │   │   ├── VenueController.java                # /api/venues, /api/venues/{id}/reviews (GET, POST)
 │   │   └── RagController.java                  # /api/rag/chat, /api/rag/status, /api/rag/reindex
 │   ├── config/
-│   │   └── CorsConfig.java                     # Configurare CORS pentru dev server
+│   │   └── CorsConfig.java                     # Configurare CORS pentru serverul de dezvoltare
 │   └── MapApplication.java                     # Clasa principală Spring Boot
 │
 └── src/main/resources/
     ├── application.properties
-    └── static/                                 # 5. VIEW (Build-ul React integrat)
+    └── static/                                 # 5. View (build-ul React integrat)
         ├── index.html                          # Bundle HTML Vite
         ├── assets/                             # JavaScript și CSS optimizat
         └── venues.json                         # Baza de date cu 398 de localuri din Cluj
 ```
 
----
+## Cum rulezi proiectul
 
-## 🚀 Cum rulezi proiectul
-
-### Opțiunea 1: Rulare rapidă cu scriptul automat (Recomandat)
-Scriptul `run.bat` detectează automat dacă ai un PostgreSQL pornit. Dacă nu, pornește instantaneu cu baza de date H2 in-memory (fără să necesite vreo instalare suplimentară):
+### Opțiunea 1: Rulare rapidă cu scriptul automat (recomandat)
+Scriptul `run.bat` detectează dacă PostgreSQL este pornit. Dacă nu este, pornește aplicația cu baza de date H2 in-memory, fără instalări suplimentare:
 
 ```powershell
 cd D:\map-app
 .\run.bat
 ```
 
-Sau direct prin Maven cu profilul H2:
+Sau direct prin Maven, cu profilul H2:
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
 ```
 
-Dacă ai PostgreSQL pornit pe portul 5432:
+Dacă PostgreSQL rulează pe portul 5432:
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Deschide în browser:
-👉 **http://localhost:8080** *(folosește `Ctrl + F5` pentru a reîncărca fără cache)*
+Deschide în browser: **http://localhost:8080** (folosește `Ctrl + F5` pentru a reîncărca fără cache).
 
----
-
-### Opțiunea 2: Docker Compose (recomandat pentru Postgres + Stripe)
+### Opțiunea 2: Docker Compose (recomandat pentru PostgreSQL și Stripe)
 
 ```powershell
 cd D:\map-app
@@ -128,39 +168,33 @@ docker compose up --build
 
 Deschide: **http://localhost:8080**
 
-### Opțiunea 3: Vite hot-reload
+### Opțiunea 3: Vite cu hot-reload
 
 ```powershell
 cd D:\map-app\frontend
 npm run dev
 ```
 
-👉 **http://localhost:5173**
-
----
+Deschide: **http://localhost:5173**
 
 ## Conturi seed
 
-| Rol | Email | Parolă |
-| :--- | :--- | :--- |
-| User demo | `alex@cluj.ro` | `password123` |
-| Admin | `admin@cluj.ro` | `admin123` |
+- Utilizator demo: `alex@cluj.ro` / `password123`
+- Administrator: `admin@cluj.ro` / `admin123`
 
----
+## Stripe (demo / test, fără bani reali)
 
-## Stripe (demo / test — fără bani reali)
+VIP-ul plătit prin Stripe rămâne `PENDING_PAYMENT` până când webhook-ul confirmă plata.
 
-VIP Stripe rămâne `PENDING_PAYMENT` până când webhook-ul confirmă plata.
-
-1. Instalează CLI: `winget install --id Stripe.StripeCli -e`
-2. Cu app-ul pe 8080:
+1. Instalează CLI-ul Stripe: `winget install --id Stripe.StripeCli -e`
+2. Cu aplicația pornită pe portul 8080, rulează:
 
 ```powershell
 stripe listen --forward-to localhost:8080/api/payments/webhook --events checkout.session.completed
 ```
 
-3. Copiază `whsec_...` în `.env` → `STRIPE_WEBHOOK_SECRET`, apoi:
+3. Copiază `whsec_...` în `.env`, în variabila `STRIPE_WEBHOOK_SECRET`, apoi rulează:
 `docker compose up -d --force-recreate app`
-4. Card test: `4242 4242 4242 4242`
+4. Card de test: `4242 4242 4242 4242`
 
-Rezervările **gratuite** și **VIP cu puncte** confirmă imediat (fără webhook).
+Rezervările gratuite și cele VIP plătite cu puncte se confirmă imediat, fără webhook.

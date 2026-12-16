@@ -14,6 +14,7 @@ import PaymentReturnBanner from './components/PaymentReturnBanner.jsx';
 import RagAssistant from './components/RagAssistant.jsx';
 import CityInsightsModal from './components/CityInsightsModal.jsx';
 import VibeCrawlPanel from './components/VibeCrawlPanel.jsx';
+import ChristmasModeOverlay from './components/ChristmasModeOverlay.jsx';
 import { calculateVibeBreakdown } from './vibesConfig.js';
 import { loadOpeningHoursOverrides } from './utils/openingHours.js';
 
@@ -39,9 +40,9 @@ export default function App() {
   const [labelsVisible, setLabelsVisible] = useState(true);
   const [mapMode, setMapMode] = useState(() => {
     try {
-      return localStorage.getItem('cluj_map_mode') || 'streets';
+      return localStorage.getItem('cluj_map_mode') || 'satellite';
     } catch {
-      return 'streets';
+      return 'satellite';
     }
   });
   const [recenterCounter, setRecenterCounter] = useState(0);
@@ -91,9 +92,20 @@ export default function App() {
   const [isRagOpen, setIsRagOpen] = useState(false);
   const [ragCompareSeed, setRagCompareSeed] = useState(null);
   const [isVibeCrawlOpen, setIsVibeCrawlOpen] = useState(false);
+  const [isChristmasMode, setIsChristmasMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cluj_christmas_mode');
+      if (saved === 'off') return false;
+      if (saved === 'on') return true;
+      return true; // Holiday Event Mode active by default for December
+    } catch {
+      return true;
+    }
+  });
   const [openNowFilter, setOpenNowFilter] = useState(false);
   const [openingHoursOverrides, setOpeningHoursOverrides] = useState(() => loadOpeningHoursOverrides());
   const [crawlRoute, setCrawlRoute] = useState(null);
+  const [userLocation, setUserLocation] = useState(null);
 
   // Pin Board Modal State
   const [activePinBoardVenue, setActivePinBoardVenue] = useState(null);
@@ -316,7 +328,8 @@ export default function App() {
   };
 
   const handleOpenPinBoard = (venue, tab = 'board') => {
-    setActivePinBoardVenue(venue);
+    const fresh = allVenues.find((v) => Number(v.id) === Number(venue?.id)) || venue;
+    setActivePinBoardVenue(fresh);
     setPinBoardInitialTab(tab);
   };
 
@@ -325,7 +338,8 @@ export default function App() {
   };
 
   const handleOpenReservation = (venue) => {
-    setReservationVenue(venue);
+    const fresh = allVenues.find((v) => Number(v.id) === Number(venue?.id)) || venue;
+    setReservationVenue(fresh);
   };
 
   const handleCloseReservation = () => {
@@ -409,7 +423,7 @@ export default function App() {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    let res = null;
+    let res;
     try {
       res = await fetch(`/api/venues/${venueId}/reviews`, {
         method: 'POST',
@@ -417,17 +431,14 @@ export default function App() {
         body: JSON.stringify(draftReview)
       });
     } catch {
-      // Server unreachable: keep the offline demo behaviour (local-only review)
+      throw new Error('Serverul nu a răspuns. Verifică conexiunea și încearcă din nou.');
     }
 
-    let newReview = draftReview;
-    if (res) {
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || 'Recenzia nu a putut fi salvată. Încearcă din nou.');
-      }
-      newReview = { ...draftReview, ...data };
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Recenzia nu a putut fi salvată. Încearcă din nou.');
     }
+    const newReview = { ...draftReview, ...data };
 
     // Credit points to local user state
     if (currentUser) {
@@ -541,6 +552,26 @@ export default function App() {
     return newReview;
   };
 
+  // Sync review upvote/downvote counts back into allVenues so reopening PinBoard stays up-to-date
+  const handleReviewVoted = (venueId, savedReview) => {
+    if (!savedReview?.id) return;
+    const patchList = (list) =>
+      (list || []).map((r) =>
+        r.id === savedReview.id
+          ? { ...r, upvotes: savedReview.upvotes, downvotes: savedReview.downvotes }
+          : r
+      );
+    setAllVenues((prev) =>
+      prev.map((v) => (Number(v.id) === Number(venueId) ? { ...v, reviews: patchList(v.reviews) } : v))
+    );
+    setActivePinBoardVenue((prev) =>
+      prev && Number(prev.id) === Number(venueId) ? { ...prev, reviews: patchList(prev.reviews) } : prev
+    );
+    setSelectedVenue((prev) =>
+      prev && Number(prev.id) === Number(venueId) ? { ...prev, reviews: patchList(prev.reviews) } : prev
+    );
+  };
+
   const handleReservationSuccess = (reservation) => {
     if (reservation.paymentType === 'VIP_POINTS_REDEEMED' || reservation.paymentType === 'VIP_POINTS') {
       if (currentUser) {
@@ -566,8 +597,18 @@ export default function App() {
     setRecenterCounter((prev) => prev + 1);
   };
 
+  const handleToggleChristmasMode = () => {
+    setIsChristmasMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('cluj_christmas_mode', next ? 'on' : 'off');
+      } catch {}
+      return next;
+    });
+  };
+
   return (
-    <KonstaApp theme="ios" dark safeAreas={false} className="app-container">
+    <KonstaApp theme="ios" dark safeAreas={false} className={`app-container ${isChristmasMode ? 'christmas-mode' : ''}`}>
       <ClujMap
         allVenues={allVenues}
         visibleVenues={filteredVenues}
@@ -586,6 +627,7 @@ export default function App() {
         onOpeningHoursChange={setOpeningHoursOverrides}
         crawlRoute={crawlRoute}
         crawlStopIds={(crawlRoute?.stops || []).map((s) => s.venue.id)}
+        onUserLocation={setUserLocation}
       />
 
       <Sidebar
@@ -642,7 +684,11 @@ export default function App() {
         onToggleOpenNow={() => setOpenNowFilter((prev) => !prev)}
         isVibeCrawlOpen={isVibeCrawlOpen}
         onToggleVibeCrawl={() => setIsVibeCrawlOpen((prev) => !prev)}
+        isChristmasMode={isChristmasMode}
+        onToggleChristmasMode={handleToggleChristmasMode}
       />
+
+      <ChristmasModeOverlay active={isChristmasMode} />
 
       <VibeCrawlPanel
         isOpen={isVibeCrawlOpen}
@@ -650,11 +696,36 @@ export default function App() {
         venues={filteredVenues.length > 0 ? filteredVenues : allVenues}
         customVibes={customVibes}
         openNowOnly={openNowFilter}
+        crawlRoute={crawlRoute}
+        userLocation={userLocation}
+        onUserLocation={setUserLocation}
         onCrawlReady={setCrawlRoute}
         onClearCrawl={() => setCrawlRoute(null)}
         onSelectVenue={handleSelectVenue}
         onHoursUpdated={setOpeningHoursOverrides}
       />
+
+      {crawlRoute && !isVibeCrawlOpen && (
+        <div className="vibe-crawl-floating-hud" role="status">
+          <span className="vibe-crawl-hud-label">
+            🚶 Traseu activ: <strong>{crawlRoute.scenario?.label || 'Vibe Crawl'}</strong> ({crawlRoute.stops?.length || 0} opriri)
+          </span>
+          <button
+            type="button"
+            className="vibe-crawl-hud-btn"
+            onClick={() => setIsVibeCrawlOpen(true)}
+          >
+            Detalii
+          </button>
+          <button
+            type="button"
+            className="vibe-crawl-hud-clear"
+            onClick={() => setCrawlRoute(null)}
+          >
+            ✕ Șterge traseul
+          </button>
+        </div>
+      )}
 
       <PaymentReturnBanner />
 
@@ -711,6 +782,7 @@ export default function App() {
           initialTab={pinBoardInitialTab}
           onClose={handleClosePinBoard}
           onAddReview={handleAddReview}
+          onReviewVoted={handleReviewVoted}
           customVibes={customVibes}
           onAddCustomVibe={handleAddCustomVibe}
           currentUser={currentUser}
@@ -767,6 +839,42 @@ export default function App() {
             prev.some((v) => v.id === venue.id) ? prev : [...prev, venue]
           )
         }
+        onReceiptModerated={(updated) => {
+          if (!updated?.venueId || !updated?.reviewId) return;
+          setAllVenues((prev) =>
+            prev.map((v) => {
+              if (v.id !== updated.venueId || !Array.isArray(v.reviews)) return v;
+              if (updated.receiptStatus === 'REJECTED') {
+                return {
+                  ...v,
+                  reviews: v.reviews.filter((r) => r.id !== updated.reviewId)
+                };
+              }
+              return {
+                ...v,
+                reviews: v.reviews.map((r) =>
+                  r.id === updated.reviewId
+                    ? {
+                        ...r,
+                        isTrusted: updated.isTrusted,
+                        receiptStatus: updated.receiptStatus,
+                        pointsEarned: updated.pointsEarned
+                      }
+                    : r
+                )
+              };
+            })
+          );
+          if (currentUser && updated.userId === currentUser.id) {
+            const token = localStorage.getItem('cluj_auth_token');
+            if (token) {
+              fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((fresh) => { if (fresh) setCurrentUser(fresh); })
+                .catch(() => {});
+            }
+          }
+        }}
       />
     </KonstaApp>
   );

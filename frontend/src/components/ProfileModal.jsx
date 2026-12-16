@@ -164,7 +164,15 @@ export default function ProfileModal(props = {}) {
                   <div key={r.id} className="reservation-card-ticket">
                     <div className="ticket-left">
                       <div className="ticket-code">{r.id}</div>
-                      <span className="ticket-status-pill">Confirmat</span>
+                      <span className="ticket-status-pill">
+                        {r.paymentType === 'CUSTOM_INQUIRY'
+                          ? 'Solicitare Eveniment'
+                          : r.status === 'PENDING_PAYMENT'
+                            ? 'Plată în așteptare'
+                            : r.status === 'CANCELLED'
+                              ? 'Anulat'
+                              : 'Confirmat'}
+                      </span>
                       <h3>{r.venueName}</h3>
                       <div className="ticket-details">
                         <span>Data: <strong>{r.date}</strong></span>
@@ -172,7 +180,11 @@ export default function ProfileModal(props = {}) {
                         <span>Oaspeți: <strong>{r.partySize} persoane</strong></span>
                         <span>Zonă: <strong>{r.seatingArea}</strong></span>
                       </div>
-                      {r.paymentType === 'DEPOSIT_PAID' ? (
+                      {r.paymentType === 'CUSTOM_INQUIRY' ? (
+                        <div className="ticket-payment-badge points">
+                          🥂 Cerere eveniment privat / grup mare (trimisă către manager)
+                        </div>
+                      ) : r.paymentType === 'DEPOSIT_PAID' ? (
                         <div className="ticket-payment-badge paid">
                           Garanție masă: <strong>{r.depositAmount} RON</strong>{' '}
                           {r.paymentStatus === 'PENDING'

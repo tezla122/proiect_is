@@ -29,6 +29,11 @@ public class Review {
     // Set by the server when the review is saved (epoch millis); clients can't send it (no backdating)
     @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
     private long createdAt = 0;
+    // Server-controlled receipt moderation status: "PENDING", "APPROVED", "REJECTED", or null for standard reviews
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    private String receiptStatus;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private int receiptBonusPoints = 0;
 
     public Review() {
     }
@@ -215,6 +220,22 @@ public class Review {
 
     public void setDownvotes(int downvotes) {
         this.downvotes = downvotes;
+    }
+
+    public String getReceiptStatus() {
+        return receiptStatus;
+    }
+
+    public void setReceiptStatus(String receiptStatus) {
+        this.receiptStatus = receiptStatus;
+    }
+
+    public int getReceiptBonusPoints() {
+        return receiptBonusPoints;
+    }
+
+    public void setReceiptBonusPoints(int receiptBonusPoints) {
+        this.receiptBonusPoints = receiptBonusPoints;
     }
 }
 

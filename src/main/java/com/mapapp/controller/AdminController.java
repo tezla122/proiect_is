@@ -95,4 +95,45 @@ public class AdminController {
             return ApiErrors.badRequest(e.getMessage());
         }
     }
+
+    @GetMapping("/receipts")
+    public ResponseEntity<?> listReceipts(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String adminId = requireAdmin(authHeader);
+        if (adminId == null) return ApiErrors.unauthorized();
+        if ("FORBIDDEN".equals(adminId)) return ApiErrors.forbidden(ADMIN_ONLY);
+
+        return ResponseEntity.ok(venueService.listReceiptsForAdmin());
+    }
+
+    @PostMapping("/receipts/{venueId}/{reviewId}/approve")
+    public ResponseEntity<?> approveReceipt(
+            @PathVariable int venueId,
+            @PathVariable String reviewId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String adminId = requireAdmin(authHeader);
+        if (adminId == null) return ApiErrors.unauthorized();
+        if ("FORBIDDEN".equals(adminId)) return ApiErrors.forbidden(ADMIN_ONLY);
+
+        try {
+            return ResponseEntity.ok(venueService.moderateReceipt(venueId, reviewId, true));
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.badRequest(e.getMessage());
+        }
+    }
+
+    @PostMapping("/receipts/{venueId}/{reviewId}/reject")
+    public ResponseEntity<?> rejectReceipt(
+            @PathVariable int venueId,
+            @PathVariable String reviewId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String adminId = requireAdmin(authHeader);
+        if (adminId == null) return ApiErrors.unauthorized();
+        if ("FORBIDDEN".equals(adminId)) return ApiErrors.forbidden(ADMIN_ONLY);
+
+        try {
+            return ResponseEntity.ok(venueService.moderateReceipt(venueId, reviewId, false));
+        } catch (IllegalArgumentException e) {
+            return ApiErrors.badRequest(e.getMessage());
+        }
+    }
 }

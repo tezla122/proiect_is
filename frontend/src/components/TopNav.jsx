@@ -27,7 +27,9 @@ export default function TopNav(props = {}) {
     openNowFilter = false,
     onToggleOpenNow = () => {},
     isVibeCrawlOpen = false,
-    onToggleVibeCrawl = () => {}
+    onToggleVibeCrawl = () => {},
+    isChristmasMode = false,
+    onToggleChristmasMode = () => {}
   } = props || {};
 
   const favList = favoriteIds || currentUser?.favorites || [];
@@ -63,6 +65,15 @@ export default function TopNav(props = {}) {
       {mapMode === 'satellite' && (
         <ToolButton onClick={onToggleLabels} aria-pressed={labelsVisible} title="Etichete străzi">Străzi</ToolButton>
       )}
+      <ToolButton
+        className="map-tool--christmas"
+        onClick={onToggleChristmasMode}
+        aria-pressed={isChristmasMode}
+        title={isChristmasMode ? 'Dezactivează atmosfera de Crăciun' : 'Activează atmosfera de Crăciun (zăpadă & luminițe)'}
+      >
+        <span aria-hidden="true">{isChristmasMode ? '🎄' : '❄️'}</span>
+        <span>Crăciun</span>
+      </ToolButton>
       {isAdmin && <ToolButton onClick={onOpenAdmin}>Admin</ToolButton>}
       {currentUser ? (
         <ToolButton onClick={onOpenProfile} title="Profil" aria-label={`Profil ${currentUser.name}, ${userPoints} puncte, ${favoriteCount} favorite`}>
@@ -78,10 +89,20 @@ export default function TopNav(props = {}) {
   );
 
   return (
-    <header className="map-taskbar">
+    <header className={`map-taskbar ${isChristmasMode ? 'map-taskbar--christmas' : ''}`}>
       <h1 className="map-taskbar-brand">
-        <img className="map-taskbar-brand-icon" src="/icon.jpeg" width="26" height="26" alt="" aria-hidden="true" />
+        <i className="map-taskbar-logo-wrap">
+          <img className="map-taskbar-brand-icon" src="/icon.jpeg" width="26" height="26" alt="" aria-hidden="true" />
+          {isChristmasMode && (
+            <svg className="xmas-santa-hat" viewBox="0 0 32 24" width="23" height="18" aria-hidden="true">
+              <path d="M4 18 C7 6, 17 2, 26 9 C21 9, 18 13, 21 18 Z" fill="#dc2626" stroke="#991b1b" strokeWidth="1" />
+              <rect x="2" y="16" width="21" height="5" rx="2.5" fill="#ffffff" />
+              <circle cx="27" cy="10" r="3.4" fill="#ffffff" />
+            </svg>
+          )}
+        </i>
         <span>Vibezzz</span>
+        {isChristmasMode && <em className="xmas-brand-badge">❄️ Crăciun</em>}
       </h1>
       {controls}
     </header>

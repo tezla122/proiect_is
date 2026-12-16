@@ -735,7 +735,7 @@ export default function RagAssistant(props = {}) {
         <div className="rag-drawer-panel" role="dialog" aria-label="Cluj Vibe AI">
           <div className="rag-drawer-header">
             <div className="rag-header-left">
-              <div className="rag-avatar-orb" aria-hidden="true" />
+              <div className="rag-avatar-orb" aria-hidden="true">✨</div>
               <div>
                 <div className="rag-title-row">
                   <h3>Cluj Vibe AI</h3>

@@ -44,6 +44,19 @@ public class UserPointsService {
         return true;
     }
 
+    @Transactional
+    public Optional<User> revokeReceiptBonus(String userId, int pointsToRevoke, boolean wasPioneer) {
+        if (userId == null || userId.isBlank()) {
+            return Optional.empty();
+        }
+        Optional<User> opt = userRepository.findById(userId);
+        opt.ifPresent(u -> {
+            u.revokeReceiptBonus(pointsToRevoke, wasPioneer);
+            userRepository.save(u);
+        });
+        return opt;
+    }
+
     public List<LeaderboardEntry> getWeeklyLeaderboard(String currentUserId) {
         List<User> list = new ArrayList<>(userRepository.findAll());
         list.sort(Comparator

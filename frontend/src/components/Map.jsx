@@ -41,14 +41,18 @@ export default function ClujMap(props = {}) {
     openingHoursOverrides = {},
     onOpeningHoursChange = () => {},
     crawlRoute = null,
-    crawlStopIds = []
+    crawlStopIds = [],
+    onUserLocation = () => {}
   } = props || {};
 
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef(new window.Map());
   const activePopupRef = useRef(null);
+  const activePopupVenueIdRef = useRef(null);
   const openPopupRef = useRef(null);
+  const onUserLocationRef = useRef(onUserLocation);
+  onUserLocationRef.current = onUserLocation;
   const crawlActive = (crawlStopIds || []).length > 0;
   useEffect(() => {
     if (mapRef.current) return;
@@ -179,6 +183,14 @@ export default function ClujMap(props = {}) {
       trackUserLocation: true,
       showUserLocation: true
     });
+    geolocate.on('geolocate', (pos) => {
+      if (pos?.coords && typeof pos.coords.latitude === 'number' && typeof pos.coords.longitude === 'number') {
+        onUserLocationRef.current?.({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        });
+      }
+    });
     map.addControl(geolocate, 'top-right');
 
     const handleResize = () => {
@@ -288,10 +300,11 @@ export default function ClujMap(props = {}) {
       }
     };
 
-    if (map.isStyleLoaded()) {
+    // Apply layer visibility immediately whenever layers exist (isStyleLoaded() is false while tiles stream!)
+    if (map.getLayer && map.getLayer('streets-layer')) {
       updateLayers();
     } else {
-      map.once('styledata', updateLayers);
+      map.once('load', updateLayers);
     }
   }, [mapMode, labelsVisible]);
 
@@ -324,7 +337,7 @@ export default function ClujMap(props = {}) {
       }
     };
 
-    if (map.isStyleLoaded()) {
+    if (map.getSource && map.getSource(ROUTE_SOURCE)) {
       applyRoute();
     } else {
       map.once('load', applyRoute);
@@ -388,6 +401,14 @@ export default function ClujMap(props = {}) {
 
       markersRef.current.set(venue.id, { marker, element: el, venue });
     });
+
+    // If a popup is currently open, refresh it with the updated venue (so new reviews & counts appear immediately!)
+    if (activePopupRef.current && activePopupVenueIdRef.current != null && openPopupRef.current) {
+      const refreshed = allVenues.find((v) => Number(v.id) === Number(activePopupVenueIdRef.current));
+      if (refreshed) {
+        openPopupRef.current(refreshed);
+      }
+    }
   }, [allVenues, customVibes]);
 
   useEffect(() => {
@@ -404,7 +425,9 @@ export default function ClujMap(props = {}) {
       element.style.display = isVisible ? 'block' : 'none';
       element.classList.toggle('marker-closed', !!dimClosed);
       element.classList.toggle('marker-crawl-stop', inCrawl);
-      element.style.opacity = dimClosed ? '0.32' : '1';
+      // Note: Do NOT set element.style.opacity on MapLibre's root marker element because
+      // MapLibre overwrites root opacity on every zoom/pan in Marker._update().
+      // Visual dimming is applied cleanly to .marker-inner via CSS (.venue-marker.marker-closed .marker-inner).
 
       const badge = element.querySelector('.crawl-stop-badge');
       if (badge) {
@@ -418,7 +441,7 @@ export default function ClujMap(props = {}) {
         }
       }
     });
-  }, [visibleVenues, openNowFilter, openingHoursOverrides, crawlStopIds]);
+  }, [allVenues, customVibes, visibleVenues, openNowFilter, openingHoursOverrides, crawlStopIds]);
 
   useEffect(() => {
     if (!selectedVenue || !mapRef.current) return;
@@ -589,6 +612,13 @@ export default function ClujMap(props = {}) {
       .setDOMContent(popupNode)
       .addTo(map);
 
+    activePopupVenueIdRef.current = venue.id;
+    popup.on('close', () => {
+      if (activePopupRef.current === popup) {
+        activePopupRef.current = null;
+        activePopupVenueIdRef.current = null;
+      }
+    });
     activePopupRef.current = popup;
   };
 

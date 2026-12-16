@@ -25,10 +25,14 @@ export default function AdminPanel(props = {}) {
     isOpen = false,
     onClose = () => {},
     currentUser = null,
-    onVenueCreated = () => {}
+    onVenueCreated = () => {},
+    onReceiptModerated = () => {}
   } = props || {};
-  const [activeTab, setActiveTab] = useState('users'); // 'users' | 'reservations' | 'venues' | 'rag'
+  const [activeTab, setActiveTab] = useState('users'); // 'users' | 'receipts' | 'reservations' | 'venues' | 'rag'
   const [users, setUsers] = useState([]);
+  const [receipts, setReceipts] = useState([]);
+  const [receiptFilter, setReceiptFilter] = useState('PENDING'); // 'PENDING' | 'APPROVED' | 'REJECTED' | 'ALL'
+  const [zoomReceipt, setZoomReceipt] = useState(null);
   const [reservations, setReservations] = useState([]);
   const [ragStats, setRagStats] = useState(null);
   const [userSearch, setUserSearch] = useState('');
@@ -46,10 +50,11 @@ export default function AdminPanel(props = {}) {
     setLoading(true);
     setError('');
     try {
-      const [usersRes, resvRes, ragRes] = await Promise.all([
+      const [usersRes, resvRes, ragRes, receiptsRes] = await Promise.all([
         fetch('/api/admin/users', { headers: { Authorization: `Bearer ${token}` } }),
         fetch('/api/reservations', { headers: { Authorization: `Bearer ${token}` } }),
-        fetch('/api/rag/status')
+        fetch('/api/rag/status'),
+        fetch('/api/admin/receipts', { headers: { Authorization: `Bearer ${token}` } })
       ]);
 
       const usersData = await usersRes.json();
@@ -62,6 +67,10 @@ export default function AdminPanel(props = {}) {
       }
       if (ragRes.ok) {
         setRagStats(await ragRes.json());
+      }
+      if (receiptsRes.ok) {
+        const receiptsData = await receiptsRes.json();
+        setReceipts(Array.isArray(receiptsData) ? receiptsData : []);
       }
     } catch (err) {
       setError(err.message || 'Eroare la încărcare.');
@@ -92,6 +101,37 @@ export default function AdminPanel(props = {}) {
       setUsers((prev) => prev.map((u) => (u.id === data.id ? data : u)));
     } catch (err) {
       setError(err.message || 'Eroare.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleModerateReceipt = async (receipt, decision) => {
+    const token = localStorage.getItem('cluj_auth_token');
+    const key = `${receipt.venueId}:${receipt.reviewId}`;
+    setBusyId(key);
+    setError('');
+    try {
+      const res = await fetch(`/api/admin/receipts/${receipt.venueId}/${receipt.reviewId}/${decision}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Validarea bonului a eșuat.');
+      setReceipts((prev) =>
+        prev.map((r) => (r.reviewId === data.reviewId && r.venueId === data.venueId ? data : r))
+      );
+      onReceiptModerated(data);
+      // Refresh user points if rejected (clawback)
+      if (decision === 'reject') {
+        const usersRes = await fetch('/api/admin/users', { headers: { Authorization: `Bearer ${token}` } });
+        if (usersRes.ok) {
+          const usersData = await usersRes.json();
+          if (Array.isArray(usersData)) setUsers(usersData);
+        }
+      }
+    } catch (err) {
+      setError(err.message || 'Eroare la validarea bonului.');
     } finally {
       setBusyId(null);
     }
@@ -188,6 +228,12 @@ export default function AdminPanel(props = {}) {
   const activeCount = users.filter((u) => !u.banned).length;
   const bannedCount = users.filter((u) => u.banned).length;
   const eventInquiriesCount = reservations.filter((r) => r.paymentType === 'CUSTOM_INQUIRY').length;
+  const pendingReceiptsCount = receipts.filter((r) => r.receiptStatus === 'PENDING').length;
+  const approvedReceiptsCount = receipts.filter((r) => r.receiptStatus === 'APPROVED').length;
+  const rejectedReceiptsCount = receipts.filter((r) => r.receiptStatus === 'REJECTED').length;
+  const filteredReceipts = receipts.filter((r) =>
+    receiptFilter === 'ALL' ? true : r.receiptStatus === receiptFilter
+  );
 
   return (
     <div className="admin-overlay" onClick={onClose}>
@@ -206,6 +252,7 @@ export default function AdminPanel(props = {}) {
 
           <div className="admin-kpi-strip">
             <div className="admin-kpi"><span>Utilizatori</span><strong>{users.length}</strong><small>{activeCount} activi, {bannedCount} suspendați</small></div>
+            <div className="admin-kpi"><span>Bonuri de validat</span><strong>{pendingReceiptsCount}</strong><small>{approvedReceiptsCount} aprobate, {rejectedReceiptsCount} respinse</small></div>
             <div className="admin-kpi"><span>Rezervări</span><strong>{reservations.length}</strong><small>{eventInquiriesCount} cereri de evenimente</small></div>
             <div className="admin-kpi"><span>Index RAG</span><strong>{ragStats?.indexedVenues || 398}</strong><small>{ragStats?.vocabularySize || '—'} termeni</small></div>
           </div>
@@ -213,6 +260,9 @@ export default function AdminPanel(props = {}) {
           <div className="admin-tabs-bar">
             <button type="button" className={`admin-tab-btn ${activeTab === 'users' ? 'active' : ''}`} onClick={() => setActiveTab('users')}>
               Utilizatori ({users.length})
+            </button>
+            <button type="button" className={`admin-tab-btn ${activeTab === 'receipts' ? 'active' : ''}`} onClick={() => setActiveTab('receipts')}>
+              🧾 Bonuri de validat {pendingReceiptsCount > 0 ? <span className="admin-pending-pill">{pendingReceiptsCount}</span> : `(${receipts.length})`}
             </button>
             <button type="button" className={`admin-tab-btn ${activeTab === 'reservations' ? 'active' : ''}`} onClick={() => setActiveTab('reservations')}>
               Rezervări și evenimente ({reservations.length})
@@ -301,6 +351,131 @@ export default function AdminPanel(props = {}) {
                 </tbody>
               </table>
             </div>
+          </div>
+        ) : activeTab === 'receipts' ? (
+          <div className="admin-tab-body">
+            <div className="admin-receipt-filters">
+              <button
+                type="button"
+                className={`admin-filter-pill ${receiptFilter === 'PENDING' ? 'active' : ''}`}
+                onClick={() => setReceiptFilter('PENDING')}
+              >
+                ⏳ În așteptare ({pendingReceiptsCount})
+              </button>
+              <button
+                type="button"
+                className={`admin-filter-pill ${receiptFilter === 'APPROVED' ? 'active' : ''}`}
+                onClick={() => setReceiptFilter('APPROVED')}
+              >
+                ✓ Aprobate ({approvedReceiptsCount})
+              </button>
+              <button
+                type="button"
+                className={`admin-filter-pill ${receiptFilter === 'REJECTED' ? 'active' : ''}`}
+                onClick={() => setReceiptFilter('REJECTED')}
+              >
+                ✕ Respinse ({rejectedReceiptsCount})
+              </button>
+              <button
+                type="button"
+                className={`admin-filter-pill ${receiptFilter === 'ALL' ? 'active' : ''}`}
+                onClick={() => setReceiptFilter('ALL')}
+              >
+                Toate ({receipts.length})
+              </button>
+            </div>
+
+            {filteredReceipts.length === 0 ? (
+              <div className="admin-loading">
+                {receiptFilter === 'PENDING'
+                  ? 'Nu există bonuri în așteptare de validare. Când un utilizator încarcă un bon fiscal la o recenzie, acesta apare automat aici.'
+                  : 'Nu există bonuri în această categorie.'}
+              </div>
+            ) : (
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Bon</th>
+                      <th>Local</th>
+                      <th>Autor</th>
+                      <th>Recenzie</th>
+                      <th>Status</th>
+                      <th>Acțiuni</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredReceipts.map((r) => {
+                      const key = `${r.venueId}:${r.reviewId}`;
+                      const isPending = r.receiptStatus === 'PENDING';
+                      return (
+                        <tr key={key}>
+                          <td>
+                            {r.receiptImageUrl ? (
+                              <button
+                                type="button"
+                                className="admin-receipt-thumb-btn"
+                                title="Click pentru zoom pe bon"
+                                onClick={() => setZoomReceipt(r)}
+                              >
+                                <img src={r.receiptImageUrl} alt="Bon fiscal" className="admin-receipt-thumb" />
+                              </button>
+                            ) : (
+                              <span className="admin-muted">—</span>
+                            )}
+                          </td>
+                          <td>
+                            <strong>{r.venueName}</strong>
+                            <br />
+                            <small className="admin-muted">{r.rating}★ · {r.date}</small>
+                          </td>
+                          <td>
+                            {r.author}
+                            <br />
+                            <small className="admin-muted">+{r.pointsEarned} pct</small>
+                          </td>
+                          <td className="admin-receipt-comment">{r.comment}</td>
+                          <td>
+                            {r.receiptStatus === 'PENDING' ? (
+                              <span className="status-pill pending">⏳ În așteptare</span>
+                            ) : r.receiptStatus === 'APPROVED' ? (
+                              <span className="status-pill active">✓ Validat</span>
+                            ) : (
+                              <span className="status-pill banned">✕ Respins</span>
+                            )}
+                          </td>
+                          <td>
+                            {isPending ? (
+                              <div className="admin-receipt-actions">
+                                <button
+                                  type="button"
+                                  className="admin-action-btn restore"
+                                  disabled={busyId === key}
+                                  onClick={() => handleModerateReceipt(r, 'approve')}
+                                >
+                                  {busyId === key ? '...' : '✓ Aprobă'}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="admin-action-btn ban"
+                                  disabled={busyId === key}
+                                  title="Respinge bonul, elimină ștampila și retrage punctele bonus"
+                                  onClick={() => handleModerateReceipt(r, 'reject')}
+                                >
+                                  {busyId === key ? '...' : '✕ Respinge'}
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="admin-muted">Verificat</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         ) : activeTab === 'reservations' ? (
           <div className="admin-tab-body">
@@ -497,6 +672,45 @@ export default function AdminPanel(props = {}) {
           </div>
         )}
       </div>
+
+      {zoomReceipt && (
+        <div className="admin-receipt-lightbox" onClick={() => setZoomReceipt(null)}>
+          <div className="admin-receipt-lightbox-card" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-receipt-lightbox-head">
+              <div>
+                <strong>🧾 Bon fiscal — {zoomReceipt.venueName}</strong>
+                <small> · {zoomReceipt.author} ({zoomReceipt.rating}★)</small>
+              </div>
+              <button type="button" className="admin-close-btn" onClick={() => setZoomReceipt(null)}>✕</button>
+            </div>
+            <img src={zoomReceipt.receiptImageUrl} alt="Bon fiscal mărit" className="admin-receipt-lightbox-img" />
+            {zoomReceipt.receiptStatus === 'PENDING' && (
+              <div className="admin-receipt-lightbox-actions">
+                <button
+                  type="button"
+                  className="admin-action-btn restore"
+                  onClick={async () => {
+                    await handleModerateReceipt(zoomReceipt, 'approve');
+                    setZoomReceipt(null);
+                  }}
+                >
+                  ✓ Aprobă bonul
+                </button>
+                <button
+                  type="button"
+                  className="admin-action-btn ban"
+                  onClick={async () => {
+                    await handleModerateReceipt(zoomReceipt, 'reject');
+                    setZoomReceipt(null);
+                  }}
+                >
+                  ✕ Respinge și retrage punctele bonus
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

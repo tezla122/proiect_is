@@ -20,6 +20,8 @@ public class VenueRepository {
     private final Map<Integer, List<Review>> venueReviews = new ConcurrentHashMap<>();
     // reviewId -> (userId -> "up" | "down"): at most one vote per user per review
     private final Map<String, Map<String, String>> reviewVotesByUser = new ConcurrentHashMap<>();
+    // Audit log of rejected receipt reviews (removed from public venues, visible only to Admins)
+    private final List<Review> rejectedReceiptAudit = new CopyOnWriteArrayList<>();
 
     // Curated high-res Unsplash restaurant & cafe ambiance images
     private static final String[] RESTAURANT_IMAGES = {
@@ -222,6 +224,38 @@ public class VenueRepository {
 
     public List<Review> getReviewsForVenue(int venueId) {
         return venueReviews.getOrDefault(venueId, Collections.emptyList());
+    }
+
+    public Optional<Review> findReview(int venueId, String reviewId) {
+        if (reviewId == null || reviewId.isBlank()) return Optional.empty();
+        return venueReviews.getOrDefault(venueId, Collections.emptyList()).stream()
+                .filter(r -> reviewId.equals(r.getId()))
+                .findFirst();
+    }
+
+    public List<Review> findAllReceiptReviews() {
+        List<Review> active = venueReviews.values().stream()
+                .flatMap(List::stream)
+                .filter(r -> (r.getReceiptImageUrl() != null && !r.getReceiptImageUrl().isBlank())
+                        || r.getReceiptStatus() != null)
+                .collect(Collectors.toList());
+        List<Review> combined = new ArrayList<>(active);
+        combined.addAll(rejectedReceiptAudit);
+        combined.sort(Comparator
+                .comparingInt((Review r) -> "PENDING".equals(r.getReceiptStatus()) ? 0 : 1)
+                .thenComparing(Comparator.comparingLong(Review::getCreatedAt).reversed()));
+        return combined;
+    }
+
+    public boolean removeReviewAndArchiveRejection(int venueId, Review review) {
+        if (review == null || review.getId() == null) return false;
+        List<Review> list = venueReviews.get(venueId);
+        boolean removed = list != null && list.removeIf(r -> review.getId().equals(r.getId()));
+        findById(venueId).ifPresent(v -> v.removeReview(review.getId()));
+        if (removed) {
+            rejectedReceiptAudit.add(0, review);
+        }
+        return removed;
     }
 
     public Venue recordVibeVote(int venueId, String vibe) {

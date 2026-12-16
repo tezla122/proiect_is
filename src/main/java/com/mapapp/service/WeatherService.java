@@ -2,6 +2,7 @@ package com.mapapp.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -13,6 +14,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -25,8 +27,9 @@ public class WeatherService {
     public static final ZoneId CLUJ_ZONE = ZoneId.of("Europe/Bucharest");
     private static final double CLUJ_LAT = 46.7712;
     private static final double CLUJ_LON = 23.6236;
-    private static final long CACHE_TTL_MS = 20L * 60L * 1000L; // 20 minutes
-    private static final Duration HTTP_TIMEOUT = Duration.ofMillis(2000);
+    private static final long CACHE_TTL_MS = 20L * 60L * 1000L; // 20 minutes for live weather
+    private static final long FALLBACK_TTL_MS = 30L * 1000L;    // 30 seconds retry when fallback was used
+    private static final Duration HTTP_TIMEOUT = Duration.ofMillis(6000);
 
     public enum WeatherState {
         SUNNY_WARM, RAINY_COLD, MILD, SNOW_FREEZING
@@ -108,13 +111,25 @@ public class WeatherService {
             .build();
     private final AtomicReference<CacheEntry> cache = new AtomicReference<>();
 
-    /** Always returns a usable snapshot; never throws; never blocks > ~2s. */
+    @PostConstruct
+    void warmUpAsync() {
+        CompletableFuture.runAsync(() -> {
+            ContextSnapshot live = fetchLiveOrNull();
+            if (live != null) {
+                cache.set(new CacheEntry(live, System.currentTimeMillis()));
+            }
+        });
+    }
+
+    /** Always returns a usable snapshot; never throws; retries quickly if last result was fallback. */
     public ContextSnapshot getContextSnapshot() {
         CacheEntry cached = cache.get();
         long now = System.currentTimeMillis();
-        if (cached != null && (now - cached.fetchedAtMs) < CACHE_TTL_MS) {
-            // Refresh time slot even when weather is cached
-            return withFreshTimeSlot(cached.snapshot);
+        if (cached != null) {
+            long ttl = cached.snapshot.isFromLiveApi() ? CACHE_TTL_MS : FALLBACK_TTL_MS;
+            if ((now - cached.fetchedAtMs) < ttl) {
+                return withFreshTimeSlot(cached.snapshot);
+            }
         }
 
         ContextSnapshot live = fetchLiveOrNull();
@@ -123,7 +138,7 @@ public class WeatherService {
             return live;
         }
 
-        if (cached != null) {
+        if (cached != null && cached.snapshot.isFromLiveApi()) {
             return withFreshTimeSlot(cached.snapshot);
         }
 
@@ -208,7 +223,7 @@ public class WeatherService {
                 || wmoCode == 61 || wmoCode == 63 || wmoCode == 65
                 || wmoCode == 80 || wmoCode == 81 || wmoCode == 82
                 || wmoCode == 95 || wmoCode == 96 || wmoCode == 99;
-        if (rainy || (tempC < 10 && precipMm > 0)) {
+        if (rainy || tempC <= 5.0 || (tempC < 10 && precipMm > 0)) {
             return WeatherState.RAINY_COLD;
         }
         if (tempC > 18 && precipMm < 0.1 && wmoCode <= 2) {

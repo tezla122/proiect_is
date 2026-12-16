@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vibezzz — Prezentare Proiect ISS (Winter Edition)</title>
+
+<!-- Fonts: Geist (display + body), JetBrains Mono (metrics, tags, endpoints) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   THEME — Swiss Editorial Obsidian + Nordic Winter Edition
+   Reference: Linear.app + Vercel Keynote + Kinfolk December
+   =========================================== */
+:root {
+    --bg: #090A0F;
+    --surface: #11131A;
+    --surface-elevated: #161922;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.17);
+    --text: #F4F5F7;
+    --muted: #8B95A7;
+    --faint: #4E5668;
+
+    --amber: #F59E0B;
+    --amber-soft: #FCD34D;
+    --amber-tint: rgba(245, 158, 11, 0.11);
+
+    --crimson: #DC2626;
+    --crimson-soft: #F87171;
+    --pine: #16A34A;
+    --pine-soft: #4ADE80;
+    --snow: #F8FAFC;
+
+    --font-display: 'Geist', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Nordic Christmas Editorial mode (active by default, toggle with X) */
+body.festive {
+    --bg: #070B09;
+    --surface: #0E1411;
+    --surface-elevated: #131B17;
+    --line: rgba(226, 240, 232, 0.085);
+    --line-strong: rgba(226, 240, 232, 0.18);
+    --muted: #93A19B;
+    --faint: #52615A;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+    width: 100%; height: 100%; margin: 0; overflow: hidden;
+    background: #040605;
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    color: var(--text);
+}
+
+/* ===========================================
+   FIXED 16:9 STAGE (1920x1080)
+   =========================================== */
+.deck-viewport {
+    position: fixed; inset: 0; overflow: hidden;
+    background: #040605;
+}
+.deck-stage {
+    position: absolute; left: 0; top: 0;
+    width: 1920px; height: 1080px;
+    overflow: hidden; transform-origin: 0 0;
+    background: var(--bg);
+    transition: background 0.5s var(--ease);
+}
+
+/* Subtle festive ambient vignette + snow canvas inside stage */
+.festive-layer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 12;
+    opacity: 0; transition: opacity 0.5s var(--ease);
+}
+body.festive .festive-layer { opacity: 1; }
+
+.festive-glow {
+    position: absolute; inset: 0; pointer-events: none; z-index: 11;
+    opacity: 0; transition: opacity 0.6s var(--ease);
+    background:
+        radial-gradient(900px 560px at 94% 4%, rgba(22, 163, 74, 0.10) 0%, transparent 65%),
+        radial-gradient(760px 520px at 6% 96%, rgba(220, 38, 38, 0.08) 0%, transparent 64%),
+        radial-gradient(640px 420px at 78% 88%, rgba(245, 158, 11, 0.06) 0%, transparent 65%);
+}
+body.festive .festive-glow { opacity: 1; }
+
+#snowCanvas {
+    position: absolute; inset: 0; width: 1920px; height: 1080px;
+    pointer-events: none;
+}
+
+/* Delicate minimalist string-lights hairline at top of stage */
+.fairy-garland {
+    position: absolute; top: 0; left: 0; width: 1920px; height: 54px;
+    pointer-events: none; overflow: visible;
+}
+.fairy-garland .wire {
+    fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 1;
+}
+.fairy-garland .bulb {
+    animation: twinkle 3.6s ease-in-out infinite;
+    transform-box: fill-box; transform-origin: center;
+}
+.fairy-garland .bulb.b2 { animation-duration: 4.4s; animation-delay: -1.1s; }
+.fairy-garland .bulb.b3 { animation-duration: 3.1s; animation-delay: -2.2s; }
+.fairy-garland .bulb.b4 { animation-duration: 5.0s; animation-delay: -0.7s; }
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.38; transform: scale(0.92); }
+    50%      { opacity: 0.96; transform: scale(1.18); }
+}
+
+/* Top 2px editorial progress bar */
+.progress-track {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: rgba(255, 255, 255, 0.05); z-index: 20; pointer-events: none;
+}
+.progress-fill {
+    height: 100%; width: 10%;
+    background: var(--amber);
+    transition: width 0.55s var(--ease);
+}
+body.festive .progress-fill {
+    background: linear-gradient(90deg, var(--pine) 0%, var(--amber) 58%, var(--crimson) 100%);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+}
+
+/* Slides — opaque stage fill so outgoing slides never ghost behind incoming */
+.slide {
+    position: absolute; inset: 0; width: 1920px; height: 1080px;
+    overflow: hidden; display: none;
+    background: var(--bg);
+    z-index: 2;
+}
+.slide.active, .slide.visible {
+    display: block; z-index: 3;
+}
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+
+/* Print / PDF support */
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: var(--bg); }
+    .deck-viewport { position: static; overflow: visible; background: var(--bg); }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide {
+        position: relative; display: block !important; visibility: visible !important;
+        opacity: 1 !important; pointer-events: auto !important;
+        width: 1920px; height: 1080px; background: var(--bg) !important;
+        break-after: page; page-break-after: always;
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .festive-layer, .hud-bar, .edit-toggle, .notes-panel, .lightbox { display: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .s2 .bigrate::after { transform: scaleX(1) !important; }
+    .s2 .fill { width: var(--w) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   SHARED PRIMITIVES
+   =========================================== */
+.slide-inner {
+    position: relative; z-index: 2; height: 100%;
+    padding: 66px 120px 70px;
+    display: flex; flex-direction: column;
+}
+.grid12 { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
+
+.hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--faint);
+}
+.hdr-left { display: inline-flex; align-items: center; gap: 12px; }
+.hdr-right { display: inline-flex; align-items: center; gap: 14px; }
+.hdr .idx { color: var(--amber); margin-right: 4px; }
+
+/* Subtle editorial holiday pip (crimson + pine) only visible in festive mode */
+.winter-pip {
+    display: none; align-items: center; gap: 7px;
+    font-size: 12px; letter-spacing: 0.14em; color: var(--muted);
+    padding: 4px 10px; border: 1px solid rgba(226, 240, 232, 0.12);
+    background: rgba(14, 20, 17, 0.72);
+}
+body.festive .winter-pip { display: inline-flex; }
+.winter-pip i {
+    width: 6px; height: 6px; border-radius: 50%; display: inline-block;
+    background: var(--crimson); box-shadow: 0 0 8px rgba(220, 38, 38, 0.7);
+}
+.winter-pip .star-svg { width: 12px; height: 12px; stroke: var(--amber); }
+
+.mono { font-family: var(--font-mono); }
+.label {
+    font-family: var(--font-mono); font-size: 14px;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+.display { font-weight: 600; letter-spacing: -0.03em; line-height: 1.02; }
+
+/* Staggered entrance animations (snappy, zero ghosting) */
+@keyframes slideReveal {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+.slide.visible .reveal {
+    animation: slideReveal 0.48s var(--ease) both;
+}
+.r1 { animation-delay: 0.02s; }
+.r2 { animation-delay: 0.07s; }
+.r3 { animation-delay: 0.12s; }
+.r4 { animation-delay: 0.17s; }
+.r5 { animation-delay: 0.22s; }
+.r6 { animation-delay: 0.27s; }
+
+/* Botanical fine-line corner accent (Cover & Closing only) */
+.pine-accent {
+    position: absolute; pointer-events: none; z-index: 1;
+    opacity: 0; transition: opacity 0.8s var(--ease);
+}
+body.festive .pine-accent { opacity: 1; }
+
+/* ===========================================
+   SLIDE 1 — EDITORIAL HERO (COVER)
+   =========================================== */
+.s1 .pine-accent { right: 56px; top: 96px; width: 340px; height: 220px; }
+.s1 .hero { flex: 1; align-items: end; padding-bottom: 58px; }
+.s1 .hero-main { grid-column: 1 / span 9; position: relative; }
+.s1 .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--amber); margin-bottom: 22px;
+}
+.s1 .kicker .dot-pine {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--pine-soft);
+    display: none;
+}
+body.festive .s1 .kicker .dot-pine { display: inline-block; }
+
+.s1 h1 {
+    font-size: 252px; line-height: 0.84; font-weight: 600;
+    letter-spacing: -0.055em; margin-left: -12px;
+    display: inline-flex; align-items: baseline; gap: 18px;
+}
+.s1 h1 em { font-style: normal; color: var(--amber); }
+.s1 h1 .north-star {
+    width: 44px; height: 44px; align-self: flex-start; margin-top: 24px;
+    opacity: 0; transition: opacity 0.6s var(--ease);
+}
+body.festive .s1 h1 .north-star { opacity: 1; }
+
+.s1 .lede {
+    margin-top: 38px; font-size: 31px; line-height: 1.42;
+    color: var(--muted); max-width: 900px; letter-spacing: -0.01em;
+}
+.s1 .metrics { grid-column: 10 / span 3; }
+.s1 .metric { border-top: 1px solid var(--line); padding: 20px 0 22px; }
+.s1 .metric:last-child { border-bottom: 1px solid var(--line); }
+.s1 .metric b {
+    display: block; font-size: 58px; font-weight: 500;
+    letter-spacing: -0.03em; line-height: 1; margin-bottom: 8px;
+}
+.s1 .metric b.accent-pine { color: var(--text); }
+body.festive .s1 .metric b.accent-pine { color: var(--pine-soft); }
+
+.s1 .foot {
+    border-top: 1px solid var(--line); padding-top: 28px;
+    display: flex; justify-content: space-between; align-items: baseline;
+}
+.s1 .authors { font-size: 25px; letter-spacing: -0.01em; }
+.s1 .authors i { font-style: normal; color: var(--faint); margin: 0 18px; }
+.s1 .course {
+    font-family: var(--font-mono); font-size: 14px;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+
+/* ===========================================
+   SLIDE 2 — PROBLEMA & SOLUȚIA
+   =========================================== */
+.s2 h2 { font-size: 82px; margin-top: 50px; max-width: 1340px; }
+.s2 .split { flex: 1; align-items: center; padding-bottom: 14px; }
+.s2 .left { grid-column: 1 / span 6; }
+.s2 .bigrate {
+    position: relative; display: inline-block;
+    font-size: 280px; font-weight: 600; letter-spacing: -0.05em;
+    line-height: 1; color: var(--faint);
+}
+.s2 .bigrate::after {
+    content: ''; position: absolute; left: -2%; right: -2%; top: 54%; height: 6px;
+    background: var(--amber); transform-origin: left; transform: scaleX(0);
+}
+body.festive .s2 .bigrate::after { background: var(--crimson); }
+@keyframes strikeDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.slide.visible .bigrate::after { animation: strikeDraw 0.75s 0.25s var(--ease) forwards; }
+
+.s2 .cap { margin-top: 28px; font-size: 29px; line-height: 1.4; color: var(--muted); max-width: 650px; }
+.s2 .subcap {
+    margin-top: 22px; font-family: var(--font-mono); font-size: 15px;
+    color: var(--faint); border-left: 2px solid var(--amber); padding-left: 14px;
+}
+
+.s2 .right { grid-column: 8 / span 5; }
+.s2 .vrow {
+    display: grid; grid-template-columns: 165px 1fr 72px; align-items: center;
+    column-gap: 20px; padding: 21px 0; border-top: 1px solid var(--line);
+}
+.s2 .vrow:last-of-type { border-bottom: 1px solid var(--line); }
+.s2 .vrow .n { font-family: var(--font-mono); font-size: 19px; color: var(--muted); }
+.s2 .vrow .track { height: 10px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+.s2 .vrow .fill {
+    height: 100%; width: var(--w); background: #5A6562;
+    transform-origin: left; transform: scaleX(0);
+}
+.s2 .vrow.top .fill { background: var(--amber); }
+body.festive .s2 .vrow.second .fill { background: var(--pine); }
+.s2 .vrow.top .n, .s2 .vrow.top .p { color: var(--text); }
+@keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.slide.s2.visible .fill { animation: barGrow 0.85s 0.25s var(--ease) forwards; }
+.s2 .vrow .p { font-family: var(--font-mono); font-size: 22px; text-align: right; color: var(--muted); }
+.s2 .note { margin-top: 22px; font-family: var(--font-mono); font-size: 14px; color: var(--muted); line-height: 1.55; }
+.s2 .note b { color: var(--text); font-weight: 500; }
+
+/* ===========================================
+   SLIDE 3 — FUNCȚIONALITĂȚI + DEMO VIDEO
+   =========================================== */
+.s3 h2 { font-size: 78px; margin-top: 46px; max-width: 1200px; }
+.s3 .body { flex: 1; margin-top: 42px; align-items: stretch; min-height: 0; }
+.s3 .l { grid-column: 1 / span 6; display: flex; flex-direction: column; justify-content: center; }
+.s3 .frow {
+    display: flex; align-items: baseline; gap: 20px;
+    padding: 25px 0; border-top: 1px solid var(--line);
+    transition: border-color 0.25s ease;
+}
+.s3 .frow:last-of-type { border-bottom: 1px solid var(--line); }
+.s3 .frow:hover { border-top-color: var(--line-strong); }
+.s3 .frow .i { font-family: var(--font-mono); font-size: 15px; color: var(--amber); flex: 0 0 auto; }
+.s3 .frow h4 { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; flex: 1; }
+.s3 .frow .m { font-family: var(--font-mono); font-size: 14px; color: var(--muted); white-space: nowrap; flex: 0 0 auto; }
+.s3 .r { grid-column: 7 / span 6; display: flex; flex-direction: column; gap: 12px; }
+.s3 .video-frame {
+    position: relative; flex: 1; background: var(--surface);
+    border: 1px solid var(--line-strong); overflow: hidden;
+}
+.s3 .video-frame::before {
+    content: ''; position: absolute; inset: 0;
+    border: 1px solid var(--amber); opacity: 0.26;
+    pointer-events: none; z-index: 2;
+}
+.s3 .video-frame video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block;
+}
+.s3 .video-cap {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 13px; color: var(--faint);
+}
+
+/* ===========================================
+   SLIDE 4 — COMUNITATE & REZERVĂRI (BENTO)
+   =========================================== */
+.s4 h2 { font-size: 80px; margin-top: 48px; }
+.s4 .bento {
+    flex: 1; margin-top: 40px;
+    display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 1fr 1fr;
+    gap: 18px; min-height: 0; max-height: 495px;
+}
+.s4 .cell {
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 28px 32px; display: flex; flex-direction: column; justify-content: space-between;
+    transition: border-color 0.25s ease;
+}
+.s4 .cell:hover { border-color: var(--line-strong); }
+.s4 .num { font-weight: 600; letter-spacing: -0.04em; line-height: 0.9; }
+.s4 .cell p { font-size: 20px; line-height: 1.4; color: var(--muted); margin-top: 8px; max-width: 440px; }
+.s4 .c1 { grid-column: 1 / span 5; grid-row: 1 / span 2; position: relative; overflow: hidden; }
+.s4 .c1 .num { font-size: 215px; color: var(--amber); }
+body.festive .s4 .c1 { border-color: rgba(245, 158, 11, 0.28); }
+.s4 .c1 .anti-farm {
+    margin-top: 14px; display: inline-block;
+    font-family: var(--font-mono); font-size: 13px; color: var(--pine-soft);
+    border: 1px solid rgba(74, 222, 128, 0.25); padding: 5px 11px;
+}
+.s4 .c2 { grid-column: 6 / span 3; }
+.s4 .c3 { grid-column: 9 / span 4; }
+.s4 .c4 { grid-column: 6 / span 3; }
+.s4 .c5 { grid-column: 9 / span 4; }
+.s4 .c2 .num, .s4 .c3 .num, .s4 .c4 .num { font-size: 84px; }
+.s4 .podium { display: flex; align-items: flex-end; gap: 10px; height: 92px; }
+.s4 .podium span { width: 54px; background: #26312C; display: block; transition: height 0.9s var(--ease); }
+.s4 .podium span.first { background: var(--amber); }
+body.festive .s4 .podium span.second { background: var(--pine); }
+body.festive .s4 .podium span.third { background: rgba(220, 38, 38, 0.72); }
+
+.s4 .tags { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+.s4 .tag {
+    font-family: var(--font-mono); font-size: 15px; color: var(--muted);
+    border: 1px solid var(--line-strong); padding: 10px 18px; letter-spacing: 0.02em;
+    background: var(--surface);
+}
+.s4 .tag b { color: var(--text); font-weight: 500; }
+
+/* ===========================================
+   SLIDE 5 — CLUJ VIBE AI (AGENTIC RAG)
+   =========================================== */
+.s5 .body { flex: 1; align-items: center; margin-top: 18px; }
+.s5 .l { grid-column: 1 / span 5; }
+.s5 h2 { font-size: 86px; }
+.s5 .sub { font-size: 27px; color: var(--muted); margin-top: 16px; letter-spacing: -0.01em; line-height: 1.35; }
+.s5 .term {
+    margin-top: 38px; background: var(--surface); border: 1px solid var(--line-strong);
+    padding: 26px 30px; font-family: var(--font-mono); font-size: 17px; line-height: 1.95; color: var(--muted);
+}
+.s5 .term .q { color: var(--text); font-weight: 500; }
+.s5 .term .k { color: var(--amber); }
+.s5 .term .g { color: var(--pine-soft); }
+.s5 .r { grid-column: 7 / span 6; }
+.s5 .row {
+    display: grid; grid-template-columns: 58px 1fr auto; align-items: baseline; column-gap: 16px;
+    padding: 24px 0; border-top: 1px solid var(--line);
+}
+.s5 .row:last-child { border-bottom: 1px solid var(--line); }
+.s5 .row .i { font-family: var(--font-mono); font-size: 15px; color: var(--faint); }
+.s5 .row h4 { font-size: 33px; font-weight: 500; letter-spacing: -0.02em; }
+.s5 .row .m { font-family: var(--font-mono); font-size: 15px; color: var(--muted); text-align: right; white-space: nowrap; }
+.s5 .row.hl .m { color: var(--amber); }
+
+/* ===========================================
+   SLIDE 6 — ARCHITECTURE (SVG)
+   =========================================== */
+.s6 h2 { font-size: 80px; margin-top: 46px; }
+.s6 .sub { margin-top: 14px; font-size: 24px; color: var(--muted); }
+.s6 .diagram { flex: 1; display: flex; align-items: center; }
+.s6 svg { width: 1680px; height: auto; max-width: none; max-height: none; }
+.s6 svg .box { fill: var(--surface); stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; }
+.s6 svg .box.db { stroke: var(--amber); }
+.s6 svg .box.ext { fill: var(--surface-elevated); stroke: rgba(255, 255, 255, 0.14); }
+.s6 svg .t1 { font-family: var(--font-display); font-size: 27px; font-weight: 500; fill: var(--text); letter-spacing: -0.02em; }
+.s6 svg .t1s { font-family: var(--font-display); font-size: 23px; font-weight: 500; fill: var(--text); letter-spacing: -0.02em; }
+.s6 svg .t2 { font-family: var(--font-mono); font-size: 13.5px; fill: var(--muted); }
+.s6 svg .lab { font-family: var(--font-mono); font-size: 13px; fill: var(--faint); letter-spacing: 0.14em; }
+.s6 svg .lab.am { fill: var(--amber); }
+.s6 svg .lab.gr { fill: var(--pine-soft); }
+.s6 svg .edge { stroke: rgba(255, 255, 255, 0.30); stroke-width: 1.2; fill: none; }
+.s6 svg .edge.am { stroke: var(--amber); }
+.s6 svg .edge.dash { stroke-dasharray: 4 6; stroke: rgba(255, 255, 255, 0.22); }
+
+/* ===========================================
+   SLIDE 7 — UML DIAGRAMS, SECURITY & 64/64 TESTS
+   =========================================== */
+.s7qa h2 { font-size: 74px; margin-top: 44px; max-width: 1460px; }
+.s7qa .body { flex: 1; margin-top: 34px; align-items: stretch; min-height: 0; overflow: hidden; }
+.s7qa .diags {
+    grid-column: 1 / span 7; height: 100%; min-height: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px;
+}
+.s7qa .dcard {
+    background: var(--surface); border: 1px solid var(--line-strong);
+    display: flex; flex-direction: column; overflow: hidden; height: 100%; min-height: 0;
+    cursor: pointer; transition: border-color 0.25s ease, transform 0.25s var(--ease);
+}
+.s7qa .dcard.wide { grid-column: 1 / span 2; }
+.s7qa .dcard:hover { border-color: var(--amber); transform: translateY(-3px); }
+.s7qa .dthumb {
+    position: relative; flex: 1; min-height: 0; background: #F5F7F6; padding: 10px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    color-scheme: light;
+}
+.s7qa .dthumb.dark-bg { background: #141414; color-scheme: dark; }
+.s7qa .dthumb.svg-dark { background: #121715; color-scheme: dark; }
+.s7qa .dthumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.s7qa .zoom-hint {
+    position: absolute; right: 10px; bottom: 10px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    background: rgba(7, 11, 9, 0.88); color: var(--text);
+    border: 1px solid var(--line-strong); padding: 4px 9px;
+}
+.s7qa .dmeta {
+    padding: 13px 18px; border-top: 1px solid var(--line);
+    display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+}
+.s7qa .dmeta h4 { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+.s7qa .dmeta p { font-size: 14px; color: var(--muted); line-height: 1.3; text-align: right; }
+
+.s7qa .qa-col {
+    grid-column: 8 / span 5; height: 100%; min-height: 0;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--line); padding: 28px 34px;
+}
+.s7qa .qa-hero {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 22px; border-bottom: 1px solid var(--line);
+}
+.s7qa .qa-hero .big {
+    font-size: 92px; font-weight: 600; letter-spacing: -0.04em; line-height: 0.95;
+    color: var(--pine-soft);
+}
+.s7qa .qa-hero .sub { text-align: right; }
+.s7qa .qa-hero .sub b { display: block; font-size: 22px; font-weight: 500; color: var(--text); }
+.s7qa .qa-hero .sub span { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+
+.s7qa .qalist { display: flex; flex-direction: column; margin-top: 8px; }
+.s7qa .qitem {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    padding: 17px 0; border-bottom: 1px solid var(--line);
+}
+.s7qa .qitem:last-child { border-bottom: none; padding-bottom: 0; }
+.s7qa .qitem b { font-size: 20px; font-weight: 500; color: var(--text); }
+.s7qa .qitem span { font-family: var(--font-mono); font-size: 14px; color: var(--muted); text-align: right; }
+.s7qa .suites {
+    margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-family: var(--font-mono); font-size: 13px; color: var(--faint); line-height: 1.65;
+}
+.s7qa .suites strong { color: var(--amber); font-weight: 500; }
+
+/* ===========================================
+   SLIDE 8 — TEAM + STACK
+   =========================================== */
+.s7 h2 { font-size: 80px; margin-top: 48px; }
+.s7 .body { flex: 1; margin-top: 40px; align-items: start; }
+.s7 .team { grid-column: 1 / span 7; }
+.s7 .mem {
+    display: grid; grid-template-columns: 84px 1fr; column-gap: 20px;
+    padding: 25px 0; border-top: 1px solid var(--line);
+}
+.s7 .mem:last-child { border-bottom: 1px solid var(--line); }
+.s7 .mem .ini { font-family: var(--font-mono); font-size: 16px; color: var(--amber); padding-top: 12px; }
+.s7 .mem h3 { font-size: 42px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
+.s7 .mem .role { font-family: var(--font-mono); font-size: 14px; color: var(--muted); margin-top: 7px; letter-spacing: 0.04em; }
+.s7 .mem p { font-size: 22px; color: var(--muted); line-height: 1.42; margin-top: 10px; max-width: 780px; }
+.s7 .stack { grid-column: 9 / span 4; }
+.s7 .grp { margin-bottom: 28px; }
+.s7 .grp .label { margin-bottom: 12px; display: block; }
+.s7 .badges { display: flex; flex-wrap: wrap; gap: 9px; }
+.s7 .badge {
+    font-family: var(--font-mono); font-size: 16px; color: var(--text);
+    border: 1px solid var(--line-strong); padding: 8px 14px; background: var(--surface);
+}
+
+/* ===========================================
+   SLIDE 9 — DEZVOLTĂRI VIITOARE (ROADMAP)
+   =========================================== */
+.s9 h2 { font-size: 80px; margin-top: 48px; max-width: 1300px; }
+.s9 .list { flex: 1; margin-top: 32px; display: flex; flex-direction: column; justify-content: center; }
+.s9 .rrow {
+    display: flex; align-items: center; column-gap: 28px;
+    padding: 25px 0; border-top: 1px solid var(--line);
+}
+.s9 .rrow:last-child { border-bottom: 1px solid var(--line); }
+.s9 .rrow .i { font-family: var(--font-mono); font-size: 16px; color: var(--amber); flex: 0 0 38px; }
+.s9 .rrow h4 { font-size: 33px; font-weight: 500; letter-spacing: -0.02em; flex: 0 0 530px; }
+.s9 .rrow p { flex: 1; font-size: 20px; color: var(--muted); line-height: 1.42; }
+.s9 .rrow .tag {
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--line-strong); padding: 8px 15px; flex: 0 0 auto; white-space: nowrap;
+}
+.s9 .rrow .tag.now { color: var(--amber); border-color: rgba(245, 158, 11, 0.45); background: var(--amber-tint); }
+
+/* ===========================================
+   SLIDE 10 — LIVE DEMO & Q&A
+   =========================================== */
+.s8 .pine-accent { right: 80px; top: 100px; width: 320px; height: 220px; }
+.s8 .hero { flex: 1; align-items: end; padding-bottom: 34px; }
+.s8 .main { grid-column: 1 / span 7; }
+.s8 h2 { font-size: 242px; letter-spacing: -0.055em; line-height: 0.86; margin-left: -8px; }
+.s8 h2 em { font-style: normal; color: var(--amber); }
+.s8 .q { margin-top: 34px; font-size: 38px; color: var(--muted); letter-spacing: -0.02em; }
+.s8 .holiday-wish {
+    margin-top: 14px; font-family: var(--font-mono); font-size: 16px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--pine-soft);
+    display: none;
+}
+body.festive .s8 .holiday-wish { display: block; }
+
+.s8 .side { grid-column: 8 / span 5; }
+.s8 .acc { border-top: 1px solid var(--line); padding: 20px 0 22px; }
+.s8 .acc .label { display: block; }
+.s8 .acc .mono { display: block; font-size: 21px; margin-top: 8px; color: var(--text); }
+.s8 .acc a.mono { color: var(--amber); text-decoration: none; border-bottom: 1px solid rgba(245, 158, 11, 0.4); display: inline-block; }
+.s8 .acc a.mono:hover { color: var(--amber-soft); border-bottom-color: var(--amber-soft); }
+.s8 .impact {
+    border-top: 1px solid var(--line); padding-top: 24px;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: 15px; color: var(--muted);
+}
+.s8 .impact b { color: var(--text); font-weight: 500; }
+
+/* ===========================================
+   DIAGRAM LIGHTBOX (full-screen crisp zoom)
+   =========================================== */
+.lightbox {
+    position: fixed; inset: 0; z-index: 20000;
+    background: rgba(4, 7, 6, 0.92); backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 36px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+.lightbox.show { opacity: 1; pointer-events: auto; }
+.lightbox-bar {
+    width: min(1560px, 94vw); display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; font-family: var(--font-mono); font-size: 14px; color: var(--muted);
+}
+.lightbox-bar b { color: var(--text); font-size: 16px; letter-spacing: 0.04em; }
+.lightbox-close {
+    background: var(--surface); border: 1px solid var(--line-strong); color: var(--text);
+    font-family: var(--font-mono); font-size: 13px; padding: 7px 14px; cursor: pointer;
+}
+.lightbox-close:hover { border-color: var(--amber); color: var(--amber); }
+.lightbox-frame {
+    width: min(1560px, 94vw); height: min(82vh, 920px);
+    background: #F5F7F6; border: 1px solid var(--line-strong); padding: 20px;
+    display: flex; align-items: center; justify-content: center; color-scheme: light;
+}
+.lightbox-frame.dark-bg { background: #121715; color-scheme: dark; }
+.lightbox-frame img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ===========================================
+   FLOATING HUD + EDIT MODE + SPEAKER NOTES
+   =========================================== */
+.hud-bar {
+    position: fixed; right: 22px; bottom: 20px; z-index: 9500;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(14, 20, 17, 0.86); backdrop-filter: blur(10px);
+    border: 1px solid var(--line-strong); padding: 6px 8px;
+    opacity: 0.14; transition: opacity 0.25s ease;
+}
+.hud-bar:hover, body.edit-mode .hud-bar, body.notes-open .hud-bar { opacity: 1; }
+.hud-btn {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    font-family: var(--font-mono); font-size: 12px; padding: 6px 10px;
+    cursor: pointer; transition: all 0.2s ease; letter-spacing: 0.04em;
+}
+.hud-btn:hover { color: var(--text); border-color: var(--line-strong); }
+.hud-btn.active { color: var(--amber); border-color: rgba(245, 158, 11, 0.5); background: var(--amber-tint); }
+.hud-btn.festive-on { color: var(--pine-soft); border-color: rgba(74, 222, 128, 0.35); }
+.hud-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+.hud-count { font-family: var(--font-mono); font-size: 12px; color: var(--text); padding: 0 6px; }
+
+body.edit-mode [contenteditable="true"] { outline: 1px dashed rgba(245, 158, 11, 0.45); cursor: text; }
+body.edit-mode [contenteditable="true"]:focus { outline: 1px solid var(--amber); background: var(--amber-tint); }
+
+.save-toast {
+    position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%) translateY(10px); z-index: 10002;
+    background: var(--surface); border: 1px solid var(--amber); color: var(--text);
+    font-family: var(--font-mono); font-size: 13px; padding: 9px 18px;
+    opacity: 0; transition: all 0.3s var(--ease); pointer-events: none;
+}
+.save-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.notes-panel {
+    position: fixed; left: 24px; bottom: 20px; width: 540px; max-width: calc(100vw - 48px);
+    max-height: 46vh; overflow-y: auto; z-index: 9999;
+    background: rgba(14, 20, 17, 0.95); backdrop-filter: blur(12px);
+    border: 1px solid var(--line-strong); padding: 20px 24px;
+    font-size: 15px; line-height: 1.62; color: var(--muted);
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: all 0.32s var(--ease);
+}
+.notes-panel.show { opacity: 1; transform: none; pointer-events: auto; }
+.notes-panel .notes-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--amber); margin-bottom: 10px;
+}
+</style>
+</head>
+<body class="festive">
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+  <!-- Background ambient winter vignette -->
+  <div class="festive-glow" aria-hidden="true"></div>
+
+  <!-- Top editorial progress rule -->
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Festive winter snow + delicate micro fairy lights -->
+  <div class="festive-layer" aria-hidden="true">
+    <canvas id="snowCanvas" width="1920" height="1080"></canvas>
+    <svg class="fairy-garland" viewBox="0 0 1920 54" xmlns="http://www.w3.org/2000/svg">
+      <path class="wire" d="M 0,4 Q 240,34 480,8 Q 720,34 960,8 Q 1200,34 1440,8 Q 1680,34 1920,4"/>
+      <circle class="bulb b1" cx="120" cy="18" r="2.6" fill="#FCD34D"/>
+      <circle class="bulb b2" cx="240" cy="21" r="2.4" fill="#EF4444"/>
+      <circle class="bulb b3" cx="360" cy="17" r="2.4" fill="#4ADE80"/>
+      <circle class="bulb b4" cx="590" cy="19" r="2.6" fill="#FCD34D"/>
+      <circle class="bulb b1" cx="720" cy="21" r="2.4" fill="#F8FAFC"/>
+      <circle class="bulb b2" cx="845" cy="17" r="2.5" fill="#EF4444"/>
+      <circle class="bulb b3" cx="1075" cy="18" r="2.5" fill="#4ADE80"/>
+      <circle class="bulb b4" cx="1200" cy="21" r="2.6" fill="#FCD34D"/>
+      <circle class="bulb b1" cx="1325" cy="17" r="2.4" fill="#EF4444"/>
+      <circle class="bulb b2" cx="1555" cy="18" r="2.6" fill="#FCD34D"/>
+      <circle class="bulb b3" cx="1680" cy="21" r="2.4" fill="#4ADE80"/>
+      <circle class="bulb b4" cx="1800" cy="17" r="2.4" fill="#F8FAFC"/>
+    </svg>
+  </div>
+
+  <!-- ============ SLIDE 01 — COVER ============ -->
+  <section class="slide s1" data-notes="Bun venit. vibezzz (Cluj Explorer) este proiectul nostru de Ingineria Sistemelor Software, realizat de Victor Stoica, Alex Obada și Dan Rotar. Ideea: arătăm atmosfera reală a celor 398 de localuri din Cluj-Napoca — 40+ vibe-uri, nu doar o medie de stele. Aplicația reunește o hartă interactivă cu Vibe Crawl, recenzii 3D verificate prin bon fiscal cu coadă de validare Admin și anti-farming, asistent Agentic RAG pe Google Gemini cu context meteo live, rezervări cu Stripe și 67/67 teste automate. Apăsați X pentru toggle Mod Crăciun, N pentru notițe, F pentru fullscreen.">
+    <!-- Minimalist fine-line botanical pine & winter berries SVG -->
+    <svg class="pine-accent" viewBox="0 0 340 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M336 12 C 262 32, 194 74, 108 148" stroke="rgba(74,222,128,0.28)" stroke-width="1.3"/>
+      <path d="M298 25 L 266 8 M298 25 L 284 58 M260 44 L 228 24 M260 44 L 250 78 M222 68 L 190 50 M222 68 L 214 104 M184 96 L 152 80 M184 96 L 178 132 M148 122 L 118 110 M148 122 L 146 154" stroke="rgba(74,222,128,0.24)" stroke-width="1"/>
+      <circle cx="242" cy="54" r="4.5" fill="#DC2626" opacity="0.72"/>
+      <circle cx="253" cy="61" r="3.6" fill="#DC2626" opacity="0.58"/>
+      <circle cx="195" cy="89" r="4" fill="#F59E0B" opacity="0.72"/>
+      <path d="M74 44 L 74 72 M 60 58 L 88 58 M 65 49 L 83 67 M 83 49 L 65 67" stroke="rgba(245,158,11,0.45)" stroke-width="1"/>
+    </svg>
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left">vibezzz — Cluj Explorer</span>
+        <span class="hdr-right">
+          <span class="winter-pip"><i></i>WINTER EDITION</span>
+          <span>01 / 10</span>
+        </span>
+      </div>
+      <div class="grid12 hero">
+        <div class="hero-main">
+          <div class="kicker reveal r2"><span class="dot-pine"></span><span class="edit" data-eid="k1">Cluj-Napoca · Hartă de atmosferă &amp; Agentic AI</span></div>
+          <h1 class="display reveal r2">
+            <span class="edit" data-eid="a1">vibe<em>zzz</em></span>
+            <svg class="north-star" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M24 2 L27 21 L46 24 L27 27 L24 46 L21 27 L2 24 L21 21 Z" fill="#F59E0B" opacity="0.85"/>
+            </svg>
+          </h1>
+          <p class="lede reveal r3"><span class="edit" data-eid="a2">Descoperi localurile din Cluj după atmosferă, nu după o cifră anonimă — recenzii verificate cu bon, trasee Vibe Crawl și asistent AI conectat la vremea live.</span></p>
+        </div>
+        <aside class="metrics reveal r4">
+          <div class="metric"><b>398</b><span class="label">Localuri reale Cluj</span></div>
+          <div class="metric"><b>40+</b><span class="label">Vibe-uri · 5 categorii</span></div>
+          <div class="metric"><b class="accent-pine">67/67</b><span class="label">Teste automate JUnit</span></div>
+        </aside>
+      </div>
+      <div class="foot reveal r5">
+        <div class="authors"><span class="edit" data-eid="a3">Victor Stoica</span><i>/</i><span class="edit" data-eid="a4">Alex Obada</span><i>/</i><span class="edit" data-eid="a5">Dan Rotar</span></div>
+        <div class="course"><span class="edit" data-eid="a6">UTCN · Ingineria Sistemelor Software · Decembrie 2026</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 02 — PROBLEMA & SOLUȚIA ============ -->
+  <section class="slide s2" data-notes="Un rating clasic de 4.2 stele este o simplă medie — nu spune dacă locul e bun pentru lucrat la laptop, o cină romantică sau atmosferă cozy de iarnă. Soluția vibezzz: comunitatea votează până la 3 vibe-uri pe recenzie, iar fiecare local primește o distribuție procentuală exactă (top 3 vibe-uri + Altele expandabil la hover/click = 100%). În plus, ratingurile sunt curate, exclusiv în jumătăți de stea (1.0 – 5.0★), și filtrarea suportă logică Oricare (OR) sau Toate (AND).">
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left"><span class="idx">01</span>Problema și soluția</span>
+        <span class="hdr-right"><span>02 / 10</span></span>
+      </div>
+      <h2 class="display reveal r2">Un rating nu spune cum se simte un loc.</h2>
+      <div class="grid12 split">
+        <div class="left reveal r3">
+          <div class="bigrate">4.2★</div>
+          <p class="cap">Bun pentru laptop? Pentru o întâlnire? Pentru un ceai cald pe frig? Cifra tace.</p>
+          <p class="subcap">În vibezzz: note curate în pași de 0.5★ (1.0 – 5.0) și filtrare multi-vibe Oricare / Toate.</p>
+        </div>
+        <div class="right reveal r4">
+          <span class="label" style="display:block;margin-bottom:20px;">Soluția — distribuția live a vibe-urilor (100%)</span>
+          <div class="vrow top"><span class="n">Study Spot</span><div class="track"><div class="fill" style="--w:42%"></div></div><span class="p">42%</span></div>
+          <div class="vrow second"><span class="n">Cozy</span><div class="track"><div class="fill" style="--w:28%"></div></div><span class="p">28%</span></div>
+          <div class="vrow"><span class="n">Romantic</span><div class="track"><div class="fill" style="--w:18%"></div></div><span class="p">18%</span></div>
+          <div class="vrow"><span class="n">Altele ↗</span><div class="track"><div class="fill" style="--w:12%"></div></div><span class="p">12%</span></div>
+          <p class="note"><b>Recalcul instant:</b> fiecare recenzie sau vot actualizează procentele și reindexează vectorul RAG. Click/hover pe <b>Altele</b> dezvăluie restul vibe-urilor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 03 — FUNCȚIONALITĂȚI + DEMO VIDEO ============ -->
+  <section class="slide s3" data-notes="Trecem rapid prin cele 5 module ale aplicației: (1) Hartă MapLibre GL cu 398 localuri reale din Cluj (Stradal / Satelit Esri, filtru Deschis acum, clustering) și Vibe Crawl cu pornire din GPS-ul utilizatorului; (2) Recenzii post-it 3D cu voturi, bon fiscal verificat și gamification; (3) Cluj Vibe AI cu Gemini Function Calling, comparator 1-click A vs. B și re-ranking pe vremea live din Cluj; (4) Rezervări standard, mese VIP (100 pct sau Stripe) și evenimente private 10–100+ pers.; (5) Panou Admin RBAC (ban, adăugare local nou, reindex RAG) și Mod Festiv de Crăciun toggleable.">
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left"><span class="idx">02</span>Funcționalități</span>
+        <span class="hdr-right"><span>03 / 10</span></span>
+      </div>
+      <h2 class="display reveal r2">Ce poate să facă vibezzz.</h2>
+      <div class="grid12 body">
+        <div class="l reveal r3">
+          <div class="frow"><span class="i">01</span><h4>Hartă interactivă &amp; Vibe Crawl</h4><span class="m">398 localuri · GPS</span></div>
+          <div class="frow"><span class="i">02</span><h4>Recenzii 3D &amp; gamification</h4><span class="m">bon fiscal · anti-farming</span></div>
+          <div class="frow"><span class="i">03</span><h4>Cluj Vibe AI &amp; Comparator A vs. B</h4><span class="m">Agentic RAG + meteo</span></div>
+          <div class="frow"><span class="i">04</span><h4>Rezervări, VIP &amp; evenimente</h4><span class="m">Stripe + 100 pct</span></div>
+          <div class="frow"><span class="i">05</span><h4>Admin RBAC &amp; Mod Crăciun</h4><span class="m">JWT · 67 teste · 🎄</span></div>
+        </div>
+        <div class="r reveal r4">
+          <div class="video-frame">
+            <video src="docs/media/brag.mp4" poster="docs/media/brag.jpg" autoplay muted loop playsinline controls></video>
+          </div>
+          <div class="video-cap">
+            <span>DEMO VIDEO · docs/media/brag.mp4</span>
+            <span>LIVE INTERACTIVE MAP + AI + CRAWL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 04 — COMUNITATE & REZERVĂRI ============ -->
+  <section class="slide s4" data-notes="Comunitatea și sistemul de încredere: recenziile sunt afișate pe un pin-board cu voturi utile (upvote/downvote autentificat, maxim 1 vot/user), sortare și filtrare după stele. Încărcarea bonului fiscal comprimă imaginea client-side, adaugă ștampila Bon Verificat și acordă +75 puncte la prima vizită (+25 ulterior), protejat de limite anti-farming stricte (maxim 20 recenzii/local și 40/zi pe cont). Rezervările acoperă 3 fluxuri: standard gratuite (inclusiv pentru vizitatori Guest), mese VIP achitate cu 100 puncte sau Stripe Checkout, plus cereri dedicate pentru evenimente private de 10–100+ persoane.">
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left"><span class="idx">03</span>Comunitate și rezervări</span>
+        <span class="hdr-right"><span>04 / 10</span></span>
+      </div>
+      <h2 class="display reveal r2">Recenzii verificate. Puncte reale.</h2>
+      <div class="bento">
+        <div class="cell c1 reveal r3">
+          <div class="num">+75</div>
+          <div>
+            <span class="label">Bon fiscal verificat</span>
+            <p>Fotografiezi bonul (+25 pct la vizite ulterioare). Intră în coada Admin de validare — la respingere, punctele bonus se retrag.</p>
+            <span class="anti-farm">ANTI-FARMING · MAX 20/LOCAL · 40/ZI</span>
+          </div>
+        </div>
+        <div class="cell c2 reveal r3">
+          <div class="num">+15</div>
+          <div><span class="label">Recenzie standard</span><p>Note 0.5★, max 3 vibe-uri/recenzie.</p></div>
+        </div>
+        <div class="cell c3 reveal r4">
+          <div class="num">+35</div>
+          <div><span class="label">Pioneer Explorer</span><p>Primele recenzii care mapează un local.</p></div>
+        </div>
+        <div class="cell c4 reveal r5">
+          <div class="num">+20</div>
+          <div><span class="label">Vibe Oracle</span><p>Vibe-ul tău coincide cu cel dominant.</p></div>
+        </div>
+        <div class="cell c5 reveal r6">
+          <div class="podium">
+            <span class="second" style="height:64%"></span>
+            <span class="first" style="height:100%"></span>
+            <span class="third" style="height:46%"></span>
+          </div>
+          <div><span class="label">Leaderboard săptămânal</span><p>Top 3 exploratori · ranguri până la Cluj Legend.</p></div>
+        </div>
+      </div>
+      <div class="tags reveal r6">
+        <span class="tag"><b>Standard</b> gratuit (inclusiv Guest)</span>
+        <span class="tag"><b>Masă VIP</b> 100 pct sau Stripe Checkout</span>
+        <span class="tag"><b>Eveniment privat</b> 10–100+ pers. (cerere custom)</span>
+        <span class="tag"><b>Pin Board</b> vot util 1/user · filtrare stele</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 05 — CLUJ VIBE AI ============ -->
+  <section class="slide s5" data-notes="Cluj Vibe AI este un motor Agentic Hybrid RAG construit custom în Java (RagService.java). Pasul 1: ontologie bilingvă RO/EN cu 40+ vibe-uri și 160+ expresii + extragere automată de constrângeri (tip local, rating minim, bon verificat). Pasul 2: Vector Store TF-IDF normalizat L2 în memorie peste toate 398 localurile și 1009+ recenzii, combinat cu vote-share și boost contextual din vremea live Open-Meteo (ex. -1°C = Mod Cozy, boost indoor). Pasul 3: Gemini Function Calling (tool-urile search_cluj_venues și get_venue_details) + Comparator 1-click A vs. B, cu fallback local 100% offline, determinist, fără halucinații. Endpoint-urile RAG sunt protejate prin JWT și RagRateLimiter (20 req/min pe IP, max 500 caractere).">
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left"><span class="idx">04</span>Inteligență artificială</span>
+        <span class="hdr-right"><span>05 / 10</span></span>
+      </div>
+      <div class="grid12 body">
+        <div class="l reveal r2">
+          <h2 class="display">Cluj Vibe AI</h2>
+          <p class="sub">Agentic Hybrid RAG, cu context meteo live și comparator A vs. B.</p>
+          <div class="term">
+            <div class="q">&gt; un loc cozy și romantic pe frigul ăsta</div>
+            <div>→ meteo Cluj: <span class="g">-1°C · Mod Cozy (boost indoor)</span></div>
+            <div>→ tool call: <span class="k">search_cluj_venues</span>(cozy, romantic)</div>
+            <div>→ TF-IDF L2 cosine + vote-share · top-k</div>
+            <div>→ Gemini API + <span class="k">X-Ray Trace</span> · JWT · 20 req/min</div>
+          </div>
+        </div>
+        <div class="r reveal r4">
+          <div class="row"><span class="i">01</span><h4>Ontologie RO/EN</h4><span class="m">40+ vibe-uri · 160+ termeni</span></div>
+          <div class="row"><span class="i">02</span><h4>TF-IDF L2 + Cosine</h4><span class="m">398 localuri · 1009+ recenzii</span></div>
+          <div class="row hl"><span class="i">03</span><h4>Gemini Function Calling</h4><span class="m">fallback 100% offline</span></div>
+          <div class="row"><span class="i">04</span><h4>Comparator A vs. B &amp; Meteo</h4><span class="m">Open-Meteo live</span></div>
+          <div class="row"><span class="i">05</span><h4>Securitate &amp; X-Ray Trace</h4><span class="m">JWT · 20/min · Ctrl+K</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 06 — ARCHITECTURE (SVG) ============ -->
+  <section class="slide s6" data-notes="Arhitectură complet decuplată client-server, bazată pe Layered Architecture în Spring Boot 3.2. Browserul rulează aplicația React 18 + MapLibre GL, comunicând prin REST/JSON cu JWT spre Tomcat :8080. Controller-ele aplică autentificare, roluri RBAC și rate-limiting (RagRateLimiter); stratul Service orchestrează VenueService, RagService, WeatherService, AuthService și Stripe; persistența merge prin Spring Data JPA către PostgreSQL 16 (Docker), cu fallback automat și transparent pe H2 in-memory la rulare locală fără Docker (run.ps1 / run.bat). Integrările externe sunt izolate și au fallback-uri proprii: Esri ArcGIS, OSRM, Stripe, Gemini API și Open-Meteo.">
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left"><span class="idx">05</span>Arhitectură</span>
+        <span class="hdr-right"><span>06 / 10</span></span>
+      </div>
+      <h2 class="display reveal r2">Client și server, complet decuplate.</h2>
+      <p class="sub reveal r2">Layered REST API · zero-config prin Docker Compose sau local cu fallback automat H2.</p>
+      <div class="diagram reveal r3">
+        <svg viewBox="0 0 1680 480" xmlns="http://www.w3.org/2000/svg" aria-label="Diagramă arhitectură sistem">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0 0 L10 5 L0 10" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.3"/>
+            </marker>
+            <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0 0 L10 5 L0 10" fill="none" stroke="#F59E0B" stroke-width="1.3"/>
+            </marker>
+          </defs>
+
+          <!-- Zone labels -->
+          <text class="lab" x="0" y="34">FRONTEND · BROWSER SPA</text>
+          <text class="lab" x="410" y="34">BACKEND — SPRING BOOT 3.2 LAYERED REST</text>
+          <text class="lab gr" x="1680" y="34" text-anchor="end">DOCKER COMPOSE · RUN.PS1 (ZERO-CONFIG)</text>
+
+          <!-- Backend boundary -->
+          <rect x="382" y="52" width="1298" height="176" fill="none" stroke="rgba(226,240,232,0.16)" stroke-dasharray="5 7"/>
+
+          <!-- Primary nodes -->
+          <rect class="box" x="0" y="82" width="260" height="116"/>
+          <text class="t1" x="24" y="130">React 18 SPA</text>
+          <text class="t2" x="24" y="164">Vite · MapLibre GL</text>
+
+          <rect class="box" x="410" y="82" width="245" height="116"/>
+          <text class="t1" x="434" y="130">Controller</text>
+          <text class="t2" x="434" y="164">/api/** · JWT · 20/min</text>
+
+          <rect class="box" x="720" y="82" width="265" height="116"/>
+          <text class="t1" x="744" y="130">Service Layer</text>
+          <text class="t2" x="744" y="164">Venue · RAG · Weather</text>
+
+          <rect class="box" x="1050" y="82" width="235" height="116"/>
+          <text class="t1" x="1074" y="130">Repository</text>
+          <text class="t2" x="1074" y="164">JPA + In-Memory</text>
+
+          <rect class="box db" x="1350" y="82" width="306" height="116"/>
+          <text class="t1" x="1374" y="130">PostgreSQL 16 / H2</text>
+          <text class="t2" x="1374" y="164">users · favs · reservations</text>
+
+          <!-- Primary edges -->
+          <line class="edge am" x1="260" y1="140" x2="408" y2="140" marker-end="url(#arrA)"/>
+          <text class="lab am" x="334" y="126" text-anchor="middle">REST · JWT</text>
+          <line class="edge" x1="655" y1="140" x2="718" y2="140" marker-end="url(#arr)"/>
+          <line class="edge" x1="985" y1="140" x2="1048" y2="140" marker-end="url(#arr)"/>
+          <line class="edge" x1="1285" y1="140" x2="1348" y2="140" marker-end="url(#arr)"/>
+
+          <!-- External integrations -->
+          <text class="lab" x="0" y="314">INTEGRĂRI EXTERNE CU FALLBACK REZILIENT</text>
+
+          <rect class="box ext" x="0" y="340" width="260" height="88"/>
+          <text class="t1s" x="22" y="380">Esri ArcGIS &amp; OSRM</text>
+          <text class="t2" x="22" y="408">satelit/stradal · trasee</text>
+          <line class="edge dash" x1="130" y1="198" x2="130" y2="338"/>
+
+          <rect class="box ext" x="410" y="340" width="245" height="88"/>
+          <text class="t1s" x="432" y="380">Stripe API</text>
+          <text class="t2" x="432" y="408">Checkout · HMAC webhook</text>
+          <line class="edge dash" x1="532" y1="198" x2="532" y2="338"/>
+
+          <rect class="box ext" x="720" y="340" width="265" height="88"/>
+          <text class="t1s" x="742" y="380">Google Gemini API</text>
+          <text class="t2" x="742" y="408">Function Calling · offline</text>
+          <line class="edge dash" x1="852" y1="198" x2="852" y2="338"/>
+
+          <rect class="box ext" x="1050" y="340" width="265" height="88"/>
+          <text class="t1s" x="1072" y="380">Open-Meteo API</text>
+          <text class="t2" x="1072" y="408">meteo Cluj live · cache TTL</text>
+          <path class="edge dash" d="M 920,198 L 920,272 L 1182,272 L 1182,338"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 07 — DIAGRAME UML, SECURITATE & 64/64 TESTE ============ -->
+  <section class="slide s7qa" data-notes="Secțiunea de Ingineria Sistemelor Software: avem cele 3 diagrame reale versionate în repository (Diagrams/) — Use Case, Data Flow și Deployment — pe care le putem deschide full-screen la un click dacă doriți să inspectăm un detaliu. Pe partea de calitate și securitate: 67 din 67 de teste automate trecute (0 erori) în 8 suite JUnit 5, acoperind autentificarea JWT + BCrypt, blocarea imediată a conturilor suspendate (ban), protecția RAG (401 fără login, 429 peste 20 req/min), validarea bonurilor cu clawback, Stripe HMAC și verificarea coordonatelor Cluj-Napoca la adăugarea de localuri din panoul Admin.">
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left"><span class="idx">06</span>Diagrame UML, securitate și testare</span>
+        <span class="hdr-right"><span>07 / 10</span></span>
+      </div>
+      <h2 class="display reveal r2">Validat prin diagrame UML și 67 de teste.</h2>
+      <div class="grid12 body">
+        <div class="diags reveal r3">
+          <div class="dcard" data-zoom-src="Diagrams/UseCaseSV.drawio.png" data-zoom-title="UML Use Case Diagram — Guest, Authenticated User, Admin & Actori Externi" data-zoom-dark="true">
+            <div class="dthumb dark-bg">
+              <img src="Diagrams/UseCaseSV.drawio.png" alt="UML Use Case Diagram">
+              <span class="zoom-hint">Click zoom ↗</span>
+            </div>
+            <div class="dmeta">
+              <h4>Use Case</h4>
+              <p>Guest, User, Admin &amp; actori externi (OSRM, Gemini, Stripe).</p>
+            </div>
+          </div>
+
+          <div class="dcard" data-zoom-src="Diagrams/DataFlow.drawio.png" data-zoom-title="Data Flow Diagram — Ingestie, TF-IDF RAG Pipeline, Plăți & UI">
+            <div class="dthumb">
+              <img src="Diagrams/DataFlow.drawio.png" alt="Data Flow Diagram">
+              <span class="zoom-hint">Click zoom ↗</span>
+            </div>
+            <div class="dmeta">
+              <h4>Data Flow</h4>
+              <p>Flux complet de la surse externe la RAG, persistență și UI.</p>
+            </div>
+          </div>
+
+          <div class="dcard wide" data-zoom-src="Diagrams/DeploymentDiagram.drawio.svg" data-zoom-title="UML Deployment Diagram — SPA, Docker Compose, JVM, PostgreSQL & External APIs" data-zoom-dark="true">
+            <div class="dthumb svg-dark">
+              <img src="Diagrams/DeploymentDiagram.drawio.svg" alt="UML Deployment Diagram">
+              <span class="zoom-hint">Click zoom ↗</span>
+            </div>
+            <div class="dmeta">
+              <h4>Deployment Diagram</h4>
+              <p>Browser SPA → Docker / JAR → PostgreSQL 16 &amp; 5 servicii externe (Esri, OSRM, Gemini, Open-Meteo, Stripe).</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="qa-col reveal r4">
+          <div class="qa-hero">
+            <div class="big">67/67</div>
+            <div class="sub">
+              <b>Teste automate PASS</b>
+              <span>8 suite JUnit 5 · 0 erori</span>
+            </div>
+          </div>
+          <div class="qalist">
+            <div class="qitem"><b>Auth &amp; RBAC</b><span>JWT · BCrypt · Ban 401/403</span></div>
+            <div class="qitem"><b>Protecție RAG</b><span>Login obligatoriu · 20 req/min</span></div>
+            <div class="qitem"><b>Moderare Bonuri</b><span>Coadă Admin · Aprobare / Clawback</span></div>
+            <div class="qitem"><b>Integritate &amp; XSS</b><span>0 Stored XSS · Stripe HMAC · BBox Cluj</span></div>
+          </div>
+          <div class="suites">
+            <strong>Suite:</strong> ApiFixes (26) · Testbench (14) · AuthAccessControl (8) · RagRateLimit (6) · RagAccess (5) · StripeDeposit (3) · AdminReceipts (3) · RagRateLimiter (2)
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 08 — ECHIPĂ & STACK ============ -->
+  <section class="slide s7" data-notes="Contribuțiile reflectă exact istoricul de commit-uri din repository. Victor Stoica: baza full-stack (hartă 40+ vibe-uri, procente 100%), auth JWT, gamification și leaderboard, motorul Agentic Hybrid RAG (Gemini Function Calling), City Insights, Use Case Diagram, validare bonuri și Mod Crăciun. Alex Obada: backend hardening, control de acces RBAC, autentificare și rate-limit pe RAG (20 req/min), limite anti-farming pe recenzii (20/local, 40/zi), fix XSS, plăți și voturi corecte, Deployment Diagram și suitele de teste automate. Dan Rotar: Vibe Crawl pe hartă (Deschis acum, clustering), Admin Add Venue, comparator A vs. B și Open-Meteo meteo live, Docker/PostgreSQL, Stripe Checkout și refresh complet de interfață. Textul rămâne editabil cu tasta E.">
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left"><span class="idx">07</span>Echipă și stack</span>
+        <span class="hdr-right"><span>08 / 10</span></span>
+      </div>
+      <h2 class="display reveal r2">Cine a construit vibezzz.</h2>
+      <div class="grid12 body">
+        <div class="team reveal r3">
+          <div class="mem"><span class="ini">VS</span><div>
+            <h3><span class="edit" data-eid="m1n">Victor Stoica</span></h3>
+            <div class="role"><span class="edit" data-eid="m1r">Arhitectură, AI și produs</span></div>
+            <p><span class="edit" data-eid="m1p">Baza full-stack, auth JWT, gamification, Agentic Hybrid RAG (Gemini), City Insights, Use Case, validare bonuri și Mod Crăciun.</span></p>
+          </div></div>
+          <div class="mem"><span class="ini">AO</span><div>
+            <h3><span class="edit" data-eid="m2n">Alex Obada</span></h3>
+            <div class="role"><span class="edit" data-eid="m2r">Backend hardening, securitate și QA</span></div>
+            <p><span class="edit" data-eid="m2p">RBAC, auth &amp; rate-limit pe RAG, anti-farming recenzii, fix XSS, plăți și voturi corecte, Deployment Diagram și teste automate.</span></p>
+          </div></div>
+          <div class="mem"><span class="ini">DR</span><div>
+            <h3><span class="edit" data-eid="m3n">Dan Rotar</span></h3>
+            <div class="role"><span class="edit" data-eid="m3r">Funcționalități, infrastructură și UI</span></div>
+            <p><span class="edit" data-eid="m3p">Vibe Crawl pe hartă, Admin Add Venue, comparator A vs. B + Open-Meteo, Docker, Stripe Checkout și refresh complet de interfață.</span></p>
+          </div></div>
+        </div>
+        <div class="stack reveal r4">
+          <div class="grp"><span class="label">Backend &amp; Securitate</span><div class="badges"><span class="badge">Java 17+</span><span class="badge">Spring Boot 3.2</span><span class="badge">PostgreSQL</span><span class="badge">H2</span><span class="badge">JWT · BCrypt</span></div></div>
+          <div class="grp"><span class="label">Frontend &amp; Hartă</span><div class="badges"><span class="badge">React 18</span><span class="badge">Vite</span><span class="badge">MapLibre GL</span><span class="badge">Esri ArcGIS</span></div></div>
+          <div class="grp"><span class="label">AI &amp; Context</span><div class="badges"><span class="badge">TF-IDF / RAG</span><span class="badge">Gemini API</span><span class="badge">Open-Meteo</span></div></div>
+          <div class="grp"><span class="label">Infra &amp; Calitate</span><div class="badges"><span class="badge">Docker</span><span class="badge">Stripe</span><span class="badge">OSRM</span><span class="badge">JUnit 5</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 09 — DEZVOLTĂRI VIITOARE ============ -->
+  <section class="slide s9" data-notes="Direcții concrete de evoluție după livrarea ISS: (1) Migrarea rutării Vibe Crawl de pe serverul public OSRM — care folosește intern profilul auto — pe o instanță proprie Valhalla sau OSRM dedicată pietonilor și bicicletelor; (2) OCR / Gemini Vision pe fotografia bonului fiscal pentru validarea automată a localului și datei; (3) Aplicație mobilă React Native cu cache offline; (4) Recomandări AI personalizate din istoricul utilizatorului; (5) Extindere multi-oraș dincolo de Cluj-Napoca.">
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left"><span class="idx">08</span>Dezvoltări viitoare</span>
+        <span class="hdr-right"><span>09 / 10</span></span>
+      </div>
+      <h2 class="display reveal r2">Ce urmează pentru vibezzz.</h2>
+      <div class="list reveal r4">
+        <div class="rrow">
+          <span class="i">01</span>
+          <h4>Motor rutare pietonal &amp; bike</h4>
+          <p>Migrare de la serverul public OSRM (profil auto) la instanță proprie Valhalla / OSRM dedicată pietonilor.</p>
+          <span class="tag now">Prioritate</span>
+        </div>
+        <div class="rrow">
+          <span class="i">02</span>
+          <h4>Verificare OCR / Vision pe bon</h4>
+          <p>Extragere automată a numelui localului și a datei din poza bonului fiscal pentru validare anti-fraudă.</p>
+          <span class="tag">Planificat</span>
+        </div>
+        <div class="rrow">
+          <span class="i">03</span>
+          <h4>Aplicație mobilă nativă</h4>
+          <p>Versiune React Native cu geolocație nativă, notificări push și hartă offline.</p>
+          <span class="tag">Planificat</span>
+        </div>
+        <div class="rrow">
+          <span class="i">04</span>
+          <h4>Recomandări AI personalizate</h4>
+          <p>Cluj Vibe AI adaptează scorarea pe istoricul de vizite, favorite și recenziile utilizatorului.</p>
+          <span class="tag">Planificat</span>
+        </div>
+        <div class="rrow">
+          <span class="i">05</span>
+          <h4>Extindere multi-oraș</h4>
+          <p>Același pipeline de ingestie OpenStreetMap și vibe-uri pentru București, Timișoara și Brașov.</p>
+          <span class="tag">Viziune</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 10 — LIVE DEMO & Q&A ============ -->
+  <section class="slide s8" data-notes="Trecem la demo-ul live pe http://localhost:8080: (1) Hartă interactivă Stradal/Satelit + filtrare multi-vibe + Deschis acum + Mod Crăciun; (2) Vibe Crawl pornind din locația curentă cu HUD flotant; (3) Pin Board 3D — adăugăm o recenzie cu bon verificat și vedem actualizarea instantanee; (4) Rezervare VIP cu 100 puncte / Stripe și cerere eveniment privat; (5) Cluj Vibe AI — întrebare naturală cu vreme live + Comparator A vs. B + X-Ray Trace; (6) Panou Admin — Adaugă local nou, Ban/Restore utilizator și reindexare RAG. Invităm întrebări!">
+    <svg class="pine-accent" viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M312 18 C 244 38, 178 82, 98 152" stroke="rgba(74,222,128,0.26)" stroke-width="1.3"/>
+      <path d="M276 31 L 246 14 M276 31 L 264 62 M238 50 L 208 32 M238 50 L 230 82 M200 74 L 170 58 M200 74 L 194 108 M164 102 L 134 88 M164 102 L 160 134" stroke="rgba(74,222,128,0.22)" stroke-width="1"/>
+      <circle cx="222" cy="60" r="4.5" fill="#DC2626" opacity="0.72"/>
+      <circle cx="233" cy="67" r="3.5" fill="#DC2626" opacity="0.55"/>
+      <circle cx="176" cy="94" r="4" fill="#F59E0B" opacity="0.72"/>
+    </svg>
+    <div class="slide-inner">
+      <div class="hdr reveal r1">
+        <span class="hdr-left"><span class="idx">09</span>Live demo și Q&amp;A</span>
+        <span class="hdr-right">
+          <span class="winter-pip"><i></i>SĂRBĂTORI FERICITE</span>
+          <span>10 / 10</span>
+        </span>
+      </div>
+      <div class="grid12 hero">
+        <div class="main">
+          <h2 class="display reveal r2">Live<br><em>demo.</em></h2>
+          <p class="q reveal r3">Întrebări?</p>
+          <p class="holiday-wish reveal r4">✦ Winter Edition · Mulțumim pentru atenție!</p>
+        </div>
+        <aside class="side reveal r4">
+          <div class="acc">
+            <span class="label">Aplicație locală</span>
+            <a class="mono" href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080 ↗</a>
+          </div>
+          <div class="acc">
+            <span class="label">Utilizator demo</span>
+            <span class="mono">alex@cluj.ro / password123</span>
+          </div>
+          <div class="acc">
+            <span class="label">Admin RBAC</span>
+            <span class="mono">admin@cluj.ro / admin123</span>
+          </div>
+          <div class="impact">
+            <span><b>398</b> localuri</span>
+            <span><b>40+</b> vibe-uri</span>
+            <span><b>67/67</b> teste</span>
+            <span><b>100%</b> fallback</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<!-- ============ DIAGRAM LIGHTBOX ============ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lightbox-bar">
+    <b id="lightboxTitle">Diagramă</b>
+    <button class="lightbox-close" id="lightboxClose">Închide (ESC)</button>
+  </div>
+  <div class="lightbox-frame" id="lightboxFrame">
+    <img id="lightboxImg" src="" alt="Diagramă extinsă">
+  </div>
+</div>
+
+<!-- ============ PRESENTER HUD + NOTES + TOAST ============ -->
+<div class="hud-bar" id="hudBar">
+  <button class="hud-btn" id="btnPrev" title="Înapoi (←)">←</button>
+  <span class="hud-count" id="hudCount">01 / 10</span>
+  <button class="hud-btn" id="btnNext" title="Înainte (→)">→</button>
+  <span class="hud-sep"></span>
+  <button class="hud-btn festive-on" id="btnFestive" title="Toggle Mod Crăciun (X)">❄ Crăciun</button>
+  <button class="hud-btn" id="btnNotes" title="Speaker Notes (N)">Notes</button>
+  <button class="hud-btn" id="btnEdit" title="Editare text (E)">Edit</button>
+  <button class="hud-btn" id="btnFull" title="Fullscreen (F)">Full</button>
+</div>
+
+<div class="save-toast" id="saveToast">Salvat local</div>
+<div class="notes-panel" id="notesPanel">
+  <div class="notes-head">
+    <span>Speaker notes</span>
+    <span id="notesSlideLabel">01 / 10</span>
+  </div>
+  <div id="notesBody"></div>
+</div>
+
+<script>
+/* ===========================================
+   NORDIC WINTER SNOWFALL ENGINE (60fps, subtle & editorial)
+   =========================================== */
+class WinterSnow {
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.w = 1920;
+        this.h = 1080;
+        this.running = true;
+        this.flakes = [];
+        this.initFlakes();
+        this.tick = this.tick.bind(this);
+        requestAnimationFrame(this.tick);
+    }
+    initFlakes() {
+        const count = 68;
+        this.flakes = [];
+        for (let i = 0; i < count; i++) {
+            const isCrystal = i % 9 === 0;
+            const isGold = i % 13 === 0;
+            this.flakes.push({
+                x: Math.random() * this.w,
+                y: Math.random() * this.h,
+                r: isCrystal ? (3.2 + Math.random() * 2.2) : (1.1 + Math.random() * 2.1),
+                vy: 0.28 + Math.random() * 0.62,
+                vx: -0.18 + Math.random() * 0.36,
+                phase: Math.random() * Math.PI * 2,
+                drift: 0.25 + Math.random() * 0.55,
+                alpha: isGold ? (0.22 + Math.random() * 0.25) : (0.14 + Math.random() * 0.34),
+                rot: Math.random() * Math.PI,
+                vrot: (Math.random() - 0.5) * 0.008,
+                isCrystal,
+                isGold
+            });
+        }
+    }
+    drawCrystal(ctx, x, y, r, rot, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.strokeStyle = `rgba(248, 250, 252, ${alpha})`;
+        ctx.lineWidth = 0.9;
+        for (let k = 0; k < 3; k++) {
+            ctx.beginPath();
+            ctx.moveTo(-r, 0);
+            ctx.lineTo(r, 0);
+            ctx.stroke();
+            ctx.rotate(Math.PI / 3);
+        }
+        ctx.restore();
+    }
+    tick(ts) {
+        if (this.running && document.body.classList.contains('festive')) {
+            const ctx = this.ctx;
+            ctx.clearRect(0, 0, this.w, this.h);
+            const t = ts * 0.0005;
+            for (const f of this.flakes) {
+                f.y += f.vy;
+                f.x += f.vx + Math.sin(t + f.phase) * f.drift * 0.35;
+                f.rot += f.vrot;
+                if (f.y > this.h + 10) { f.y = -10; f.x = Math.random() * this.w; }
+                if (f.x < -12) f.x = this.w + 12;
+                if (f.x > this.w + 12) f.x = -12;
+
+                if (f.isCrystal) {
+                    this.drawCrystal(ctx, f.x, f.y, f.r, f.rot, f.alpha);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = f.isGold
+                        ? `rgba(252, 211, 77, ${f.alpha})`
+                        : `rgba(248, 250, 252, ${f.alpha})`;
+                    ctx.fill();
+                }
+            }
+        }
+        requestAnimationFrame(this.tick);
+    }
+}
+
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.currentSlide = 0;
+        this.stage = document.getElementById('deckStage');
+        this.progressFill = document.getElementById('progressFill');
+        this.hudCount = document.getElementById('hudCount');
+        this.notesPanel = document.getElementById('notesPanel');
+        this.notesBody = document.getElementById('notesBody');
+        this.notesSlideLabel = document.getElementById('notesSlideLabel');
+        this.btnNotes = document.getElementById('btnNotes');
+        this.btnFestive = document.getElementById('btnFestive');
+        this.notesVisible = false;
+
+        // Diagram Lightbox
+        this.lightbox = document.getElementById('lightbox');
+        this.lightboxImg = document.getElementById('lightboxImg');
+        this.lightboxTitle = document.getElementById('lightboxTitle');
+        this.lightboxFrame = document.getElementById('lightboxFrame');
+
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        this.setupHudControls();
+        this.setupLightbox();
+        this.restoreFestivePref();
+
+        const initial = (parseInt(location.hash.slice(1), 10) || 1) - 1;
+        this.showSlide(initial);
+    }
+
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') return;
+            if (e.key === 'Escape') {
+                if (this.lightbox.classList.contains('show')) { this.closeLightbox(); return; }
+                if (this.notesVisible) { this.toggleNotes(); return; }
+                return;
+            }
+            if (this.lightbox.classList.contains('show')) return;
+
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); this.next(); }
+            else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); this.prev(); }
+            else if (e.key === 'Home') { e.preventDefault(); this.showSlide(0); }
+            else if (e.key === 'End') { e.preventDefault(); this.showSlide(this.slides.length - 1); }
+            else if (e.key === 'n' || e.key === 'N') { this.toggleNotes(); }
+            else if (e.key === 'x' || e.key === 'X') { this.toggleFestive(); }
+            else if (e.key === 'f' || e.key === 'F') { this.toggleFullscreen(); }
+            else if (e.key >= '1' && e.key <= '9') { this.showSlide(parseInt(e.key, 10) - 1); }
+            else if (e.key === '0') { this.showSlide(9); }
+        });
+    }
+
+    setupTouchNav() {
+        let sx = 0;
+        document.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (this.lightbox.classList.contains('show')) return;
+            const dx = e.changedTouches[0].clientX - sx;
+            if (Math.abs(dx) > 60) { dx < 0 ? this.next() : this.prev(); }
+        }, { passive: true });
+    }
+
+    setupWheelNav() {
+        let locked = false;
+        document.addEventListener('wheel', (e) => {
+            if (this.lightbox.classList.contains('show')) return;
+            if (this.notesPanel.contains(e.target)) return;
+            if (locked || Math.abs(e.deltaY) < 30) return;
+            locked = true;
+            e.deltaY > 0 ? this.next() : this.prev();
+            setTimeout(() => { locked = false; }, 650);
+        }, { passive: true });
+    }
+
+    setupHudControls() {
+        document.getElementById('btnPrev').addEventListener('click', () => this.prev());
+        document.getElementById('btnNext').addEventListener('click', () => this.next());
+        this.btnFestive.addEventListener('click', () => this.toggleFestive());
+        this.btnNotes.addEventListener('click', () => this.toggleNotes());
+        document.getElementById('btnFull').addEventListener('click', () => this.toggleFullscreen());
+    }
+
+    setupLightbox() {
+        document.querySelectorAll('.dcard').forEach(card => {
+            card.addEventListener('click', () => {
+                const src = card.getAttribute('data-zoom-src');
+                const title = card.getAttribute('data-zoom-title') || 'Diagramă';
+                const isDark = card.getAttribute('data-zoom-dark') === 'true';
+                this.lightboxImg.src = src;
+                this.lightboxTitle.textContent = title;
+                this.lightboxFrame.classList.toggle('dark-bg', isDark);
+                this.lightbox.classList.add('show');
+                this.lightbox.setAttribute('aria-hidden', 'false');
+            });
+        });
+        document.getElementById('lightboxClose').addEventListener('click', () => this.closeLightbox());
+        this.lightbox.addEventListener('click', (e) => {
+            if (e.target === this.lightbox) this.closeLightbox();
+        });
+    }
+
+    closeLightbox() {
+        this.lightbox.classList.remove('show');
+        this.lightbox.setAttribute('aria-hidden', 'true');
+    }
+
+    restoreFestivePref() {
+        const saved = localStorage.getItem('vibezzz-deck-festive');
+        const isFestive = saved === null ? true : saved === '1';
+        document.body.classList.toggle('festive', isFestive);
+        this.btnFestive.classList.toggle('festive-on', isFestive);
+    }
+
+    toggleFestive() {
+        const next = !document.body.classList.contains('festive');
+        document.body.classList.toggle('festive', next);
+        this.btnFestive.classList.toggle('festive-on', next);
+        localStorage.setItem('vibezzz-deck-festive', next ? '1' : '0');
+    }
+
+    toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+            document.exitFullscreen?.().catch(() => {});
+        }
+    }
+
+    next() { this.showSlide(this.currentSlide + 1); }
+    prev() { this.showSlide(this.currentSlide - 1); }
+
+    showSlide(i) {
+        this.currentSlide = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, idx) => {
+            const on = idx === this.currentSlide;
+            s.classList.toggle('active', on);
+            s.classList.toggle('visible', on);
+        });
+        const label = `${String(this.currentSlide + 1).padStart(2, '0')} / ${String(this.slides.length).padStart(2, '0')}`;
+        this.hudCount.textContent = label;
+        this.notesSlideLabel.textContent = label;
+        const pct = ((this.currentSlide + 1) / this.slides.length) * 100;
+        this.progressFill.style.width = `${pct}%`;
+        history.replaceState(null, '', `#${this.currentSlide + 1}`);
+        if (this.notesVisible) this.renderNotes();
+    }
+
+    toggleNotes() {
+        this.notesVisible = !this.notesVisible;
+        this.notesPanel.classList.toggle('show', this.notesVisible);
+        this.btnNotes.classList.toggle('active', this.notesVisible);
+        document.body.classList.toggle('notes-open', this.notesVisible);
+        if (this.notesVisible) this.renderNotes();
+    }
+
+    renderNotes() {
+        this.notesBody.textContent = this.slides[this.currentSlide].getAttribute('data-notes') || '—';
+    }
+}
+
+/* ===========================================
+   INLINE EDITING — E key + HUD button + localStorage
+   =========================================== */
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.btn = document.getElementById('btnEdit');
+        this.toast = document.getElementById('saveToast');
+        this.key = 'vibezzz-deck-winter-v1';
+        this.restore();
+        this.bind();
+    }
+    bind() {
+        this.btn.addEventListener('click', () => this.toggle());
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute && e.target.getAttribute('contenteditable') !== 'true') {
+                this.toggle();
+            }
+        });
+        document.querySelectorAll('.edit').forEach(el => {
+            el.addEventListener('input', () => this.save(el));
+        });
+    }
+    toggle() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('edit-mode', this.isActive);
+        this.btn.classList.toggle('active', this.isActive);
+        document.querySelectorAll('.edit').forEach(el => {
+            el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+        });
+    }
+    save(el) {
+        const id = el.getAttribute('data-eid');
+        if (!id) return;
+        const d = JSON.parse(localStorage.getItem(this.key) || '{}');
+        d[id] = el.innerHTML;
+        localStorage.setItem(this.key, JSON.stringify(d));
+        this.toast.classList.add('show');
+        clearTimeout(this._tt);
+        this._tt = setTimeout(() => this.toast.classList.remove('show'), 1200);
+    }
+    restore() {
+        try {
+            const d = JSON.parse(localStorage.getItem(this.key) || '{}');
+            Object.keys(d).forEach(id => {
+                const el = document.querySelector(`.edit[data-eid="${id}"]`);
+                if (el) el.innerHTML = d[id];
+            });
+        } catch { /* ignore */ }
+    }
+}
+
+new WinterSnow(document.getElementById('snowCanvas'));
+new SlidePresentation();
+new InlineEditor();
+</script>
+</body>
+</html>

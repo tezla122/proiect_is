@@ -54,34 +54,18 @@ export default function AuthModal(props = {}) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: 'alex@cluj.ro', password: 'password123' })
       });
-      const data = await res.json();
-      if (res.ok) {
-        localStorage.setItem('cluj_auth_token', data.token);
-        localStorage.setItem('cluj_auth_user', JSON.stringify(data.user));
-        onAuthSuccess(data.user, data.token);
-        onClose();
-      } else {
-        // Fallback demo local user
-        const demoUser = {
-          id: 'user-demo-1',
-          name: 'Alexandru Popescu',
-          email: 'alex@cluj.ro',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
-          favorites: [1, 3, 4]
-        };
-        onAuthSuccess(demoUser, 'demo-token');
-        onClose();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        // Respect backend rejections (e.g., banned account -> show suspension error, never bypass!)
+        setError(data.error || 'Autentificarea cu contul demo a eșuat.');
+        return;
       }
-    } catch (e) {
-      const demoUser = {
-        id: 'user-demo-1',
-        name: 'Alexandru Popescu',
-        email: 'alex@cluj.ro',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
-        favorites: [1, 3, 4]
-      };
-      onAuthSuccess(demoUser, 'demo-token');
+      localStorage.setItem('cluj_auth_token', data.token);
+      localStorage.setItem('cluj_auth_user', JSON.stringify(data.user));
+      onAuthSuccess(data.user, data.token);
       onClose();
+    } catch {
+      setError('Serverul backend nu răspunde. Verifică dacă aplicația rulează pe portul 8080.');
     } finally {
       setLoading(false);
     }

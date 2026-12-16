@@ -98,7 +98,7 @@ export default function ReservationModal(props = {}) {
   const [confirmedReservation, setConfirmedReservation] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Reset form whenever modal opens or venue changes
+  // Reset form ONLY when modal opens or venue changes — NEVER when currentUser points update after booking!
   useEffect(() => {
     if (isOpen) {
       setConfirmedReservation(null);
@@ -116,7 +116,8 @@ export default function ReservationModal(props = {}) {
         setGuestEmail(currentUser.email);
       }
     }
-  }, [isOpen, venue, currentUser]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, venue?.id]);
 
   const cardBrandInfo = useMemo(() => detectCardBrand(cardNumber), [cardNumber]);
   const isLuhnValid = useMemo(() => validateLuhn(cardNumber), [cardNumber]);

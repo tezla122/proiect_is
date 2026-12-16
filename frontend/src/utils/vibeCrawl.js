@@ -150,16 +150,22 @@ function straightRouteGeoJson(stops) {
   };
 }
 
-export async function fetchPedestrianRoute(stops = []) {
+export async function fetchPedestrianRoute(stops = [], startPoint = null) {
   if (!stops || stops.length < 2) {
     return { feature: null, distance: 0, duration: 0, source: 'none' };
   }
 
-  const coords = stops.map((s) => `${s.lng},${s.lat}`).join(';');
+  const waypoints = startPoint && typeof startPoint.lat === 'number' && typeof startPoint.lng === 'number'
+    ? [startPoint, ...stops]
+    : stops;
+
+  const coords = waypoints.map((s) => `${s.lng},${s.lat}`).join(';');
   const url = `https://router.project-osrm.org/route/v1/foot/${coords}?overview=full&geometries=geojson&steps=false`;
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 4500);
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) throw new Error('osrm failed');
     const data = await res.json();
     const route = data?.routes?.[0];
@@ -182,13 +188,15 @@ export async function fetchPedestrianRoute(stops = []) {
       source: 'osrm'
     };
   } catch {
-    const feature = straightRouteGeoJson(stops);
+    const feature = straightRouteGeoJson(waypoints);
     return {
       feature,
       distance: feature.properties.distance,
       duration: feature.properties.duration,
       source: 'straight'
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

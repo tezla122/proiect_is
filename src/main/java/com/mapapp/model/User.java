@@ -165,6 +165,21 @@ public class User {
         return false;
     }
 
+    public void revokeReceiptBonus(int pointsToRevoke, boolean wasPioneer) {
+        if (pointsToRevoke > 0) {
+            this.points = Math.max(0, this.points - pointsToRevoke);
+            int currentWeekly = getWeeklyPoints();
+            if (currentWeekly > 0) {
+                setWeeklyPoints(Math.max(0, currentWeekly - pointsToRevoke));
+            }
+        }
+        this.trustedReviewsCount = Math.max(0, this.trustedReviewsCount - 1);
+        if (wasPioneer) {
+            this.pioneerReviewsCount = Math.max(0, this.pioneerReviewsCount - 1);
+        }
+        this.rankBadge = computeRankBadge(this.points);
+    }
+
     public static String computeRankBadge(int points) {
         if (points >= 500) return "Cluj Legend 👑";
         if (points >= 250) return "Master Gourmet 💎";

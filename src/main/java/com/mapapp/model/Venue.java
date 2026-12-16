@@ -239,4 +239,19 @@ public class Venue {
         this.review = newReview.getComment();
         // Vibe votes for the review are recorded by VenueService.addReview, not here (they used to be counted twice).
     }
+
+    public synchronized boolean removeReview(String reviewId) {
+        if (this.reviews == null || reviewId == null) return false;
+        boolean removed = this.reviews.removeIf(r -> reviewId.equals(r.getId()));
+        if (removed && !this.reviews.isEmpty()) {
+            double sum = 0.0;
+            for (Review r : this.reviews) {
+                sum += r.getRating();
+            }
+            double avg = sum / this.reviews.size();
+            this.rating = Math.round(avg * 2.0) / 2.0;
+            this.review = this.reviews.get(0).getComment();
+        }
+        return removed;
+    }
 }

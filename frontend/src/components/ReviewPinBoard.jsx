@@ -105,6 +105,7 @@ export default function ReviewPinBoard(props = {}) {
     venue,
     onClose = () => {},
     onAddReview = () => {},
+    onReviewVoted = () => {},
     initialTab = 'reviews',
     customVibes = {},
     onAddCustomVibe = () => {},
@@ -159,28 +160,45 @@ export default function ReviewPinBoard(props = {}) {
     return Math.round(num * 2) / 2;
   }
 
-  // Keep reviewsList synchronized when venue updates
+  function normalizeReviewList(rawList) {
+    return (rawList || []).map((r, idx) => {
+      const up = typeof r.upvotes === 'number' ? r.upvotes : 0;
+      const down = typeof r.downvotes === 'number' ? r.downvotes : 0;
+      return {
+        ...r,
+        _order: idx,
+        rating: typeof r.rating === 'number' ? roundHalf(r.rating) : 5.0,
+        upvotes: up,
+        downvotes: down,
+        score: up - down,
+        vibes: r.vibes || (r.vibe ? [r.vibe] : ['chill'])
+      };
+    });
+  }
+
+  // Keep reviewsList synchronized when venue prop updates
   useEffect(() => {
     if (venue?.reviews) {
-      setReviewsList((prev) => {
-        const raw = venue.reviews;
-        return raw.map((r, idx) => {
-          const existing = prev.find((p) => p.id === r.id);
-          if (existing) return existing;
-          const up = idx === 0 ? 14 : idx === 1 ? 11 : idx === 2 ? 8 : Math.max(1, 6 - (idx % 4));
-          const down = idx % 3 === 0 ? 0 : 1;
-          return {
-            ...r,
-            rating: typeof r.rating === 'number' ? roundHalf(r.rating) : 5.0,
-            upvotes: r.upvotes !== undefined ? r.upvotes : up,
-            downvotes: r.downvotes !== undefined ? r.downvotes : down,
-            score: (r.upvotes !== undefined ? r.upvotes : up) - (r.downvotes !== undefined ? r.downvotes : down),
-            vibes: r.vibes || (r.vibe ? [r.vibe] : ['chill'])
-          };
-        });
-      });
+      setReviewsList(normalizeReviewList(venue.reviews));
     }
   }, [venue]);
+
+  // Always fetch authoritative reviews from backend whenever Pin Board opens for a venue
+  useEffect(() => {
+    if (!venue?.id) return;
+    let cancelled = false;
+    fetch(`/api/venues/${venue.id}/reviews`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((fresh) => {
+        if (!cancelled && Array.isArray(fresh)) {
+          setReviewsList(normalizeReviewList(fresh));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [venue?.id]);
 
   // User Votes storage (localStorage)
   const [userVotes, setUserVotes] = useState(() => {
@@ -249,6 +267,7 @@ export default function ReviewPinBoard(props = {}) {
               : r
           )
         );
+        onReviewVoted(venue.id, saved);
       })
       .catch(() => {});
   };
@@ -269,11 +288,13 @@ export default function ReviewPinBoard(props = {}) {
   const [activeReceiptModal, setActiveReceiptModal] = useState(null);
   const [submissionFeedback, setSubmissionFeedback] = useState(null);
 
-  if (!venue) return null;
+  useEffect(() => {
+    if (userHasNormalReview && reviewType === 'normal') {
+      setReviewType('trusted');
+    }
+  }, [userHasNormalReview, reviewType]);
 
-  if (userHasNormalReview && reviewType === 'normal') {
-    setReviewType('trusted');
-  }
+  if (!venue) return null;
 
   // Calculate points breakdown live
   const isPioneer = reviewsList.length <= 2;
@@ -327,7 +348,9 @@ export default function ReviewPinBoard(props = {}) {
         return (b.rating || 5) - (a.rating || 5);
       }
       if (sortBy === 'newest') {
-        return (b.id || '').localeCompare(a.id || '');
+        const tDiff = (b.createdAt || 0) - (a.createdAt || 0);
+        if (tDiff !== 0) return tDiff;
+        return (a._order ?? 999) - (b._order ?? 999);
       }
       if (sortBy === 'rating_desc') {
         return (b.rating || 5) - (a.rating || 5);
@@ -352,21 +375,46 @@ export default function ReviewPinBoard(props = {}) {
     return (sorted[0]?.score || 0) > 3 ? sorted[0]?.id : null;
   }, [reviewsList]);
 
-  // Receipt upload handling
+  // Receipt upload handling — automatically resizes/compresses large phone photos so backend always saves fast!
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setScanningProgress(true);
-      const reader = new FileReader();
-      reader.onload = () => {
-        setTimeout(() => {
-          setReceiptImage(reader.result);
-          setReceiptScanned(true);
-          setScanningProgress(false);
-        }, 500);
+    if (!file) return;
+    setScanningProgress(true);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rawDataUrl = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxDim = 960;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.78);
+          setReceiptImage(compressed);
+        } catch {
+          setReceiptImage(rawDataUrl);
+        }
+        setReceiptScanned(true);
+        setScanningProgress(false);
       };
-      reader.readAsDataURL(file);
-    }
+      img.onerror = () => {
+        setReceiptImage(rawDataUrl);
+        setReceiptScanned(true);
+        setScanningProgress(false);
+      };
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleUseDemoReceipt = () => {
@@ -422,7 +470,17 @@ export default function ReviewPinBoard(props = {}) {
       // The server decides: it may refuse the review (error shown below the button) and
       // it computes the real points, which can differ from the preview.
       const saved = (await onAddReview(venue.id, newRev)) || newRev;
-      setReviewsList((prev) => [saved, ...prev]);
+      const normalizedSaved = {
+        ...saved,
+        _order: -1,
+        rating: typeof saved.rating === 'number' ? roundHalf(saved.rating) : Number(rating),
+        upvotes: saved.upvotes || 0,
+        downvotes: saved.downvotes || 0,
+        score: (saved.upvotes || 0) - (saved.downvotes || 0),
+        vibes: saved.vibes || (saved.vibe ? [saved.vibe] : selectedVibes)
+      };
+      setReviewsList((prev) => [normalizedSaved, ...prev.filter((r) => r.id !== normalizedSaved.id)]);
+      setSortBy('newest');
       setSubmissionFeedback({
         points: saved.pointsEarned ?? totalPointsPreview,
         pioneer: saved.pioneerBonus ?? isPioneer,
@@ -651,9 +709,19 @@ export default function ReviewPinBoard(props = {}) {
                       )}
 
                       {/* Trusted Stamp Badge */}
-                      {rev.isTrusted && (
+                      {rev.isTrusted && rev.receiptStatus === 'PENDING' && (
+                        <div className="trusted-stamp-badge pending" title="Bon fiscal trimis spre validare la Admin">
+                          ⏳ BON ÎN VERIFICARE
+                        </div>
+                      )}
+                      {rev.isTrusted && rev.receiptStatus !== 'PENDING' && (
                         <div className="trusted-stamp-badge" title="Recenzie confirmată cu bon fiscal">
-                          BON VERIFICAT
+                          BON VERIFICAT ✓
+                        </div>
+                      )}
+                      {!rev.isTrusted && rev.receiptStatus === 'REJECTED' && (
+                        <div className="trusted-stamp-badge rejected" title="Bon respins de administrator">
+                          BON RESPINS
                         </div>
                       )}
 
@@ -767,8 +835,14 @@ export default function ReviewPinBoard(props = {}) {
                                 {isTopCommunity && (
                                   <span className="row-top-tag">★ Recomandat</span>
                                 )}
-                                {rev.isTrusted && (
-                                  <span className="row-trusted-tag">Bon verificat</span>
+                                {rev.isTrusted && rev.receiptStatus === 'PENDING' && (
+                                  <span className="row-trusted-tag pending" title="Bon trimis spre validare la Admin">⏳ În verificare</span>
+                                )}
+                                {rev.isTrusted && rev.receiptStatus !== 'PENDING' && (
+                                  <span className="row-trusted-tag">Bon verificat ✓</span>
+                                )}
+                                {!rev.isTrusted && rev.receiptStatus === 'REJECTED' && (
+                                  <span className="row-trusted-tag rejected">Bon respins</span>
                                 )}
                               </div>
                               <span className="date-line">{rev.date}</span>
@@ -862,7 +936,7 @@ export default function ReviewPinBoard(props = {}) {
                 <h3>Recenzie publicată</h3>
                 <div className="awarded-points-hero">+{submissionFeedback.points} puncte câștigate</div>
                 <div className="celebration-bonuses">
-                  {submissionFeedback.trusted && <div className="bonus-item">Verificare cu bon fiscal (+75/+25 pct)</div>}
+                  {submissionFeedback.trusted && <div className="bonus-item">Bon fiscal trimis spre validare la Admin (+75/+25 pct provizorii)</div>}
                   {submissionFeedback.pioneer && <div className="bonus-item">🚀 Pioneer Explorer (+35 pct)</div>}
                   {submissionFeedback.oracle && <div className="bonus-item">🔮 Vibe Oracle confirmat (+20 pct)</div>}
                 </div>

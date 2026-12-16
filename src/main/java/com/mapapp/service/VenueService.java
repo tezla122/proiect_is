@@ -8,8 +8,10 @@ import com.mapapp.repository.VenueRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -194,6 +196,8 @@ public class VenueService {
                 throw new IllegalArgumentException("Ai trimis deja o recenzie standard la acest local. Pentru a adăuga o nouă experiență, trimite o Recenzie Verificată cu bon fiscal!");
             }
             review.setReceiptImageUrl(null); // only trusted reviews carry a receipt
+            review.setReceiptStatus(null);
+            review.setReceiptBonusPoints(0);
         } else {
             checkTrustedReviewAllowed(review, userId, venueId);
         }
@@ -203,6 +207,8 @@ public class VenueService {
             boolean hasPriorTrusted = existingReviews.stream()
                     .anyMatch(r -> userId.equals(r.getUserId()) && r.isTrusted());
             basePoints = hasPriorTrusted ? 25 : 75;
+            review.setReceiptStatus("PENDING");
+            review.setReceiptBonusPoints(Math.max(0, basePoints - 15));
         } else {
             basePoints = 15;
         }
@@ -255,5 +261,80 @@ public class VenueService {
             ragService.reindexVenue(venueId);
         }
         return updated;
+    }
+
+    /** Returns all reviews carrying a fiscal receipt (PENDING first) for the Admin moderation queue. */
+    public List<Map<String, Object>> listReceiptsForAdmin() {
+        List<Review> receipts = venueRepository.findAllReceiptReviews();
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Review r : receipts) {
+            String venueName = venueRepository.findById(r.getVenueId())
+                    .map(Venue::getName)
+                    .orElse("Local #" + r.getVenueId());
+            out.add(toAdminReceiptDto(r, venueName));
+        }
+        return out;
+    }
+
+    /**
+     * Admin approves or rejects a submitted receipt.
+     * - Approve: marks receiptStatus = APPROVED, keeps verified badge and points.
+     * - Reject: marks receiptStatus = REJECTED, removes verified badge (isTrusted = false),
+     *   and claws back the extra receipt bonus points from the author's account.
+     */
+    public Map<String, Object> moderateReceipt(int venueId, String reviewId, boolean approve) {
+        Review review = venueRepository.findReview(venueId, reviewId)
+                .orElseThrow(() -> new IllegalArgumentException("Recenzia cu bon nu a fost găsită."));
+
+        synchronized (review) {
+            boolean hasReceipt = (review.getReceiptImageUrl() != null && !review.getReceiptImageUrl().isBlank())
+                    || review.getReceiptStatus() != null;
+            if (!hasReceipt) {
+                throw new IllegalArgumentException("Această recenzie nu conține un bon fiscal.");
+            }
+            String currentStatus = review.getReceiptStatus();
+            if ("APPROVED".equals(currentStatus) || "REJECTED".equals(currentStatus)) {
+                throw new IllegalArgumentException("Acest bon a fost deja verificat (" + currentStatus + ").");
+            }
+
+            if (approve) {
+                review.setReceiptStatus("APPROVED");
+                review.setTrusted(true);
+            } else {
+                review.setReceiptStatus("REJECTED");
+                review.setTrusted(false);
+                int pointsToRevoke = review.getPointsEarned();
+                boolean wasPioneer = review.isPioneerBonus();
+                userPointsService.revokeReceiptBonus(review.getUserId(), pointsToRevoke, wasPioneer);
+                review.setPointsEarned(0);
+                venueRepository.removeReviewAndArchiveRejection(venueId, review);
+            }
+        }
+
+        ragService.reindexVenue(venueId);
+        String venueName = venueRepository.findById(venueId)
+                .map(Venue::getName)
+                .orElse("Local #" + venueId);
+        return toAdminReceiptDto(review, venueName);
+    }
+
+    private Map<String, Object> toAdminReceiptDto(Review r, String venueName) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("reviewId", r.getId());
+        m.put("venueId", r.getVenueId());
+        m.put("venueName", venueName);
+        m.put("userId", r.getUserId());
+        m.put("author", r.getAuthor());
+        m.put("rating", r.getRating());
+        m.put("comment", r.getComment());
+        m.put("vibe", r.getVibe());
+        m.put("vibes", r.getVibes());
+        m.put("date", r.getDate());
+        m.put("createdAt", r.getCreatedAt());
+        m.put("receiptImageUrl", r.getReceiptImageUrl());
+        m.put("receiptStatus", r.getReceiptStatus() != null ? r.getReceiptStatus() : "APPROVED");
+        m.put("isTrusted", r.isTrusted());
+        m.put("pointsEarned", r.getPointsEarned());
+        return m;
     }
 }
